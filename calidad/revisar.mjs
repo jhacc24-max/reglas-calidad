@@ -426,7 +426,7 @@ function copiar(de, a) {
 
 function modoSincronizar(raiz) {
   const g = centralGlobal();
-  if (!g) { console.log('No hay reglas centrales en ' + REPO_GLOBAL + '. Instala con instalar.mjs global.'); return; }
+  if (!g) { console.log('No hay reglas centrales en ' + REPO_GLOBAL + '. Instala con: node "' + path.join(REPO_GLOBAL, 'instalar.mjs') + '" global'); return; }
   const dest = path.join(raiz, '.claude', 'calidad');
   fs.rmSync(path.join(dest, 'reglas-central'), { recursive: true, force: true }); // espejo exacto del repo central
   copiar(g, path.join(dest, 'reglas-central'));

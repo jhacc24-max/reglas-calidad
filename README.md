@@ -17,9 +17,9 @@ node "$HOME\.claude\calidad\repo\instalar.mjs" global
 ```
 Queda para todos los proyectos. Cada día, al abrir Claude Code, baja solo las reglas y el script nuevos (git pull).
 
-- Un repo, para que funcione también en la nube: `node instalar.mjs repo <carpeta>` y commit de `.claude/`
-- Ver qué herramientas faltan: `node instalar.mjs herramientas` (con `--ejecutar` instala las de npm, uv y go)
-- Desinstalar: `node instalar.mjs quitar global` o `node instalar.mjs quitar repo <carpeta>` (queda copia de respaldo `settings.json.bak-calidad`)
+- Un repo, para que funcione también en la nube: `node "$HOME\.claude\calidad\repo\instalar.mjs" repo <carpeta>` y commit de `.claude/`
+- Ver qué herramientas faltan: `node "$HOME\.claude\calidad\repo\instalar.mjs" herramientas` (con `--ejecutar` instala las de npm, uv y go)
+- Desinstalar: `node "$HOME\.claude\calidad\repo\instalar.mjs" quitar global` o `node "$HOME\.claude\calidad\repo\instalar.mjs" quitar repo <carpeta>` (queda copia de respaldo `settings.json.bak-calidad`)
 
 Si un repo trae su propia copia, la global no corre en ese repo (no revisa dos veces).
 

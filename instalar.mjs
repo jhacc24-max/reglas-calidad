@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const YO = `node "${fileURLToPath(import.meta.url)}"`;
 const SCRIPT = path.join(AQUI, 'calidad', 'revisar.mjs');
 const PLANTILLA = path.join(AQUI, 'reglas-central');
 const DIR_GLOBAL = path.join(os.homedir(), '.claude', 'calidad');
@@ -97,7 +98,7 @@ function global() {
 }
 
 function repo(ruta) {
-  if (!ruta || !fs.existsSync(ruta)) { console.error('Indica la carpeta del proyecto: node instalar.mjs repo <ruta>'); process.exit(1); }
+  if (!ruta || !fs.existsSync(ruta)) { console.error(`Indica la carpeta del proyecto: ${YO} repo <ruta>`); process.exit(1); }
   const dest = path.join(ruta, '.claude', 'calidad');
   fs.mkdirSync(dest, { recursive: true });
   const deClon = fs.existsSync(path.join(REPO_GLOBAL, 'calidad', 'revisar.mjs'));
@@ -123,7 +124,7 @@ function herramientas() {
   const faltan = (r.stdout || '').split('\n').filter((l) => l.includes('✗'));
   if (!faltan.length) { console.log('No falta ninguna herramienta.'); return; }
   console.log(faltan.join('\n'));
-  if (!resto.includes('--ejecutar')) { console.log('\nPara instalar las de npm, uv y go de una vez: node instalar.mjs herramientas --ejecutar'); return; }
+  if (!resto.includes('--ejecutar')) { console.log(`\nPara instalar las de npm, uv y go de una vez: ${YO} herramientas --ejecutar`); return; }
   for (const l of faltan) {
     const m = l.match(/→ ((npm|uv|go) .+)$/);
     if (!m) continue;
