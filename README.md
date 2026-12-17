@@ -48,6 +48,7 @@ node_modules, dist, build, .git, vendor, Pods, .gradle, assets/public de Capacit
 - `HERRAMIENTAS.md`: herramienta por lenguaje y cómo instalarla.
 - `iniciar-proyecto-cambio.md`: cambio para que los proyectos nuevos lo traigan solo.
 - `mapa.md`: mapa mental del proyecto.
+- `probar-windows.ps1`: prueba en Windows con archivos de ejemplo.
 
 ## Probado (16-dic-2026, Linux en la nube)
 TS, JS, HTML, CSS, JSON, Python, SQL, XML Android, VBA, Bash, YAML de GitHub Actions, Markdown, TOML, .bat y claves. Archivo limpio: sin salida. Sin herramientas: no falla. Instalar dos veces: no duplica. Quitar: deja settings como estaba.
