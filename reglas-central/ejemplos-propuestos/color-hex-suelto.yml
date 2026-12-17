@@ -1,0 +1,13 @@
+# PROPUESTA (no activa): mover a reglas/ solo con el sí del usuario.
+id: color-hex-suelto
+language: tsx
+severity: warning
+message: "Color hex escrito a mano. Usa el token del sistema de diseño (var(--color-...) o la clase del tema)."
+note: "Regla del kit de documentos base: nunca hex sueltos fuera de los tokens."
+rule:
+  kind: string
+  regex: '^["''`]#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})["''`]$'
+ignores:
+  - "**/tokens*"
+  - "**/theme*"
+  - "**/tailwind.config.*"

@@ -1,0 +1,8 @@
+# Configuración de ast-grep para las reglas aprendidas.
+ruleDirs:
+  - reglas
+testConfigs:
+  - testDir: pruebas
+# Las reglas "tsx" también revisan .ts y .js (el lector tsx entiende ambos).
+languageGlobs:
+  tsx: ["*.ts", "*.mts", "*.cts", "*.js", "*.jsx", "*.mjs", "*.cjs"]

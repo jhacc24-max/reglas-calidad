@@ -1,0 +1,11 @@
+# PROPUESTA (no activa): mover a reglas/ solo con el sí del usuario.
+id: supabase-error-ignorado
+language: tsx
+severity: warning
+message: "Supabase: lees data sin revisar error. Usa const { data, error } = ... y maneja el error."
+note: "Si la consulta falla (RLS, red, columna mal escrita) data llega null y la pantalla queda vacía sin aviso."
+rule:
+  pattern: const { data } = await $E
+constraints:
+  E:
+    regex: '\.(from|rpc)\('

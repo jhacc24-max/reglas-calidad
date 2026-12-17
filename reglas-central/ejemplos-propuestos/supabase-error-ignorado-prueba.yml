@@ -1,0 +1,5 @@
+id: supabase-error-ignorado
+valid:
+  - "const { data, error } = await supabase.from('ventas').select('*')"
+invalid:
+  - "const { data } = await supabase.from('ventas').select('*')"
