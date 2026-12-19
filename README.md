@@ -49,6 +49,7 @@ node_modules, dist, build, .git, vendor, Pods, .gradle, assets/public de Capacit
 - `iniciar-proyecto-cambio.md`: cambio para que los proyectos nuevos lo traigan solo.
 - `mapa.md`: mapa mental del proyecto.
 - `probar-windows.ps1`: prueba en Windows con archivos de ejemplo.
+- `vigia-tokens/`: vigía de tokens (avisa y propone cómo gastar menos tokens). Se instala junto con este hook en un solo comando: ver `vigia-tokens/README.md`.
 
 ## Probado (16-dic-2026, Linux en la nube)
 TS, JS, HTML, CSS, JSON, Python, SQL, XML Android, VBA, Bash, YAML de GitHub Actions, Markdown, TOML, .bat y claves. Archivo limpio: sin salida. Sin herramientas: no falla. Instalar dos veces: no duplica. Quitar: deja settings como estaba.

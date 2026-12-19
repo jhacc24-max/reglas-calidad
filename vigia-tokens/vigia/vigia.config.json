@@ -1,0 +1,30 @@
+{
+  "_nota": "Umbrales del vigía de tokens. Cambia los números aquí; no hace falta reinstalar.",
+  "contexto": {
+    "avisoPorcentaje": 40,
+    "compactarPorcentaje": 60,
+    "avisoTokens": 250000,
+    "compactarTokens": 350000,
+    "ventanaPorDefecto": 200000
+  },
+  "lecturas": {
+    "maxKBsinLimite": 120,
+    "carpetasPesadas": ["node_modules", "dist", "build", ".next", ".nuxt", ".svelte-kit", "coverage", "vendor", ".venv", "venv", "__pycache__", ".gradle", "target", ".turbo", ".cache", ".parcel-cache", "Pods", "DerivedData"],
+    "archivosPesados": ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "poetry.lock", "Pipfile.lock", "Cargo.lock", "composer.lock", "Gemfile.lock", "gradle.lockfile", "packages.lock.json"],
+    "extensionesPesadas": [".min.js", ".min.css", ".map", ".bundle.js", ".chunk.js"],
+    "repetidasParaAviso": 3
+  },
+  "salidas": {
+    "tokensParaAviso": 4000
+  },
+  "inicio": {
+    "claudeMdLineasAviso": 100,
+    "claudeMdLineasTope": 200,
+    "siempreCargadoTokensTope": 6000,
+    "skillDescripcionCaracteresAviso": 400,
+    "skillCuerpoLineasSinFork": 300,
+    "avisarCadaHoras": 24
+  },
+  "limpiezaDias": 14,
+  "leerUsoDelTranscript": true
+}
