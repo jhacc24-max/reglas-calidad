@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lenguaje de movimiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: cabecera con selector de nivel; cinco materias con su curva; velocidades y reglas de ritmo; barra de filtro y elegidos; seis grupos Mov A–F con 20 tarjetas (escenario en vivo + trayectoria, fuerza, sensación); revisión de lo existente */
+:root{
+  --bg:#F3F4F7; --surface:#FFFFFF; --stage:#ECEEF3; --s2:#E3E6EC; --fg:#15161A; --fg2:#5C5F6A; --bd:#E1E3EA; --focus:#4F55E8;
+  --acc:#2F6BEB; --acc-on:#FFFFFF; --sec:#E88A3C; --ok:#1F9D57; --bad:#E5484D; --heart:#E5484D;
+  --acc-rgb:47 107 235; --pet-rgb:196 44 134; --luz-rgb:142 98 0;
+  --m-agua:#2F6BEB; --m-petalo:#C42C86; --m-resorte:#C25400; --m-papel:#8B6145; --m-luz:#8E6200;
+  --f:"Plus Jakarta Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F13;--surface:#17181D;--stage:#1F2026;--s2:#2A2C33;--fg:#F2F3F5;--fg2:#A1A4AE;--bd:#2B2D35;--focus:#8B90FF;--acc:#6E9FFF;--acc-on:#0E0F13;--acc-rgb:110 159 255;--pet-rgb:238 110 176;--luz-rgb:211 148 10;--m-agua:#6E9FFF;--m-petalo:#EE6EB0;--m-resorte:#F17D38;--m-papel:#C0987E;--m-luz:#D3940A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0F13;--surface:#17181D;--stage:#1F2026;--s2:#2A2C33;--fg:#F2F3F5;--fg2:#A1A4AE;--bd:#2B2D35;--focus:#8B90FF;--acc:#6E9FFF;--acc-on:#0E0F13;--acc-rgb:110 159 255;--pet-rgb:238 110 176;--luz-rgb:211 148 10;--m-agua:#6E9FFF;--m-petalo:#EE6EB0;--m-resorte:#F17D38;--m-papel:#C0987E;--m-luz:#D3940A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f);font-size:15px;line-height:1.5;padding:28px 16px 72px;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h3{margin:0;font-size:16px;font-weight:800}
+.lede{color:var(--fg2);max-width:68ch;margin:8px 0 0}
+.seg{display:inline-flex;background:var(--s2);border-radius:999px;padding:4px;gap:2px}
+.seg button{border:0;background:none;font-weight:700;font-size:13px;color:var(--fg2);padding:8px 16px;border-radius:999px;cursor:pointer;transition:background .24s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgb(0 0 0/.1)}
+.lvlnote{font-size:12px;color:var(--fg2);margin-top:6px;max-width:42ch}
+.index{display:flex;flex-wrap:wrap;gap:8px}
+.index a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--bd);border-radius:999px;padding:6px 14px 6px 6px;font-weight:700;font-size:13px}
+.index a b{background:var(--fg);color:var(--bg);border-radius:999px;padding:2px 9px;font-size:12px}
+.index a.plain{padding-left:14px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:70px}
+.sub{margin:0;color:var(--fg2);font-size:14px;max-width:72ch}
+.ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.ghead h2 span{background:var(--fg);color:var(--bg);border-radius:10px;padding:1px 10px;margin-right:8px;font-size:18px;vertical-align:2px}
+.ghead p{margin:0;color:var(--fg2);font-size:14px;flex:1 1 320px}
+
+/* materias */
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.mat{background:var(--surface);border:1px solid var(--bd);border-top:4px solid var(--mc);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mat .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mat h3{color:var(--mc)}
+.mat p{margin:0;font-size:13px;color:var(--fg2)}
+.mat p b{color:var(--fg)}
+.mat svg{width:100%;height:74px;display:block;background:var(--stage);border-radius:10px}
+.mat svg path{fill:none;stroke:var(--mc);stroke-width:2.5;stroke-linecap:round}
+.mat svg line{stroke:var(--bd);stroke-width:1}
+.mat code,.tok span,.info code,td code,.rules code{font:500 11.5px var(--mono);background:var(--s2);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.try{position:relative;height:26px;border-radius:999px;background:var(--stage);cursor:pointer;border:0;padding:0;width:100%}
+.try i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--mc)}
+.try span{position:absolute;right:10px;top:4px;font-size:11px;font-weight:700;color:var(--fg2)}
+.m-agua{--mc:var(--m-agua)}.m-petalo{--mc:var(--m-petalo)}.m-resorte{--mc:var(--m-resorte)}.m-papel{--mc:var(--m-papel)}.m-luz{--mc:var(--m-luz)}
+
+/* ritmo */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.panel{background:var(--surface);border:1px solid var(--bd);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg2);font-weight:700}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.rules b{font-weight:800}
+
+/* barra */
+.bar{position:sticky;top:8px;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:18px;padding:8px 10px;box-shadow:0 6px 20px rgb(0 0 0/.06)}
+.chip{border:1px solid var(--bd);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--mc,var(--fg2))}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.bar .sp{flex:1}
+.bar .cnt{font-size:12.5px;font-weight:700;color:var(--fg2)}
+.picked{background:var(--surface);border:1px dashed var(--fg2);border-radius:14px;padding:10px 12px;font:500 12px/1.6 var(--mono);word-break:break-word;user-select:all;-webkit-user-select:all}
+
+/* tarjetas */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--bd);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card.sel{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg)}
+.stage{position:relative;height:170px;background:var(--stage);display:grid;place-items:center;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none}
+.stage[data-g="D"]{touch-action:none;cursor:grab}
+.rep{position:absolute;top:8px;right:8px;z-index:6;width:28px;height:28px;border-radius:50%;border:0;background:var(--surface);cursor:pointer;font-size:14px;box-shadow:0 1px 2px rgb(0 0 0/.1)}
+.info{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.info .t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.info .num{font:500 11.5px var(--mono);background:var(--fg);color:var(--bg);border-radius:6px;padding:2px 7px}
+.info .mt{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mc)}
+.info h3{font-size:15px}
+.info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:12.5px}
+.info dt{font-weight:800;color:var(--fg2);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.info dd{margin:0}
+.tok{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:4px;align-items:center}
+.pick{margin-left:auto;border:1px solid var(--bd);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.pick[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* partículas compartidas */
+.pt,.rg,.gw{position:absolute;pointer-events:none;z-index:3}
+.pt{background:var(--heart)}
+.pt.dot{width:7px;height:7px;border-radius:50%}
+.pt.drop{width:7px;height:10px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%}
+.pt.bub{width:9px;height:9px;border-radius:50%;background:none;border:1.5px solid var(--acc)}
+.pt.pet{width:9px;height:15px;border-radius:60% 60% 60% 60%/90% 90% 30% 30%}
+.pt.ray{width:2.5px;height:11px;border-radius:2px}
+.pt.sq{width:7px;height:9px;border-radius:1.5px}
+.pt.tri{width:10px;height:10px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.pt.star{width:13px;height:13px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.rg{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--heart)}
+.rg.sq{border-radius:6px}
+.gw{width:60px;height:60px;border-radius:50%;z-index:0}
+
+/* Mov A */
+.numb{display:flex;font-size:58px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.slot{position:relative;width:.64em;height:1.1em}
+.slot.cl{overflow:hidden}
+.slot .d{position:absolute;inset:0;display:grid;place-items:center}
+/* Mov B */
+.rb{position:relative;z-index:1;width:76px;height:76px;border-radius:50%;background:var(--surface);box-shadow:0 6px 20px rgb(0 0 0/.08);display:grid;place-items:center}
+.ico{position:relative;width:38px;height:38px;display:block}
+.ico svg{position:absolute;inset:0;width:100%;height:100%}
+.ico .ol path{fill:none;stroke:var(--fg2);stroke-width:2}
+.ico .fl{opacity:0}
+.ico .fl path{fill:var(--heart);stroke:var(--heart);stroke-width:2}
+/* Mov C */
+.stk{position:relative;width:128px;height:84px;margin-top:22px}
+.cd{position:absolute;inset:0;border-radius:14px;box-shadow:0 10px 22px rgb(0 0 0/.16);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:flex-end;padding:9px;backface-visibility:hidden}
+.cd.c0{background:linear-gradient(150deg,#C4884C,#E88A3C)}.cd.c1{background:linear-gradient(150deg,#8AB8EA,#2F6BEB)}.cd.c2{background:linear-gradient(150deg,#A6C43C,#2AA393)}
+/* Mov D */
+.dw{width:min(220px,80%);display:flex;flex-direction:column;gap:14px}
+.dv{font-weight:800;font-size:24px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.trk{position:relative;height:16px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--bd)}
+.fclip{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.fil{position:absolute;left:0;top:0;bottom:0;width:40%;background:var(--acc);border-radius:999px;transform-origin:left center}
+.grad .fil{background:linear-gradient(90deg,#2F6BEB,#C42C86,#E88A3C)}
+.tp-flat .fil{border-radius:999px 0 0 999px}
+.tp-petal .fil{border-radius:999px 14px 999px 999px}
+.tp-drop .fil{border-radius:999px 0 0 999px}
+.tp-drop .fil::after{content:"";position:absolute;right:-8px;top:0;bottom:0;width:calc(16px + var(--tv,0)*30px);background:inherit;border-radius:50%}
+.knb{position:absolute;top:50%;left:40%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgb(0 0 0/.3);z-index:2}
+.knb.kn-line{width:4px;height:30px;margin:-15px 0 0 -2px;border-radius:3px}
+.knb.kn-tab{width:18px;height:30px;margin:-15px 0 0 -9px;border-radius:6px}
+.tks{position:absolute;left:0;right:0;top:24px;height:6px;background:repeating-linear-gradient(90deg,var(--fg2) 0 1.5px,transparent 1.5px calc(100%/var(--n)))}
+.nt{position:absolute;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--bd);z-index:1;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .2s}
+.nt.on{background:#fff;transform:scale(1.5)}
+/* Mov E */
+.cb{position:relative;z-index:1;width:170px;height:46px;border-radius:999px;background:var(--fg);color:var(--bg);font-weight:800;font-size:14px;overflow:hidden}
+.cb .lb,.cb .ck{position:absolute;inset:0;display:grid;place-items:center}
+.cb .fi{position:absolute;inset:0;background:var(--ok);opacity:0}
+.cb .ck{opacity:0}
+.cb .ck path{stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30}
+.cb .sh{position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgb(255 255 255/.6),transparent);opacity:0}
+/* Mov F */
+.sg{position:relative;display:flex;background:var(--surface);border-radius:999px;padding:4px;box-shadow:inset 0 0 0 1px var(--bd)}
+.sg button{position:relative;z-index:1;border:0;background:none;padding:8px 11px;font-weight:700;font-size:12.5px;color:var(--fg2);border-radius:999px;cursor:pointer;transition:color .2s}
+.sg button.on{color:var(--acc-on)}
+.ind,.gh{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--acc);z-index:0}
+.gh{opacity:0}
+
+/* Mov G a K */
+.stage[data-g="I"],.stage[data-g="J"]{touch-action:pan-y;cursor:crosshair}
+.stage[data-g="K"],.stage.tn{touch-action:none;cursor:grab}
+.mo{position:absolute;left:50%;top:50%;overflow:hidden;box-shadow:0 8px 22px rgb(0 0 0/.16)}
+.ma{position:absolute;inset:0;display:grid;place-items:center;color:var(--acc-on);font-weight:800;font-size:22px;white-space:nowrap}
+.ma.sm{font-size:13px}
+.mb{position:absolute;left:50%;top:50%;translate:-50% -50%;opacity:0;display:flex;flex-direction:column;gap:6px;justify-content:center;padding:12px 14px;color:var(--fg);font-size:12.5px;box-sizing:border-box}
+.mb.rw{flex-direction:row;align-items:center;gap:10px}
+.mb.sp{justify-content:space-between;padding:0 8px}
+.mb.inv{color:var(--bg);font-weight:700;align-items:center}
+.mb.raw{padding:0}
+.mb b{font-size:13.5px}.mb small{color:var(--fg2);font-size:11.5px}
+.rowb{display:flex;gap:6px;margin-top:4px;align-self:flex-end}
+.gb{border-radius:999px;padding:5px 11px;font-weight:700;font-size:11.5px;background:var(--stage)}.gb.p{background:var(--bad);color:#fff}
+.mr{font-weight:700;padding:4px 2px}.ph2{color:var(--fg2)}
+.sbt{width:30px;height:30px;border-radius:50%;background:var(--stage);display:grid;place-items:center;font-weight:800;font-size:16px}
+.ci{display:block;height:52px;border-radius:6px;background:linear-gradient(150deg,#C4884C,#E88A3C);align-self:stretch}
+.pf{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);border-radius:inherit}
+.mo.go .pf{animation:pf 1.3s cubic-bezier(.45,0,.2,1) .2s forwards}
+@keyframes pf{to{width:100%}}
+.gl{position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,#fff,transparent)}
+.mo.go .gl{animation:glx .7s linear infinite}
+@keyframes glx{to{left:100%}}
+.ob{position:absolute;left:50%;top:50%;width:0;height:0}
+.oc{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:0;background:var(--fg);color:var(--bg);font-size:20px;font-weight:700;cursor:pointer;z-index:2;display:grid;place-items:center;transition:rotate .4s cubic-bezier(.34,1.56,.64,1)}
+.oc.on{rotate:45deg}
+.os{--z:34px;position:absolute;left:calc(var(--z)/-2);top:calc(var(--z)/-2);width:var(--z);height:var(--z);border-radius:50%;background:var(--surface);box-shadow:0 3px 10px rgb(0 0 0/.14);display:grid;place-items:center;font-size:15px;opacity:0;z-index:1}
+.os.dot{background:var(--acc);box-shadow:none}
+.os.hi{background:var(--acc);color:var(--acc-on)}
+.ol2{position:absolute;left:-120px;top:-85px;width:240px;height:170px;overflow:visible;pointer-events:none}
+.ol2 ellipse{fill:none;stroke:var(--fg2);stroke-width:1;opacity:.35}
+.ol2 line{stroke:var(--fg2);stroke-width:1;opacity:0}
+.fld{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:240px;pointer-events:none}
+.fld.g8{display:grid;grid-template-columns:repeat(8,8px);gap:13px}
+.fld.g7{display:grid;grid-template-columns:repeat(7,8px);gap:15px}
+.fld.g6{display:grid;grid-template-columns:repeat(6,28px);gap:6px}
+.fld.col{flex-direction:column;gap:6px;flex-wrap:nowrap}
+.fld.bls{align-items:flex-end;gap:15px;flex-wrap:nowrap}
+.fld.wide{gap:22px}
+.mi{--a:0;will-change:transform}
+.chip2{background:linear-gradient(rgb(var(--acc-rgb)/calc(var(--a)*.3)),rgb(var(--acc-rgb)/calc(var(--a)*.3))),var(--surface);border-radius:999px;padding:7px 12px;font-weight:700;font-size:12px;box-shadow:0 1px 3px rgb(0 0 0/.1)}
+.dg{width:8px;height:8px;border-radius:50%;background:var(--fg2);box-shadow:inset 0 0 0 8px rgb(var(--acc-rgb)/var(--a))}
+.dg.pt2{box-shadow:inset 0 0 0 8px rgb(var(--pet-rgb)/var(--a))}
+.bl{width:9px;height:46px;border-radius:9px 9px 3px 3px;background:var(--fg2);box-shadow:inset 0 0 0 9px rgb(var(--pet-rgb)/var(--a));transform-origin:50% 100%}
+.mbtn{background:var(--acc);color:var(--acc-on);border-radius:999px;padding:13px 24px;font-weight:800;font-size:14px;box-shadow:0 calc(4px + var(--a)*8px) calc(10px + var(--a)*16px) rgb(var(--acc-rgb)/.4)}
+.bb{border-radius:50%;background:var(--sec)}
+.tcard{position:relative;overflow:hidden;width:150px;height:96px;border-radius:14px;background:linear-gradient(150deg,#8AB8EA,#2F6BEB);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:flex-end;padding:10px;box-shadow:0 10px 24px rgb(0 0 0/.18)}
+.tcard::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgb(255 255 255/.5),transparent 55%);opacity:var(--a)}
+.lrow{width:200px;background:var(--surface);border-radius:10px;padding:6px 10px;font-weight:700;font-size:12px;box-shadow:0 calc(1px + var(--a)*5px) calc(2px + var(--a)*12px) rgb(0 0 0/.12)}
+.tl{width:28px;height:28px;border-radius:7px;background:var(--surface);box-shadow:inset 0 0 0 28px rgb(var(--luz-rgb)/var(--a)),0 0 calc(var(--a)*14px) rgb(var(--luz-rgb)/var(--a))}
+.op{width:46px;height:46px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 0 0 calc(var(--a)*4px) var(--acc),0 0 calc(var(--a)*18px) var(--acc),0 2px 6px rgb(0 0 0/.12)}
+.scn{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ly{position:absolute;inset:-12% -18%;display:block;font-style:normal}
+.ar{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.ar>*{grid-area:1/1}
+.kb{width:40px;height:40px;border-radius:50%;background:var(--acc);box-shadow:0 6px 14px rgb(var(--acc-rgb)/.4)}
+.kc{background:var(--surface);border-radius:12px;box-shadow:0 6px 16px rgb(0 0 0/.14);font-weight:800;font-size:12px;display:grid;place-items:center}
+.eg{position:absolute;left:0;right:0;height:26px;opacity:0;pointer-events:none}
+
+/* Mov L a R */
+.stage[data-g="N"]{touch-action:none;cursor:grab}
+.stage[data-g="O"]{touch-action:pan-y;cursor:crosshair}
+.ori{position:relative;perspective:700px;transform-style:preserve-3d;display:grid;place-items:center}
+.o3{position:absolute;transform-style:preserve-3d;display:grid;place-items:center;font-weight:800;font-size:11px;color:#fff;box-sizing:border-box;font-style:normal}
+.rgd{display:grid;grid-template-columns:repeat(6,24px);gap:7px;pointer-events:none}
+.rt{width:24px;height:24px;border-radius:7px;background:var(--surface);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.rt:nth-child(5n+2){background:var(--acc)}.rt:nth-child(7n+4){background:var(--sec)}
+.goo{position:absolute;inset:0;filter:url(#goo);pointer-events:none}
+.gb2{position:absolute;left:50%;top:50%;border-radius:50%;background:var(--gc,var(--acc))}
+.sh3{box-shadow:calc(var(--ix,0)*-16px) calc(var(--iy,0)*-16px + 8px) 16px rgb(0 0 0/.28)}
+.chr{text-shadow:calc(var(--ix,0)*-6px) calc(var(--iy,0)*-3px) 0 rgb(255 0 90/.75),calc(var(--ix,0)*6px) calc(var(--iy,0)*3px) 0 rgb(0 210 255/.75)}
+.spc{background:linear-gradient(105deg,transparent 40%,rgb(255 255 255/.55) 50%,transparent 60%);background-size:260% 100%;background-position:calc(50% + var(--ix,0)*70%) 0}
+.wd{position:relative;font-size:28px;font-weight:800;letter-spacing:-.01em;display:flex;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch{display:inline-block;position:relative;z-index:1}
+.mk{position:absolute;left:-4px;right:-4px;top:38%;bottom:4%;background:rgb(var(--luz-rgb)/.45);border-radius:4px;transform:scaleX(0);transform-origin:0 50%}
+.pg{position:relative;width:170px;height:130px;border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:0 6px 18px rgb(0 0 0/.12)}
+.pA{position:absolute;inset:0}.pc{position:absolute;overflow:hidden}.pB{position:absolute;width:170px;height:130px}
+.mkp{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;gap:7px;box-sizing:border-box;font-size:11px;font-weight:800}
+.mkp i{display:block;height:16px;border-radius:5px;background:var(--stage)}
+.mkp.b{background:linear-gradient(160deg,#2F6BEB,#1B3F94);color:#fff}.mkp.b i{background:rgb(255 255 255/.22)}
+.hvz{display:grid;place-items:center}
+.hb{position:relative;cursor:pointer;font-weight:800;font-size:14px;color:var(--fg);-webkit-user-select:none;user-select:none}
+.bt2{padding:13px 26px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--fg);overflow:hidden;isolation:isolate;display:inline-block}
+.cd2{width:150px;height:84px;border-radius:14px;background:var(--surface);box-shadow:0 4px 12px rgb(0 0 0/.1);display:grid;place-items:center}
+.r-ink-point{transition:color .3s}
+.r-ink-point::before{content:"";position:absolute;inset:0;background:var(--fg);z-index:-1;clip-path:circle(0% at var(--mx,50%) var(--my,50%));transition:clip-path .55s cubic-bezier(.45,0,.2,1.15)}
+.r-ink-point.hv{color:var(--bg)}.r-ink-point.hv::before{clip-path:circle(160% at var(--mx,50%) var(--my,50%))}
+.r-liquid-underline{font-size:18px;padding:4px 0}
+.r-liquid-underline::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--acc);transform:scaleX(0);transform-origin:100% 50%;transition:transform .5s cubic-bezier(.45,0,.2,1.15)}
+.r-liquid-underline.hv::after{transform:scaleX(1);transform-origin:0 50%}
+.r-petal-corners{transition:border-radius .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
+.r-petal-corners.hv{border-radius:34px 6px 34px 6px;transform:rotate(-2deg) scale(1.05)}
+.r-border-bloom svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.r-border-bloom rect{fill:none;stroke:var(--m-petalo);stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.16,1,.3,1)}
+.r-border-bloom.hv rect{stroke-dashoffset:0}
+.r-roll-label{background:var(--fg);color:var(--bg);box-shadow:none}
+.r-roll-label .rl{display:block;height:1.5em;line-height:1.5em;overflow:hidden;text-align:center}
+.r-roll-label .rl span{display:block;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.r-roll-label.hv .rl span{transform:translateY(-100%)}
+.r-arrow-shoot{font-size:16px}
+.r-arrow-shoot b{display:inline-block;overflow:hidden;width:1.2em;vertical-align:bottom}
+.r-arrow-shoot b i{display:inline-block;font-style:normal}
+.r-arrow-shoot.hv b i{animation:ash .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes ash{0%{transform:none}45%{transform:translateX(130%)}46%{transform:translateX(-130%)}100%{transform:none}}
+.r-press-stamp{border-radius:10px;box-shadow:inset 0 0 0 2px var(--fg);transition:transform .12s,box-shadow .12s}
+.r-press-stamp.hv{transform:translate(-3px,-3px);box-shadow:inset 0 0 0 2px var(--fg),5px 5px 0 var(--fg)}
+.r-press-stamp:active{transform:none;box-shadow:inset 0 0 0 2px var(--fg)}
+.r-fold-corner{overflow:hidden;border-radius:10px}
+.r-fold-corner::after{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0;border-color:var(--stage) transparent transparent var(--m-papel);transition:border-width .3s cubic-bezier(.65,0,.35,1)}
+.r-fold-corner.hv::after{border-width:26px 0 0 26px}
+.r-spot-border{isolation:isolate;padding:22px 34px;border-radius:14px}
+.r-spot-border::after{content:"";position:absolute;inset:0;border-radius:14px;background:var(--surface);z-index:-1}
+.r-spot-border::before{content:"";position:absolute;inset:-2.5px;border-radius:16px;z-index:-2;background:radial-gradient(90px circle at var(--mx,50%) var(--my,50%),var(--m-luz),var(--bd) 75%);opacity:.5;transition:opacity .25s}
+.r-spot-border.hv::before{opacity:1}
+.r-shine-text{font-size:22px;background:linear-gradient(100deg,var(--fg) 40%,var(--m-luz) 50%,var(--fg) 60%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;transition:background-position .9s cubic-bezier(.2,0,0,1)}
+.r-shine-text.hv{background-position:0 0}
+
+.crt{position:absolute;right:-6px;top:12%;bottom:8%;width:3px;background:var(--acc);animation:blk 1s steps(1) infinite}
+@keyframes blk{50%{opacity:0}}
+.lq .ch{color:transparent;-webkit-text-stroke:1.2px var(--fg);background:linear-gradient(0deg,var(--acc) 50%,transparent 50%) 0% 0%/100% 200% no-repeat;-webkit-background-clip:text;background-clip:text}
+.nn .ch{color:var(--acc);text-shadow:0 0 8px rgb(var(--acc-rgb)/.8),0 0 20px rgb(var(--acc-rgb)/.5)}
+.hvp .ch{transition:transform .25s cubic-bezier(.16,1,.3,1);transform-origin:50% 100%}
+.wd.clp{overflow:hidden;padding:3px 2px}
+.wd.hid .ch{visibility:hidden}
+.wd .sv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sv text{font:800 28px var(--f);letter-spacing:-.01em;fill:var(--fg);stroke:var(--fg);stroke-width:1.1;stroke-dasharray:240}
+
+/* Mov S y T, referencias */
+.scv{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.scv::-webkit-scrollbar{display:none}
+.scc{padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.srow{display:block;height:34px;border-radius:9px;background:var(--surface);flex:none;box-shadow:0 1px 2px rgb(0 0 0/.06)}
+.rv1{opacity:0;transform:translateY(22px) scale(.96);transition:opacity .5s,transform .6s cubic-bezier(.16,1,.3,1)}
+.rv1.in{opacity:1;transform:none}
+.sbar{display:block;height:4px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0)}
+.sthr{position:absolute;left:12px;top:12px;width:20px;height:146px;overflow:visible}
+.sthr path{fill:none;stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.sthr .g{stroke:var(--bd)}.sthr .f{stroke:var(--acc);stroke-dasharray:1;stroke-dashoffset:1}
+.spin{position:sticky;top:0;height:170px;display:grid;place-items:center}
+.sld{grid-area:1/1;display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;opacity:0;transform:translateY(16px) scale(.94);transition:opacity .35s,transform .45s cubic-bezier(.65,0,.35,1)}
+.sld b{width:34px;height:34px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:15px}
+.sld.in{opacity:1;transform:none}
+.sdots{position:absolute;bottom:12px;left:0;right:0;display:flex;gap:5px;justify-content:center}
+.sdots i{width:6px;height:6px;border-radius:9px;background:var(--fg2);opacity:.35;transition:width .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.sdots i.in{width:18px;opacity:1}
+.rail{display:flex;gap:10px;padding:0 14px;width:max-content}
+.rail i{width:112px;height:104px;border-radius:14px;flex:none}
+.hero5{width:100%;height:170px;background:linear-gradient(160deg,#8797FF,#3E40B9);display:grid;place-items:center;color:#fff;font-size:20px;transform-origin:50% 50%}
+.wl{margin:0;font-weight:800;font-size:17px;line-height:1.35}
+.vm{white-space:nowrap;font-weight:800;font-size:26px;width:max-content;transition:transform .25s ease-out}
+.vm.o{color:transparent;-webkit-text-stroke:1.2px var(--fg)}
+.stc{position:sticky;height:110px;border-radius:14px;flex:none;color:#fff;font-weight:800;padding:12px;transform-origin:50% 0;box-shadow:0 -4px 14px rgb(0 0 0/.12)}
+.rf{font-size:11.5px;color:var(--fg2)}
+.t-marquee-logos{width:230px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.mq{display:flex;gap:10px;padding-right:10px;width:max-content;animation:mqx 9s linear infinite}
+.mq span{background:var(--surface);border-radius:10px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 1px 3px rgb(0 0 0/.1)}
+.t-marquee-logos.hv .mq,.t-marquee-logos.on .mq{animation-play-state:paused}
+@keyframes mqx{to{transform:translateX(-50%)}}
+.t-border-beam{position:relative;overflow:hidden;border-radius:14px;padding:24px 36px;font-weight:800;font-size:15px;isolation:isolate}
+.t-border-beam::before{content:"";position:absolute;left:-50%;top:-150%;width:200%;height:400%;z-index:-2;background:conic-gradient(transparent 0 72%,var(--m-luz) 86%,var(--acc) 96%,transparent 100%),var(--bd);animation:rot 3s linear infinite}
+.t-border-beam::after{content:"";position:absolute;inset:2.5px;border-radius:12px;background:var(--surface);z-index:-1}
+.t-border-beam.on::before{animation-play-state:paused}
+@keyframes rot{to{transform:rotate(360deg)}}
+.t-data-beam{position:relative;width:220px;height:70px}
+.t-data-beam svg{position:absolute;inset:0;width:100%;height:100%}
+.t-data-beam path{fill:none;stroke-width:2.5;stroke-linecap:round}
+.t-data-beam .g{stroke:var(--bd)}
+.t-data-beam .bm{stroke:var(--acc);stroke-dasharray:.2 1;stroke-dashoffset:1.2;animation:bmx 1.6s linear infinite}
+.t-data-beam.on .bm{animation-direction:reverse}
+@keyframes bmx{to{stroke-dashoffset:0}}
+.nd{position:absolute;top:18px;height:34px;padding:0 10px;border-radius:10px;background:var(--surface);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:11px;box-shadow:0 2px 6px rgb(0 0 0/.12)}
+.t-bento-focus{display:grid;width:214px;height:126px;gap:6px;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;transition:grid-template-columns .45s cubic-bezier(.65,0,.35,1),grid-template-rows .45s cubic-bezier(.65,0,.35,1)}
+.t-bento-focus[data-f="0"]{grid-template-columns:1.8fr 1fr;grid-template-rows:1.6fr 1fr}
+.t-bento-focus[data-f="1"]{grid-template-columns:1fr 1.8fr;grid-template-rows:1.6fr 1fr}
+.t-bento-focus[data-f="2"]{grid-template-columns:1.8fr 1fr;grid-template-rows:1fr 1.6fr}
+.t-bento-focus[data-f="3"]{grid-template-columns:1fr 1.8fr;grid-template-rows:1fr 1.6fr}
+.bc{border-radius:10px;background:var(--surface);opacity:.55;transition:opacity .3s;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:11.5px;cursor:pointer}
+.bc.a{opacity:1;box-shadow:0 4px 12px rgb(0 0 0/.1)}
+.t-shimmer-button{position:relative;overflow:hidden;display:inline-block;padding:14px 28px;border-radius:999px;background:var(--fg);color:var(--bg);font-weight:800;font-size:14px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.t-shimmer-button::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgb(255 255 255/.45),transparent);transform:translateX(-130%) skewX(-20deg);animation:shm 2.2s cubic-bezier(.2,0,0,1) infinite}
+.t-shimmer-button.hv{transform:scale(1.04)}.t-shimmer-button:active,.t-shimmer-button.on{transform:scale(.97)}
+@keyframes shm{0%,55%{transform:translateX(-130%) skewX(-20deg)}100%{transform:translateX(330%) skewX(-20deg)}}
+.t-aurora-backdrop{position:relative;width:230px;height:126px;border-radius:16px;overflow:hidden;background:#0E0F13;display:grid;place-items:center;transition:filter .9s}
+.t-aurora-backdrop.on{filter:hue-rotate(120deg)}
+.t-aurora-backdrop i{position:absolute;width:130px;height:130px;border-radius:50%;filter:blur(30px);opacity:.8;animation:aur 8s ease-in-out infinite alternate}
+.t-aurora-backdrop i:nth-child(1){background:#2F6BEB;left:-30px;top:-40px}
+.t-aurora-backdrop i:nth-child(2){background:#C42C86;right:-40px;top:10px;animation-delay:-3s}
+.t-aurora-backdrop i:nth-child(3){background:#2AA393;left:50px;bottom:-70px;animation-delay:-5s}
+.t-aurora-backdrop b{position:relative;color:#fff;font-size:17px}
+@keyframes aur{to{transform:translate(34px,22px) scale(1.2)}}
+.t-drawer-scale,.t-command-open{position:relative;width:170px;height:136px;border-radius:14px;overflow:hidden;background:#000}
+.dpg{position:absolute;inset:0;background:var(--surface);transform-origin:50% 0;transition:transform .5s cubic-bezier(.16,1,.3,1),border-radius .5s,opacity .5s}
+.t-drawer-scale.on .dpg{transform:scale(.92) translateY(7px);border-radius:12px;opacity:.7}
+.dsh{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--s2);border-radius:14px 14px 0 0;transform:translateY(105%);transition:transform .5s cubic-bezier(.16,1,.3,1);text-align:center;font-weight:800;font-size:12px}
+.dsh i{display:block;width:34px;height:5px;border-radius:3px;background:var(--fg2);margin:8px auto 10px}
+.t-drawer-scale.on .dsh{transform:none}
+.t-list-auto{display:flex;flex-direction:column;gap:6px;width:200px}
+.lr{font-style:normal;background:var(--surface);border-radius:10px;padding:6px 10px;font-weight:700;font-size:12px;box-shadow:0 1px 3px rgb(0 0 0/.1);border-left:4px solid hsl(var(--h) 70% 55%)}
+.t-accordion-height{width:200px;display:flex;flex-direction:column;gap:5px}
+.ai{background:var(--surface);border-radius:10px;padding:7px 10px;font-size:12px}
+.ai b{display:block}
+.ab{display:grid;overflow:hidden;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.65,0,.35,1)}
+.ab p{overflow:hidden;min-height:0;margin:0;color:var(--fg2)}
+.ai.op .ab{grid-template-rows:1fr}
+.t-command-open{background:var(--surface)}
+.t-command-open::after{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .22s}
+.t-command-open.on::after{opacity:.35}
+.cmp{position:absolute;z-index:1;left:14px;right:14px;top:18px;background:var(--surface);border-radius:10px;padding:9px;box-shadow:0 12px 28px rgb(0 0 0/.3);font-size:11.5px;font-weight:700;color:var(--fg2);opacity:0;transform:scale(.94) translateY(-6px);filter:blur(4px);transition:opacity .22s,transform .22s cubic-bezier(.2,0,0,1),filter .22s}
+.t-command-open.on .cmp{opacity:1;transform:none;filter:none}
+.cmp i{display:block;height:12px;border-radius:4px;background:var(--stage);margin-top:7px;opacity:0;transform:translateY(5px);transition:opacity .25s,transform .25s}
+.t-command-open.on .cmp i{opacity:1;transform:none}
+.t-command-open.on .cmp i:nth-of-type(1){transition-delay:.08s}.t-command-open.on .cmp i:nth-of-type(2){transition-delay:.12s}.t-command-open.on .cmp i:nth-of-type(3){transition-delay:.16s}
+pre.code{margin:0;background:var(--stage);border-radius:12px;padding:12px 14px;font:500 11.5px/1.6 var(--mono);overflow-x:auto;white-space:pre}
+td a{color:var(--fg);font-weight:800}
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.layers div{background:var(--stage);border-radius:12px;padding:12px;font-size:13px}
+.layers b{display:block;margin-bottom:2px}
+
+footer{color:var(--fg2);font-size:12.5px;max-width:80ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Lenguaje de movimiento</h1>
+      <p class="lede">Cinco materias dan carácter a cada gesto: agua, pétalo, resorte, papel y luz. Aquí están sus velocidades, sus curvas y 250 movimientos nuevos: veinte por cada grupo <b>Mov A</b> a <b>Mov F</b>, numerados a continuación de los que ya tienes, y 130 más en catorce grupos nuevos, <b>Mov G</b> a <b>Mov T</b>, que incluyen transformación, órbita, magnetismo, profundidad, física de resortes, origami, resonancia, gel, holograma, letras, cortinas entre pantallas, respuestas al puntero, movimiento al desplazar la página y bloques completos para web. Toca cada escenario para verlo, marca los que te gusten y copia la lista.</p>
+    </div>
+    <div>
+      <div class="seg" id="lvl" role="group" aria-label="Nivel de movimiento">
+        <button type="button" data-l="estandar" aria-pressed="false">Estándar</button>
+        <button type="button" data-l="expresivo" aria-pressed="true">Expresivo</button>
+      </div>
+      <div class="lvlnote" id="lvlnote"></div>
+    </div>
+  </header>
+
+  <nav class="index" aria-label="Secciones">
+    <a class="plain" href="#materias">Materias</a><a class="plain" href="#ritmo">Velocidad y ritmo</a><a class="plain" href="#referencias">Referencias y estructura</a>
+    <a href="#movA"><b>Mov A</b>Contar</a><a href="#movB"><b>Mov B</b>Reaccionar</a><a href="#movC"><b>Mov C</b>Apilar</a>
+    <a href="#movD"><b>Mov D</b>Estirar</a><a href="#movE"><b>Mov E</b>Completar</a><a href="#movF"><b>Mov F</b>Elegir</a>
+    <a href="#movG"><b>Mov G</b>Transformar</a><a href="#movH"><b>Mov H</b>Orbitar</a><a href="#movI"><b>Mov I</b>Atraer</a><a href="#movJ"><b>Mov J</b>Profundidad</a><a href="#movK"><b>Mov K</b>Inercia</a>
+    <a href="#movL"><b>Mov L</b>Plegar</a><a href="#movM"><b>Mov M</b>Resonar</a><a href="#movN"><b>Mov N</b>Viscoso</a><a href="#movO"><b>Mov O</b>Holograma</a><a href="#movP"><b>Mov P</b>Letras</a><a href="#movQ"><b>Mov Q</b>Cortinas</a><a href="#movR"><b>Mov R</b>Señalar</a><a href="#movS"><b>Mov S</b>Desplazar</a><a href="#movT"><b>Mov T</b>Bloques web</a>
+    <a class="plain" href="#revision">Revisión de lo existente</a>
+  </nav>
+
+  <section id="materias">
+    <h2>Las cinco materias</h2>
+    <p class="sub">Cada materia es una forma de acelerar y frenar. La curva muestra el avance en el tiempo: si pasa de la línea superior, el movimiento se excede antes de asentarse. Pulsa la barra para sentirla.</p>
+    <div class="mats" id="mats"></div>
+    <div class="panel">
+      <h3>Propuesta de identidad</h3>
+      <p class="sub"><b>Pétalo</b> para abrir, revelar y celebrar. <b>Agua</b> para arrastrar, llenar y pasar de una pantalla a otra. <b>Resorte</b> solo en piezas pequeñas que se tocan. <b>Papel</b> en boletas, tarjetas y formularios. <b>Luz</b> donde hay mucha información o el gesto se repite. Con esa mezcla tus apps se reconocen por cómo se abren y cómo fluyen, sin que todo rebote.</p>
+    </div>
+  </section>
+
+  <section id="ritmo">
+    <h2>Velocidad y ritmo</h2>
+    <div class="two">
+      <div class="panel">
+        <h3>Velocidades</h3>
+        <div class="scroll"><table>
+          <thead><tr><th>Nombre</th><th>Expresivo</th><th>Estándar</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td><code>v-toque</code></td><td class="n">100 ms</td><td class="n">85 ms</td><td>Lo que tocas se hunde o se enciende.</td></tr>
+            <tr><td><code>v-rapida</code></td><td class="n">180 ms</td><td class="n">150 ms</td><td>Color, opacidad y salidas pequeñas.</td></tr>
+            <tr><td><code>v-base</code></td><td class="n">300 ms</td><td class="n">255 ms</td><td>Controles, chips, íconos.</td></tr>
+            <tr><td><code>v-amplia</code></td><td class="n">460 ms</td><td class="n">390 ms</td><td>Tarjetas, hojas, menús.</td></tr>
+            <tr><td><code>v-escena</code></td><td class="n">700 ms</td><td class="n">595 ms</td><td>Cambios de pantalla y celebraciones.</td></tr>
+          </tbody></table></div>
+        <p class="sub">Estándar acorta los tiempos un 15 %, reduce las distancias a ×1 y baja el rebote del resorte del 12 % al 5 %.</p>
+      </div>
+      <div class="panel">
+        <h3>Reglas de ritmo</h3>
+        <ol class="rules">
+          <li><b>El dedo manda.</b> Lo que tocas responde en 100 ms o menos, antes que cualquier otra pieza.</li>
+          <li><b>Lo importante va primero y más lejos.</b> Lo secundario lo sigue entre 40 y 70 ms después y recorre el 60 % de la distancia.</li>
+          <li><b>Salir es más corto que entrar.</b> La salida dura el 65 % de la entrada, usa <code>a-salida</code> y no rebota.</li>
+          <li><b>La masa decide el rebote.</b> Piezas de hasta 48 px rebotan 12 %; tarjetas, 5 %; hojas y pantallas, 2 %.</li>
+          <li><b>Una materia por pantalla.</b> Una segunda solo para el momento de celebración.</li>
+          <li><b>Escalonado con tope.</b> 40 ms entre filas de una lista, 70 ms en cascadas de hasta cuatro piezas; nunca más de 400 ms en total.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="referencias">
+    <h2>Referencias open-source</h2>
+    <p class="sub">Librerías y sistemas de diseño reconocidos de los que tomo estructura e ideas para que el lenguaje sirva igual en apps y en páginas web. Nada de su código está copiado aquí: cada movimiento del catálogo está hecho desde cero. La última columna dice dónde se nota su influencia.</p>
+    <div class="panel scroll"><table id="refs"><thead><tr><th>Repositorio</th><th>Qué aporta</th><th>Qué tomamos</th><th>Dónde</th></tr></thead><tbody></tbody></table></div>
+    <div class="panel">
+      <h3>Estructura modular</h3>
+      <p class="sub">Los sistemas de diseño maduros separan el movimiento en capas, igual que el color. Así cambias un valor y cambia toda la app o la web, y cada pantalla solo elige recetas.</p>
+      <div class="layers">
+        <div><b>1 · Primitivas</b>Velocidades, curvas y distancias como variables. No se usan directamente en las pantallas.</div>
+        <div><b>2 · Semánticas</b>Intenciones: entrar, salir, mover, responder, celebrar. Cada una combina una velocidad y una curva.</div>
+        <div><b>3 · Recetas</b>Los Mov del catálogo. Solo usan la capa 2, por eso respetan el nivel y «reducir movimiento» sin tocarlas.</div>
+        <div><b>Estados</b>Cada pieza declara su estado en el HTML (<code>data-state="open"</code>) y el CSS decide cómo se mueve. Es el patrón de Radix.</div>
+      </div>
+      <pre class="code" id="tokcode"></pre>
+      <div><button type="button" class="chip" id="copytok">Copiar variables</button></div>
+    </div>
+  </section>
+
+  <div class="bar" id="bar">
+    <button type="button" class="chip" data-m="" aria-pressed="true">Todas</button>
+    <span class="sp"></span>
+    <span class="cnt" id="cnt">0 elegidos</span>
+    <button type="button" class="chip" id="copy">Copiar lista</button>
+    <button type="button" class="chip" id="clear">Vaciar</button>
+  </div>
+  <div class="picked" id="picked" hidden></div>
+
+  <div id="groups" style="display:flex;flex-direction:column;gap:30px"></div>
+
+  <section id="revision">
+    <h2>Revisión de lo existente</h2>
+    <p class="sub">Lo que encontré al comparar los cuatro artefactos: Movimientos de interacción, Catálogo de Motion, Efectos de flujo y Pantallas de ingreso. Cada fila dice qué pasa hoy y qué valor propongo para que todos sigan el mismo ritmo.</p>
+    <div class="panel scroll"><table id="rev"><thead><tr><th>Movimiento</th><th>Dónde</th><th>Hoy</th><th>Propuesta</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <footer>Los números continúan los de Movimientos de interacción: Mov A ya tenía 1, Mov B 2, Mov C 4, Mov D 4, Mov E 3 y Mov F 6. Mov G a Mov T son grupos nuevos y empiezan en 01. Se escriben con guion y dos cifras (Mov F-07) para no confundirlos con las pantallas de ingreso F1 a F7 ni con los recorridos G1 a G4. Con «reducir movimiento» activado, los escenarios cambian de estado sin desplazarse.</footer>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let LV={amp:1.25,dur:1,expr:true};
+const EASE={agua:"cubic-bezier(.45,0,.2,1.15)",petalo:"cubic-bezier(.16,1,.3,1)",resorte:()=>LV.expr?"cubic-bezier(.34,1.56,.64,1)":"cubic-bezier(.3,1.25,.6,1)",papel:"cubic-bezier(.65,0,.35,1)",luz:"cubic-bezier(.2,0,0,1)",salida:"cubic-bezier(.3,0,1,1)"};
+const ez=m=>typeof EASE[m]==="function"?EASE[m]():EASE[m]||m;
+const SPR="cubic-bezier(.34,1.56,.64,1)";
+const cB="inset(100% 0 0 0)",c0="inset(0 0 0 0)",cL="inset(0 100% 0 0)",cR="inset(0 0 0 100%)",cT="inset(0 0 100% 0)",cC="inset(0 50% 0 50%)";
+const amp=s=>s.replace(/(-?\d*\.?\d+)px/g,(m,n)=>(+n*LV.amp).toFixed(1)+"px");
+function K(list){return list.map(k=>{if(typeof k==="string")k=[k];const o={transform:amp(k[0]||"none"),opacity:k[1]??1,filter:k[2]||"none"};if(k[3])o.clipPath=k[3];if(k[4]!=null)o.offset=k[4];if(k[5])o.easing=k[5];return o})}
+function stop(el){el.getAnimations().forEach(a=>a.cancel())}
+function A(el,list,d,e,delay=0,fill="both"){return el.animate(K(list),{duration:RM?1:Math.max(1,d*LV.dur),easing:ez(e),delay:RM?0:delay*LV.dur,fill})}
+function ctr(el,host){const a=el.getBoundingClientRect(),b=host.getBoundingClientRect();return [a.left-b.left+a.width/2,a.top-b.top+a.height/2]}
+function clr(st){(st._t||[]).forEach(clearTimeout);st._t=[];$$(".pt,.rg,.gw",st).forEach(x=>x.remove())}
+function later(st,f,ms){(st._t=st._t||[]).push(setTimeout(f,RM?0:ms*LV.dur))}
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#1F9D57";
+
+/* partículas, anillos y halo */
+function burst(host,p,x,y){if(RM)return;const n=p.n||8;for(let i=0;i<n;i++){const el=document.createElement("i");el.className="pt "+(p.s||"dot");
+  const a0=p.arc?p.arc[0]:0,a1=p.arc?p.arc[1]:360;const deg=a0+(a1-a0)*(p.arc?i/(n-1||1):i/n)+(p.j?(Math.random()-.5)*p.j:0),a=deg*Math.PI/180;
+  const r=(p.r||34)*LV.amp*(p.v?1-p.v*Math.random():1),dx=Math.cos(a)*r,dy=Math.sin(a)*r;
+  el.style.left=x+(p.fx?(Math.random()-.5)*p.fx:0)+"px";el.style.top=y+(p.fy||0)+"px";
+  if(p.c){const col=p.c[i%p.c.length];if(p.s==="bub")el.style.borderColor=col;else el.style.background=col}
+  host.appendChild(el);const rot=(p.s||"dot")==="dot"?0:deg+90,sp=p.spin||0;
+  el.animate([{transform:`translate(-50%,-50%) rotate(${rot}deg) scale(${p.s0??.4})`,opacity:p.s0===0?0:1},
+    {transform:`translate(calc(-50% + ${dx*.7}px),calc(-50% + ${dy*.7}px)) rotate(${rot+sp*.6}deg) scale(1)`,opacity:1,offset:.45},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+(p.g||0)}px)) rotate(${rot+sp}deg) scale(${p.s1??.3})`,opacity:0}],
+    {duration:(p.d||600)*LV.dur,easing:"cubic-bezier(.2,0,0,1)",delay:(p.st||0)*i,fill:"both"}).onfinish=()=>el.remove()}}
+function ring(host,x,y,n=1,o={}){if(RM)return;for(let i=0;i<n;i++){const el=document.createElement("i");el.className="rg"+(o.sq?" sq":"");el.style.left=x+"px";el.style.top=y+"px";if(o.c)el.style.borderColor=o.c;host.appendChild(el);
+  el.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:.9},{transform:`translate(-50%,-50%) scale(${(o.z||2.6)*LV.amp})`,opacity:0}],{duration:(o.d||520)*LV.dur,delay:i*(o.st||140),easing:"cubic-bezier(.2,0,0,1)",fill:"both"}).onfinish=()=>el.remove()}}
+function glow(host,x,y,col){if(RM)return;const g=document.createElement("i");g.className="gw";g.style.left=x+"px";g.style.top=y+"px";g.style.background=`radial-gradient(circle,${col},transparent 70%)`;host.appendChild(g);
+  g.animate([{transform:"translate(-50%,-50%) scale(.4)",opacity:.85},{transform:`translate(-50%,-50%) scale(${2.4*LV.amp})`,opacity:0}],{duration:680*LV.dur,easing:"cubic-bezier(.2,0,0,1)",fill:"both"}).onfinish=()=>g.remove()}
+
+/* ---------- Mov A · Contar ---------- */
+function playA(c,st){const s=st._s||(st._s={v:17});const a=String(s.v);s.v=s.v>=99?10:s.v+1;const b=String(s.v);
+  const slots=$$(".slot",st),arr=Array.isArray(c.e),eo=arr?c.e[0]:(c.e||"salida"),ei=arr?c.e[1]:(c.e||c.m),od=c.od||(typeof c.e==="string"?c.d:c.d*.65);let n=0;
+  for(let i=1;i>=0;i--){if(a[i]===b[i])continue;const sl=slots[i];sl.classList.toggle("cl",!!c.cl);$$(".d",sl).slice(0,-1).forEach(x=>x.remove());
+    const o=sl.lastElementChild;stop(o);const nw=document.createElement("span");nw.className="d";nw.textContent=b[i];sl.appendChild(nw);
+    const or=Array.isArray(c.or)?c.or:[c.or||"50% 50%",c.or||"50% 50%"];o.style.transformOrigin=or[0];nw.style.transformOrigin=or[1];
+    const dl=n*50;A(o,c.o,od,eo,dl).onfinish=()=>o.remove();A(nw,c.i,c.d,ei,dl+(c.w||0),"backwards");n++}}
+
+/* ---------- Mov B · Reaccionar ---------- */
+function playB(c,st){const ico=$(".ico",st),fl=$(".fl",st);stop(ico);stop(fl);clr(st);const [x,y]=ctr(ico,st);ico.style.transformOrigin=c.or||"50% 50%";
+  A(fl,c.f||[["none",0],["none",1]],c.fd||160,c.fe||"luz",c.fw||0);A(ico,c.i,c.d,c.e||c.m,0,"none");
+  if(c.p)later(st,()=>burst(st,c.p,x,y),c.pw||0);if(c.rg)later(st,()=>ring(st,x,y,c.rg.n,c.rg),c.rw||0);if(c.gl)glow(st,x,y,cv("--heart"))}
+
+/* ---------- Mov C · Apilar ---------- */
+const CE={agua:["papel","agua"],petalo:["papel","petalo"],resorte:["luz","resorte"],papel:["salida","luz"],luz:["salida","luz"]};
+const slot=i=>`translateY(${(-i*11*LV.amp).toFixed(1)}px) scale(${(1-i*.07).toFixed(2)})`;
+function layC(st){st._s.order.forEach((d,i)=>{stop(d);d.style.transform=slot(i);d.style.zIndex=10-i;d.style.opacity=1;d.style.transformOrigin="50% 50%"})}
+function playC(c,st){const s=st._s;if(s.busy)return;if(RM){s.order.push(s.order.shift());layC(st);return}
+  s.busy=1;const [f,n1,n2]=s.order,D=c.d*LV.dur,z=c.z??.5,E=c.e||CE[c.m],gw=(c.gw||0)*D,g=K(c.go),last=g[g.length-1];
+  f.style.transformOrigin=c.or||"50% 50%";
+  const out=f.animate([{transform:slot(0),opacity:1,filter:"none"},...g],{duration:D*z,delay:gw,easing:ez(E[0]),fill:"both"});
+  if(c.tr)for(let k=1;k<=c.tr;k++){const cl=f.cloneNode(true);cl.style.zIndex=9;f.parentNode.appendChild(cl);
+    cl.animate([{transform:slot(0),opacity:.4/k},...g.map(q=>({...q,opacity:q.opacity*.4/k}))],{duration:D*z,delay:gw+k*55,easing:ez(E[0]),fill:"both"}).onfinish=()=>cl.remove()}
+  out.onfinish=()=>{f.style.zIndex=0;f.style.transformOrigin="50% 50%";const st0=c.in?K(c.in):[{transform:last.transform,opacity:last.opacity,filter:last.filter}];
+    f.animate([...st0,{transform:slot(2),opacity:1,filter:"none"}],{duration:D*(1-z),easing:ez(E[1]),fill:"both"}).onfinish=()=>{s.order.push(s.order.shift());layC(st);s.busy=0}};
+  [n1,n2].forEach((d,j)=>{const to=slot(j),kf=[{transform:slot(j+1)},{transform:to}];if(c.am)kf.splice(1,0,{transform:to+" "+c.am(j+1),offset:.5});
+    d.animate(kf,{duration:c.ad?c.ad*LV.dur:D*.6,delay:D*(c.aw??.3)+j*(c.st??60),easing:ez(c.ae||c.m),fill:"both"})});
+  if(c.fl)n1.animate([{filter:"brightness(1.9)"},{filter:"none"}],{duration:460,delay:D*.5,fill:"backwards"})}
+
+/* ---------- Mov D · Estirar ---------- */
+function initD(c,st){const s=st._s={t:.4,x:.4,v:0,pv:.4,vt:0,o:0,ov:0,ot:0,w:0,g:0,raw:.4,drag:false,sim:null,raf:0,acc:0,last:0,now:0,q:-1};
+  const trk=$(".trk",st);if(c.tp)trk.classList.add("tp-"+c.tp);if(c.hu)trk.classList.add("grad");if(c.kn)$(".knb",st).classList.add("kn-"+c.kn);
+  if(c.tk){const t=document.createElement("i");t.className="tks";t.style.setProperty("--n",c.tk);trk.appendChild(t)}
+  if(c.nt)for(let i=0;i<=c.nt;i++){const d=document.createElement("i");d.className="nt";d.style.left=(i/c.nt*100)+"%";trk.appendChild(d)}
+  drawD(c,st);
+  const pos=e=>{const r=trk.getBoundingClientRect();return (e.clientX-r.left)/r.width};
+  st.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;s.sim=null;s.drag=true;s.raw=pos(e);try{st.setPointerCapture(e.pointerId)}catch(_){}kickD(c,st)});
+  st.addEventListener("pointermove",e=>{if(s.drag)s.raw=pos(e)});
+  const up=()=>{if(!s.drag)return;s.drag=false;relD(c,st)};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up)}
+function relD(c,st){const s=st._s;let t=s.t;if(c.fg)t+=s.vt*c.fg;t=Math.min(1,Math.max(0,t));if(c.sn)t=Math.round(t*c.sn)/c.sn;s.t=s.raw=t;if(c.wb)s.w=1;
+  if(c.fr&&!RM)$(".fil",st).animate([{filter:"brightness(2.4)"},{filter:"none"}],{duration:280})}
+function stepD(c,s){if(s.drag||s.sim){let r=s.raw;const ex=r<0?r:r>1?r-1:0;r=Math.min(1,Math.max(0,r));if(c.qz)r=Math.round(r*c.qz)/c.qz;s.t=r;s.ot=c.rb?ex*.35:0}else s.ot=0;
+  s.vt=s.t-s.pv;s.pv=s.t;
+  if(c.k>=1||RM){s.v=s.t-s.x;s.x=s.t}else{s.v+=(s.t-s.x)*c.k;s.v*=c.dp;s.x+=s.v}
+  s.ov+=(s.ot-s.o)*.25;s.ov*=.62;s.o+=s.ov;s.w*=.93;s.g+=((s.drag||s.sim?1:0)-s.g)*.22}
+function kickD(c,st){const s=st._s;if(s.raf)return;s.last=performance.now();s.acc=16.6;
+  const loop=now=>{s.acc+=Math.min(50,now-s.last);s.last=now;s.now=now;
+    while(s.acc>=16.6){s.acc-=16.6;if(s.sim){const p=Math.min(1,(now-s.sim.t0)/s.sim.d);s.raw=s.sim.a+(s.sim.b-s.sim.a)*p*(2-p);if(p>=1){s.sim=null;relD(c,st)}}stepD(c,s)}
+    drawD(c,st);
+    if(!s.drag&&!s.sim&&Math.abs(s.v)<.0004&&Math.abs(s.t-s.x)<.0004&&Math.abs(s.o)<.0005&&s.w<.01&&s.g<.01){s.raf=0;s.v=0;s.vt=0;s.x=s.t;s.w=0;s.g=0;s.o=0;drawD(c,st);return}
+    s.raf=requestAnimationFrame(loop)};
+  s.raf=requestAnimationFrame(loop)}
+function simD(c,st){const s=st._s;if(s.drag)return;s.sim={a:s.t,b:s.t>.5?.16:.84,t0:performance.now(),d:RM?1:340};kickD(c,st)}
+function drawD(c,st){const s=st._s,trk=$(".trk",st),fil=$(".fil",st),kn=$(".knb",st),W=trk.offsetWidth||220,av=Math.abs(s.v),cl=(v,m)=>Math.max(-m,Math.min(m,v));
+  fil.style.width=Math.max(0,s.x*W)+"px";fil.style.transform=c.sk?`skewX(${cl(-s.v*c.sk*LV.amp,28).toFixed(2)}deg)`:"";
+  let f="";if(c.bl)f+=`blur(${Math.min(5,av*c.bl).toFixed(2)}px) `;if(c.hu)f+=`hue-rotate(${cl(s.v*c.hu,120).toFixed(1)}deg)`;fil.style.filter=f;
+  fil.style.setProperty("--tv",Math.min(1,av*30).toFixed(2));
+  const gk=c.gl?Math.min(22,av*c.gl):0;kn.style.boxShadow=`0 2px 8px rgb(0 0 0/.3)`+(gk>.4?`,0 0 ${gk.toFixed(1)}px ${(gk/3).toFixed(1)}px var(--acc)`:"");
+  trk.style.boxShadow=`inset 0 0 0 1px var(--bd)`+(c.gv?`,0 0 ${(s.x*20).toFixed(1)}px ${(s.x*3).toFixed(1)}px var(--acc)`:"");
+  kn.style.left=(s.t*W)+"px";
+  kn.style.transform=`scale(${(1+((c.kg||1)-1)*s.g).toFixed(3)}) scaleX(${(1+Math.min(.6,Math.abs(s.vt)*(c.sq||0))).toFixed(3)}) rotate(${cl(s.vt*(c.hr||0),24).toFixed(1)}deg)`;
+  const wb=Math.sin(s.now/42)*s.w*(c.wb||0);
+  trk.style.transform=`translateX(${(s.o*W).toFixed(1)}px) rotate(${cl(s.v*(c.tl||0)*LV.amp,9).toFixed(2)}deg) scale(${(1+wb).toFixed(3)},${((1+((c.sw||1)-1)*s.g)*(1+Math.min(.9,av*(c.th||0)))*(1-wb)).toFixed(3)})`;
+  if(c.nt)$$(".nt",trk).forEach((d,i)=>d.classList.toggle("on",s.x>=i/c.nt-.01));
+  const n=Math.round(s.t*100);if(n!==s.q){if(c.kp&&s.q>=0&&!RM)kn.animate([{outline:"0px solid "+cv("--acc"),outlineOffset:"0px"},{outline:"3px solid transparent",outlineOffset:"8px"}],{duration:260});s.q=n;$(".dv",st).textContent=n}}
+
+/* ---------- Mov E · Completar ---------- */
+function playE(c,st){const cb=$(".cb",st),lb=$(".lb",st),fi=$(".fi",st),ck=$(".ck",st),pa=$(".ck path",st),sh=$(".sh",st),all=[cb,lb,fi,ck,pa,sh];
+  all.forEach(stop);clr(st);const [x,y]=ctr(cb,st),ok=cv("--ok");
+  A(lb,c.lo||[["none",1],["translateY(-8px)",0]],c.ld||150,c.le||"salida");
+  A(fi,c.fl||[["none",0],["none",1]],c.fd||200,c.fe||c.m,c.fw||0);
+  const cw=c.cw??Math.round(c.d*.3);ck.style.transformOrigin=c.co||"50% 50%";
+  A(ck,c.ck||(c.dr?[["none",1],["none",1]]:[["scale(.5)",0],["none",1]]),c.cd||Math.round(c.d*.5),c.ce||c.m,cw);
+  if(c.dr&&!RM)pa.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:c.dr*LV.dur,delay:cw*LV.dur,easing:"cubic-bezier(.65,0,.35,1)",fill:"both"});
+  if(c.bt)A(cb,c.bt,c.bd||c.d,c.be||c.m,c.bw||0,"none");
+  if(c.p)later(st,()=>burst(st,c.p,x,y),c.pw||0);if(c.rg)later(st,()=>ring(st,x,y,c.rg.n,{c:ok,...c.rg}),c.rw||0);
+  if(c.gl&&!RM)later(st,()=>cb.animate([{boxShadow:"0 0 0 0 "+ok},{boxShadow:"0 0 26px 8px "+ok,offset:.4},{boxShadow:"0 0 44px 16px transparent"}],{duration:760*LV.dur}),cw);
+  if(c.sn)A(sh,[["translateX(-120%) skewX(-20deg)",0],["translateX(70%) skewX(-20deg)",.9,,,.5],["translateX(280%) skewX(-20deg)",0]],560,"papel",cw);
+  later(st,()=>{lb.animate([{opacity:0,transform:"none"},{opacity:1,transform:"none"}],{duration:220,fill:"forwards"});
+    [fi,ck].forEach(el=>el.animate([{opacity:1},{opacity:0}],{duration:220,fill:"forwards"}));later(st,()=>all.forEach(stop),240)},c.d+1300)}
+
+/* ---------- Mov F · Elegir ---------- */
+function rectF(st,i){const b=$$(".sg button",st)[i];return {l:b.offsetLeft,w:b.offsetWidth}}
+function placeF(st){const r=rectF(st,st._s.cur),ind=$(".ind",st);ind.style.left=r.l+"px";ind.style.width=r.w+"px"}
+function playF(c,st,idx){const s=st._s;if(idx==null)idx=(s.cur+1)%4;const bs=$$(".sg button",st),ind=$(".ind",st),gh=$(".gh",st);[ind,gh,...bs].forEach(stop);clr(st);
+  const o=rectF(st,s.cur),n=rectF(st,idx),dir=idx>s.cur?1:-1;s.cur=idx;const ul=Math.min(o.l,n.l),P={o,n,u:{l:ul,w:Math.max(o.l+o.w,n.l+n.w)-ul},m:{l:(o.l+n.l)/2,w:(o.w+n.w)/2}};
+  bs.forEach((b,i)=>b.classList.toggle("on",i===idx));ind.style.left=n.l+"px";ind.style.width=n.w+"px";gh.style.left=o.l+"px";gh.style.width=o.w+"px";
+  if(RM)return;
+  const tk=t=>t&&t.replace(/\{(-?\d*\.?\d+)\}/g,(q,v)=>v*dir).replace("{wipe}",dir>0?cL:cR).replace("{epiw}",dir>0?cR:cL);
+  ind.style.transformOrigin=gh.style.transformOrigin=c.or||"50% 50%";
+  if(c.a){const kf=c.a.map(k=>{const p=P[k[0]],q={left:p.l+"px",width:p.w+"px",transform:amp(tk(k[1])||"none"),opacity:k[2]??1,filter:k[3]||"none"};if(k[4])q.clipPath=tk(k[4]);if(k[5]!=null)q.offset=k[5];return q});
+    ind.animate(kf,{duration:c.d*LV.dur,easing:ez(c.e||c.m),fill:"backwards"})}
+  if(c.b)gh.animate(K(c.b.map(k=>[tk(k[0]),k[1],k[2],tk(k[3]),k[4]])),{duration:(c.bd||c.d*.65)*LV.dur,easing:ez(c.be||"salida"),fill:"forwards"});
+  if(c.lb)A(bs[idx],c.lb,c.d,"luz",0,"none");
+  if(c.rg){const [x,y]=ctr(bs[idx],st);ring(st,x,y,c.rg.n,{c:cv("--acc"),...c.rg})}}
+
+/* ================= CATÁLOGO ================= */
+const P3="perspective(300px) ",P5="perspective(500px) ";
+const G=[
+{k:"A",name:"Contar",base:1,desc:"Qué pasa cuando una cifra cambia: cantidades del carrito, stock, totales, puntos. Toca el número para sumar uno.",items:[
+ {n:"tide-rise",t:"Marea que sube",m:"agua",d:520,cl:1,e:"agua",o:[["none"],["translateY(-110%)"]],i:[["translateY(110%)"],["none"]],T:"Sube en vertical: el número nuevo empuja al anterior hacia arriba.",F:"Arranca lenta, se pasa un 4 % y se asienta.",S:"Calma con peso, como el nivel del agua."},
+ {n:"drip-drop",t:"Gota que cae",m:"agua",d:480,or:"50% 100%",e:["salida","linear"],o:[["none",1],["translateY(60%) scale(1.2,.6)",0,"blur(3px)"]],i:[["translateY(-120%) scale(.8,1.3)",0,,,,"ease-in"],["translateY(0%) scale(1.25,.7)",1,,,.6],["translateY(0%) scale(.92,1.1)",1,,,.8],["none"]],T:"Cae desde arriba y se aplasta al tocar la base; el anterior se hunde.",F:"Acelera en la caída y rebota una sola vez.",S:"Juguetona y húmeda."},
+ {n:"ripple-swap",t:"Onda que cambia",m:"agua",d:460,w:80,e:["luz","agua"],o:[["none",1],["scale(1.7)",0,"blur(4px)"]],i:[["scale(.5)",0],["none",1]],T:"El anterior se expande y se disuelve; el nuevo crece desde el centro.",F:"Suave, sin golpe; el nuevo llega 80 ms después.",S:"Una piedra en un estanque."},
+ {n:"pour-fill",t:"Vertido",m:"agua",d:560,e:"agua",o:[["none",1,,c0],["none",1,,cT]],i:[["none",1,,cB],["none",1,,c0]],T:"El nuevo se llena de abajo hacia arriba mientras el anterior se vacía.",F:"Constante, con leve exceso al final.",S:"Un vaso que se llena."},
+ {n:"petal-turn",t:"Pétalo que gira",m:"petalo",d:560,w:60,or:"50% 100%",o:[["none",1],["rotate(-80deg) scale(.6)",0]],i:[["rotate(80deg) scale(.6)",0],["none",1]],T:"Gira sobre su base: el anterior se cierra a la izquierda y el nuevo se abre desde la derecha.",F:"Sale rápido y abre con frenado largo.",S:"Delicada y orgánica."},
+ {n:"bud-open",t:"Capullo",m:"petalo",d:500,w:140,o:[["none",1],["scale(0,.7)",0]],i:[["scale(0,.7)",0],["none",1]],T:"El anterior se cierra hacia su eje; el nuevo se abre desde el mismo eje.",F:"Pausa de 140 ms entre cerrar y abrir.",S:"Respira antes de mostrarse."},
+ {n:"bloom-spin",t:"Floración en espiral",m:"petalo",d:640,w:80,o:[["none",1],["rotate(120deg) scale(.2)",0]],i:[["rotate(-150deg) scale(.2)",0],["none",1]],T:"El nuevo nace pequeño y gira 150° hasta su tamaño.",F:"Mucho impulso inicial que se agota despacio.",S:"Celebración; para metas y récords."},
+ {n:"leaf-fall",t:"Hoja que cae",m:"petalo",d:720,cl:1,e:["linear","petalo"],od:520,o:[["none",1],["translate(6px,30%) rotate(14deg)",.8,,,.5],["translate(-4px,110%) rotate(-10deg)",0]],i:[["translate(-6px,-110%) rotate(-14deg)",0],["translate(4px,-30%) rotate(8deg)",1,,,.5],["none"]],T:"Baja meciéndose de lado a lado; el nuevo llega desde arriba con el mismo vaivén.",F:"Ligera, sin peso.",S:"Tranquila; para cifras que bajan."},
+ {n:"spring-punch",t:"Golpe de resorte",m:"resorte",d:380,cl:1,o:[["none"],["translateY(-120%)"]],i:[["translateY(120%)"],["none"]],T:"Salta desde abajo y expulsa al anterior por arriba.",F:"Rápida, con rebote del 12 %.",S:"Enérgica; para sumar al carrito."},
+ {n:"rubber-stretch",t:"Goma",m:"resorte",d:420,e:["salida","luz"],o:[["none",1],["translateY(-40%) scale(.7,1.7)",0]],i:[["translateY(50%) scale(1.3,.4)",0],["scale(.9,1.15)",1,,,.6],["none"]],T:"El anterior se estira y se va; el nuevo llega aplastado y recupera su forma.",F:"Elástica: estira 1.7× y aplasta 0.4×.",S:"De caricatura; divertida."},
+ {n:"side-bump",t:"Empujón lateral",m:"resorte",d:360,cl:1,o:[["none"],["translateX(-130%) skewX(-12deg)"]],i:[["translateX(130%) skewX(-12deg)"],["none"]],T:"Horizontal: el nuevo entra inclinado por la derecha y saca al anterior.",F:"Seca, con rebote corto.",S:"Decidida, como pasar de página."},
+ {n:"jelly-wobble",t:"Gelatina",m:"resorte",d:520,e:["salida","linear"],o:[["none",1],["scale(.6)",0]],i:[["scale(1.4,.6)",0],["scale(.8,1.2)",1,,,.35],["scale(1.1,.92)",1,,,.6],["scale(.97,1.03)",1,,,.8],["none"]],T:"No se desplaza: cambia en el sitio y tiembla tres veces.",F:"Oscila 1.4, 0.8, 1.1 y vuelve a 1.",S:"Blanda y simpática."},
+ {n:"split-flap",t:"Tablero de aeropuerto",m:"papel",d:220,od:200,w:200,e:["salida","luz"],o:[[P3+"rotateX(0deg)"],[P3+"rotateX(-90deg)"]],i:[[P3+"rotateX(90deg)"],[P3+"rotateX(0deg)"]],T:"Se abate hacia atrás por su eje horizontal y el nuevo cae desde arriba.",F:"Dos tiempos secos de 200 ms, sin rebote.",S:"Mecánica y exacta."},
+ {n:"page-turn",t:"Hoja que pasa",m:"papel",d:240,od:220,w:200,or:"0 50%",e:["salida","luz"],o:[[P3+"rotateY(0deg)",1],[P3+"rotateY(-90deg)",0]],i:[[P3+"rotateY(90deg)",0],[P3+"rotateY(0deg)",1]],T:"Gira sobre su borde izquierdo como una página.",F:"Acelera al salir y frena al entrar.",S:"Libro de cuentas."},
+ {n:"fold-tuck",t:"Pliegue",m:"papel",d:400,e:"papel",or:["50% 0","50% 100%"],o:[["none"],["scaleY(0)"]],i:[["scaleY(0)"],["none"]],T:"El anterior se pliega hacia arriba; el nuevo se despliega desde abajo.",F:"Simétrica: misma velocidad al ir y al venir.",S:"Ordenada, de papelería."},
+ {n:"ticket-step",t:"Paso de impresora",m:"papel",d:360,cl:1,e:"steps(4,end)",o:[["none"],["translateY(-110%)"]],i:[["translateY(110%)"],["none"]],T:"Sube en cuatro saltos, como papel que avanza.",F:"A escalones, sin suavizado.",S:"Caja registradora; combina con ticket-print."},
+ {n:"glow-swap",t:"Cambio de brillo",m:"luz",d:320,e:"luz",o:[["none",1],["none",0,"blur(6px) brightness(2)"]],i:[["none",0,"blur(6px) brightness(2)"],["none",1]],T:"No se mueve: el anterior se enciende y se apaga; el nuevo sale del resplandor.",F:"Rápida y sin masa.",S:"Limpia; para tableros."},
+ {n:"spark-snap",t:"Chispazo",m:"luz",d:180,e:"luz",o:[["none",1],["none",0,,,.2],["none",0]],i:[["scale(1.35)",1,"brightness(1.8)"],["none",1]],T:"Cambio inmediato: el nuevo llega 1.35× y brillante, y se asienta.",F:"La más rápida: 180 ms.",S:"Respuesta instantánea al toque repetido."},
+ {n:"scan-reveal",t:"Barrido de luz",m:"luz",d:340,e:"luz",o:[["none",1,,c0],["none",1,,cR]],i:[["none",1,"brightness(1.7)",cL],["none",1,"brightness(1)",c0]],T:"Una línea barre de izquierda a derecha y deja el número nuevo.",F:"Velocidad pareja con frenado final.",S:"Lector de códigos; técnica."},
+ {n:"focus-pull",t:"Enfoque",m:"luz",d:380,e:"luz",o:[["none",1],["scale(1.25)",0,"blur(5px)"]],i:[["scale(.8)",0,"blur(5px)"],["none",1]],T:"El anterior se acerca y se desenfoca; el nuevo llega desde lejos y se enfoca.",F:"Suave, en profundidad.",S:"De cámara; elegante."}]},
+
+{k:"B",name:"Reaccionar",base:2,desc:"Respuesta con emoción a un toque: favoritos, guardar, calificar, seguir. Toca el corazón.",items:[
+ {n:"splash-crown",t:"Corona de salpicadura",m:"agua",d:560,e:"ease-out",i:[["none"],["translateY(4px) scale(1.1,.8)",1,,,.2],["translateY(-6px) scale(.95,1.12)",1,,,.5],["none"]],p:{s:"drop",n:9,arc:[200,340],r:42,g:48,d:720,j:8,c:["var(--acc)","var(--heart)"]},pw:110,T:"El ícono se hunde y sale; nueve gotas suben en abanico y caen.",F:"Golpe hacia abajo; las gotas tienen gravedad.",S:"Chapuzón alegre."},
+ {n:"ripple-rings",t:"Ondas",m:"agua",d:520,e:"ease-out",i:[["none"],["scale(.88)",1,,,.25],["scale(1.08)",1,,,.6],["none"]],rg:{n:3,st:150,z:3,d:820},T:"Tres anillos salen del ícono, uno cada 150 ms.",F:"Sin golpe: se expande y se apaga.",S:"Serena; confirma sin ruido."},
+ {n:"bubble-rise",t:"Burbujas",m:"agua",d:700,e:"ease-in-out",i:[["none"],["translateY(-5px)",1,,,.4],["none"]],p:{s:"bub",n:7,arc:[250,290],r:54,v:.5,fx:30,d:1000,st:60,s0:.3,s1:1.1},T:"Siete burbujas suben meciéndose; el ícono flota 5 px.",F:"Lenta y ligera: un segundo.",S:"Refrescante; bebidas y bienestar."},
+ {n:"wave-fill",t:"Se llena",m:"agua",d:600,e:"ease-in-out",i:[["none"],["rotate(-6deg)",1,,,.3],["rotate(4deg)",1,,,.65],["none"]],f:[["none",1,,cB],["none",1,,c0]],fd:560,fe:"agua",T:"El color sube por dentro del ícono mientras se balancea.",F:"Llenado con leve exceso; balanceo de 6°.",S:"La satisfacción de completar."},
+ {n:"petal-burst",t:"Estallido de pétalos",m:"petalo",d:620,i:[["scale(.7) rotate(-18deg)"],["none"]],p:{s:"pet",n:8,r:38,spin:50,d:760,s0:.2,s1:.7,c:["var(--m-petalo)","var(--sec)"]},T:"Ocho pétalos se abren en círculo girando 50°.",F:"Impulso fuerte que frena largo.",S:"Una flor que se abre; la firma del lenguaje."},
+ {n:"bloom-pop",t:"Brote",m:"petalo",d:700,i:[["scale(0) rotate(-60deg)"],["none"]],p:{s:"pet",n:5,r:30,spin:25,d:900,s0:.1,s1:1,c:["var(--m-petalo)"]},pw:80,T:"El ícono nace desde cero girando; cinco pétalos grandes lo rodean.",F:"Lenta y amplia: 700 ms.",S:"Primera vez, logro."},
+ {n:"pollen-drift",t:"Polen",m:"petalo",d:500,i:[["scale(.85)"],["none"]],p:{s:"dot",n:10,arc:[250,330],r:62,v:.6,j:20,d:1100,st:35,s0:.6,s1:.2,c:["var(--m-luz)","var(--sec)"]},T:"Diez puntos suben hacia la derecha y se dispersan.",F:"Sin fuerza: los lleva el aire.",S:"Sutil y cálida."},
+ {n:"petal-shower",t:"Lluvia de pétalos",m:"petalo",d:560,e:"ease-out",i:[["none"],["scale(1.14) rotate(8deg)",1,,,.4],["none"]],p:{s:"pet",n:8,arc:[80,100],r:74,fx:100,fy:-74,spin:140,d:1100,st:50,s0:.8,s1:.8,c:["var(--m-petalo)","var(--heart)"]},T:"Ocho pétalos caen desde arriba girando.",F:"Gravedad suave, uno cada 50 ms.",S:"Festejo; pedido de flores entregado."},
+ {n:"heart-thump",t:"Latido doble",m:"resorte",d:520,e:"ease-out",i:[["none"],["scale(1.32)",1,,,.14],["scale(.96)",1,,,.3],["scale(1.18)",1,,,.46],["none"]],rg:{n:1},T:"En el sitio: crece 1.32×, vuelve, crece 1.18× y se asienta.",F:"Dos golpes, el segundo más débil.",S:"Corazón; afecto."},
+ {n:"jack-jump",t:"Salto",m:"resorte",d:520,e:"linear",or:"50% 100%",i:[["none"],["translateY(3px) scale(1.15,.8)",1,,,.15],["translateY(-22px) scale(.9,1.15)",1,,,.45],["translateY(0px) scale(1.2,.78)",1,,,.75],["none"]],p:{s:"dot",n:6,arc:[185,355],r:30,g:14,d:420,c:["var(--fg2)"]},pw:390,T:"Se agacha, salta 22 px y aterriza aplastándose; levanta polvo.",F:"Despegue fuerte y caída con peso.",S:"Entusiasmo."},
+ {n:"boing-twist",t:"Giro elástico",m:"resorte",d:560,e:"ease-out",i:[["none"],["rotate(-22deg) scale(1.2)",1,,,.2],["rotate(15deg) scale(1.1)",1,,,.45],["rotate(-8deg)",1,,,.7],["none"]],rg:{n:1},T:"Gira 22° a un lado, 15° al otro, 8° y se detiene.",F:"Péndulo que pierde energía.",S:"Campana; avisos."},
+ {n:"sling-shot",t:"Honda",m:"resorte",d:600,e:"linear",i:[["none"],["translateY(9px) scale(1.12,.78)",1,,,.25],["translateY(-28px) scale(.9,1.2)",1,,,.5],["translateY(3px) scale(1.08,.92)",1,,,.8],["none"]],p:{s:"ray",n:5,arc:[60,120],r:28,d:380,s0:1,s1:.4},pw:240,T:"Se estira hacia abajo, sale disparado 28 px y vuelve con estela.",F:"Tensión y suelta.",S:"Enviar, lanzar."},
+ {n:"confetti-pop",t:"Confeti",m:"papel",d:420,e:"luz",i:[["scale(.8)"],["none"]],p:{s:"sq",n:14,r:52,v:.5,g:44,spin:300,d:900,j:20,c:["#E5484D","#2F6BEB","#E88A3C","#1F9D57","#C42C86"]},T:"Catorce papeles de colores salen en todas direcciones y caen girando.",F:"Explosión corta y caída larga.",S:"Fiesta; solo para logros grandes."},
+ {n:"stamp-press",t:"Sello",m:"papel",d:340,e:"ease-in",i:[["scale(2.2)",0],["scale(.9)",1,,,.6],["none"]],f:[["none",1],["none",1]],rg:{n:1,sq:1,z:2},rw:200,T:"El ícono llega grande y se estampa; deja una marca cuadrada.",F:"Acelera hasta el golpe.",S:"Aprobado, oficial."},
+ {n:"coin-flip",t:"Moneda",m:"papel",d:620,e:"papel",i:[[P3+"translateY(0px) rotateY(0deg)"],[P3+"translateY(-18px) rotateY(180deg)",1,,,.5],[P3+"translateY(0px) rotateY(360deg)"]],fw:310,fd:1,T:"Salta 18 px mientras da una vuelta completa; cambia de cara a la mitad.",F:"Pareja, sin rebote.",S:"Puntos y premios."},
+ {n:"origami-fold",t:"Doblez",m:"papel",d:440,e:"papel",i:[["none"],["scaleX(0)",1,,,.5],["none"]],fw:220,fd:1,p:{s:"tri",n:4,r:32,spin:120,d:520},pw:240,T:"Se pliega sobre su eje vertical y reaparece relleno; saltan cuatro recortes.",F:"Simétrica y limpia.",S:"Guardar, archivar."},
+ {n:"spark-rays",t:"Rayos",m:"luz",d:300,i:[["scale(.85)",1,"brightness(2)"],["none"]],p:{s:"ray",n:8,r:34,d:360,s0:.6,s1:.2,c:["var(--sec)","var(--heart)"]},T:"Ocho destellos cortos salen del centro.",F:"Muy rápida: 300 ms.",S:"Chispa; listas densas."},
+ {n:"halo-glow",t:"Halo",m:"luz",d:420,e:"ease-out",i:[["none"],["scale(1.12)",1,"brightness(1.3)",,.4],["none"]],gl:1,T:"Un resplandor crece detrás del botón y se apaga.",F:"Suave, sin bordes.",S:"Elegante; modo oscuro."},
+ {n:"star-twinkle",t:"Destellos",m:"luz",d:360,i:[["scale(.9)"],["none"]],p:{s:"star",n:5,r:38,v:.4,j:50,d:700,st:70,s0:0,s1:0,spin:90,c:["var(--m-luz)","var(--sec)"]},T:"Cinco estrellas se encienden y se apagan alrededor, una tras otra.",F:"Parpadeo ligero.",S:"Magia; favoritos."},
+ {n:"flash-snap",t:"Toque seco",m:"luz",d:180,e:"ease-out",i:[["scale(.9)"],["scale(1.12)",1,,,.6],["none"]],rg:{n:1,d:280,z:1.8},T:"El ícono rebota en el sitio con un anillo corto.",F:"La más rápida: 180 ms.",S:"Para tocar muchas veces seguidas."}]},
+
+{k:"C",name:"Apilar",base:4,desc:"Cómo la tarjeta del frente cede su lugar a la siguiente: promociones, destacados, avisos. Toca la pila.",items:[
+ {n:"float-under",t:"Se hunde y vuelve",m:"agua",d:760,go:[["translateY(50px) scale(.9)",0,"blur(3px)"]],in:[["translateY(-36px) scale(.8)",0,"blur(3px)"]],T:"La tarjeta baja, se desenfoca y reaparece detrás desde arriba.",F:"Lenta al hundirse; flota al volver.",S:"Agua profunda; calmada."},
+ {n:"stream-slide",t:"Corriente",m:"agua",d:700,go:[["translate(70px,-10px) rotate(8deg)",1,,,.6],["translate(110px,-28px) rotate(12deg) scale(.9)",1]],T:"Sale en arco hacia la derecha inclinándose y regresa por detrás.",F:"Continua, sin detenerse en el giro.",S:"Fluida; va bien con deslizar el dedo."},
+ {n:"whirl-drain",t:"Remolino",m:"agua",d:800,go:[["rotate(160deg) scale(.3)",0]],in:[["rotate(-120deg) scale(.3)",0]],T:"Gira y se encoge hacia el centro; renace detrás girando al revés.",F:"Acelera al cerrarse.",S:"Descartar con gracia."},
+ {n:"buoy-bob",t:"Boyas",m:"agua",d:720,go:[["translateY(-72px) scale(.94)",1]],st:110,am:()=>"translateY(8px)",T:"La primera sube y pasa atrás; las demás avanzan balanceándose.",F:"Escalonado de 110 ms con vaivén.",S:"Todo flota junto."},
+ {n:"petal-peel",t:"Pétalo que se desprende",m:"petalo",d:720,or:"0 100%",go:[["rotate(-55deg)",1,,,.7],["rotate(-70deg) scale(.9)",0]],in:[["translateY(-34px) rotate(10deg) scale(.8)",0]],T:"Se despega girando sobre su esquina inferior izquierda.",F:"Lenta al inicio; se suelta al final.",S:"Deshojar; delicada."},
+ {n:"fan-spread",t:"Abanico",m:"petalo",d:800,go:[["translate(-40px,-4px) rotate(-16deg)",1]],aw:.05,am:j=>`translateX(${j*16}px) rotate(${j*9}deg)`,T:"Las tarjetas se abren en abanico y se cierran en el orden nuevo.",F:"Abre con impulso y cierra suave.",S:"Mostrar todo antes de elegir."},
+ {n:"bud-close",t:"Capullo que cierra",m:"petalo",d:640,go:[[P5+"rotateY(85deg) scale(.9)",0]],in:[[P5+"rotateY(-85deg) scale(.8)",0]],T:"Se cierra girando sobre su eje vertical y se abre detrás.",F:"Simétrica.",S:"Discreta y orgánica."},
+ {n:"wind-lift",t:"La lleva el viento",m:"petalo",d:900,e:["luz","agua"],go:[["translate(26px,-50px) rotate(9deg)",1,,,.5],["translate(44px,-84px) rotate(16deg) scale(.92)",1]],T:"Sube en diagonal girando 16° y desciende detrás.",F:"Ligera y larga.",S:"Aérea; promociones."},
+ {n:"spring-toss",t:"Lanzamiento",m:"resorte",d:620,go:[["translateY(-96px) rotate(-9deg) scale(.92)",1]],st:50,T:"Sale disparada 96 px hacia arriba y cae detrás con rebote.",F:"Disparo rápido y caída con resorte.",S:"Enérgica; la versión viva de card-swap."},
+ {n:"shuffle-snap",t:"Barajar",m:"resorte",d:380,go:[["translateX(-112%) rotate(-6deg)",1]],aw:.1,T:"Sale a la izquierda y vuelve por debajo en un solo gesto.",F:"Seca.",S:"De cartas; rápida."},
+ {n:"bounce-drop",t:"Caída con rebote",m:"resorte",d:640,e:["salida","resorte"],go:[["translateY(66px) scale(.92)",0]],in:[["translateY(-64px) scale(.8)",0]],T:"Cae fuera por abajo y aterriza detrás desde arriba, rebotando.",F:"Gravedad y resorte.",S:"Divertida."},
+ {n:"domino-push",t:"Empuje",m:"resorte",d:560,gw:.25,aw:0,st:70,go:[["translateY(-80px) scale(.9)",1]],am:()=>"scale(1.08)",T:"Las de atrás empujan primero; la del frente sale después hacia arriba.",F:"Reacción en cadena, 70 ms entre cada una.",S:"Causa y efecto."},
+ {n:"flip-under",t:"Voltear hacia atrás",m:"papel",d:640,or:"50% 0",go:[[P5+"rotateX(100deg)",0]],in:[[P5+"translateY(-22px) rotateX(-80deg) scale(.86)",0]],T:"Se abate sobre su borde superior y pasa al fondo.",F:"De bisagra, sin rebote.",S:"Calendario de taco."},
+ {n:"page-back",t:"Página",m:"papel",d:680,or:"0 50%",go:[[P5+"rotateY(-110deg)",0]],in:[["translate(-20px,-22px) scale(.8)",0]],T:"Gira sobre su borde izquierdo como hoja de cuaderno.",F:"Pareja.",S:"Lectura, catálogo."},
+ {n:"deal-out",t:"Repartir",m:"papel",d:600,e:["luz","papel"],go:[["translate(118%,8px) rotate(16deg)",1]],T:"Sale a la derecha girando 16° y regresa por debajo.",F:"Deslizamiento de naipe.",S:"Juego de mesa."},
+ {n:"fold-away",t:"Plegar",m:"papel",d:560,or:"50% 0",go:[["scaleY(0)",1]],in:[["translateY(-22px) scale(.86,0)",1]],T:"Se pliega hacia su borde superior y se despliega detrás.",F:"Simétrica.",S:"Ordenada."},
+ {n:"fade-through",t:"Fundido",m:"luz",d:300,go:[["scale(1.08)",0]],in:[["translateY(-22px) scale(.8)",0]],T:"Crece un poco y se desvanece; aparece detrás.",F:"Sin masa: 300 ms.",S:"Neutra; pantallas con mucha información."},
+ {n:"blur-depth",t:"Profundidad",m:"luz",d:420,go:[["scale(1.35)",0,"blur(8px)"]],in:[["translateY(-22px) scale(.7)",0,"blur(6px)"]],T:"Viene hacia ti, se desenfoca y desaparece; reaparece al fondo.",F:"Zoom suave.",S:"De cámara; cinematográfica."},
+ {n:"shine-next",t:"Brillo en la siguiente",m:"luz",d:340,fl:1,go:[["translateY(-24px)",0]],in:[["translateY(-22px) scale(.86)",0]],T:"La primera sube y se apaga; la que queda al frente destella.",F:"Rápida; el brillo marca la jerarquía.",S:"Atención a lo nuevo."},
+ {n:"ghost-trail",t:"Estela",m:"luz",d:520,tr:3,e:["luz","papel"],go:[["translateY(-90px) scale(.92)",1]],T:"Sube 90 px dejando tres copias tenues detrás.",F:"Rápida, con rastro.",S:"Velocidad; deportes."}]},
+
+{k:"D",name:"Estirar",base:4,desc:"Arrastres con peso. Aquí la velocidad la pones tú; lo que cambia es la rigidez y el freno con que el relleno te sigue. Arrastra cada barra o pulsa ↻.",items:[
+ {n:"honey-drag",t:"Miel",m:"agua",k:.05,dp:.7,sk:420,T:"El relleno sigue al dedo con retraso y nunca se pasa.",F:"Rigidez baja y mucho freno.",S:"Espeso y pesado; cifras importantes."},
+ {n:"tidal-surge",t:"Oleaje",m:"agua",k:.1,dp:.88,sk:260,th:6,T:"El relleno se pasa del control, se inclina y oscila dos veces.",F:"Poco freno; la barra engorda con la velocidad.",S:"Mar movido; la versión intensa de slosh-slider."},
+ {n:"drop-tip",t:"Punta de gota",m:"agua",k:.14,dp:.8,tp:"drop",T:"La punta del relleno se alarga al moverse y se recoge al parar.",F:"Tensión superficial media.",S:"Líquida y precisa."},
+ {n:"current-drift",t:"Deriva",m:"agua",k:.08,dp:.86,fg:16,sk:160,T:"Al soltar sigue deslizándose en la dirección del gesto.",F:"Inercia con frenado suave.",S:"Dejarse llevar."},
+ {n:"stem-bend",t:"Tallo",m:"petalo",k:.07,dp:.82,tl:170,T:"Toda la barra se inclina hacia donde arrastras.",F:"Flexible; vuelve despacio a horizontal.",S:"Planta al viento."},
+ {n:"petal-notch",t:"Muescas que florecen",m:"petalo",k:.12,dp:.78,sn:4,nt:4,T:"Al soltar se asienta en una de cinco paradas; cada parada alcanzada se abre.",F:"Imán suave.",S:"Elegir porciones o tallas."},
+ {n:"bud-swell",t:"Brote que engorda",m:"petalo",k:.2,dp:.7,kg:1.6,sw:1.5,T:"El control crece 1.6× y la barra se ensancha mientras lo sostienes.",F:"Blanda; sigue al dedo casi sin retraso.",S:"Fácil de agarrar."},
+ {n:"vine-grow",t:"Enredadera",m:"petalo",k:.035,dp:.75,tp:"petal",T:"El relleno avanza despacio hacia el dedo, como una planta que crece.",F:"Muy lenta, sin exceso.",S:"Paciente; metas a largo plazo."},
+ {n:"rubber-band",t:"Liga",m:"resorte",k:.3,dp:.6,rb:1,T:"Puedes pasarte del borde: la barra cede un 35 % y regresa.",F:"Resistencia que crece y retorno rápido.",S:"Un límite que se siente."},
+ {n:"ratchet-click",t:"Trinquete",m:"resorte",k:.5,dp:.5,qz:10,tk:10,kp:1,T:"Avanza en diez pasos; el control pulsa en cada uno.",F:"Dura; encaja.",S:"Mecánica; cantidades exactas."},
+ {n:"sling-release",t:"Resortera",m:"resorte",k:.12,dp:.9,fg:30,sq:9,T:"Al soltar sale lanzado y rebota hasta detenerse.",F:"Mucha inercia y poco freno.",S:"Juguetona."},
+ {n:"jelly-track",t:"Gelatina",m:"resorte",k:.2,dp:.75,wb:.12,T:"Al soltar, toda la barra tiembla.",F:"Oscilación del 12 % que decae.",S:"Blanda y simpática."},
+ {n:"ruler-steps",t:"Regla",m:"papel",k:1,dp:1,qz:20,tk:20,tp:"flat",kn:"line",T:"Se mueve en veinte marcas, sin suavizado.",F:"Rígida: la posición exacta del dedo.",S:"Medir; precisión."},
+ {n:"tape-pull",t:"Cinta",m:"papel",k:.25,dp:.5,tp:"flat",kn:"tab",T:"El relleno sigue al dedo de cerca, con borde recto.",F:"Freno justo: no se pasa.",S:"Sobria; ajustes."},
+ {n:"crease-snap",t:"Doblez en tres",m:"papel",k:.4,dp:.55,sn:2,nt:2,tp:"flat",T:"Solo tres posiciones; al soltar salta a la más cercana.",F:"Encaje firme.",S:"Chico, mediano, grande."},
+ {n:"card-tilt",t:"Tarjeta en la mano",m:"papel",k:.3,dp:.6,hr:900,kn:"tab",T:"El control se inclina según la velocidad del arrastre.",F:"Ligera, sin retraso.",S:"Sostener un papel."},
+ {n:"comet-tail",t:"Cometa",m:"luz",k:.25,dp:.7,bl:120,gl:900,T:"El relleno se difumina y el control brilla al moverse rápido.",F:"Rápida; el brillo depende de la velocidad.",S:"Veloz."},
+ {n:"neon-charge",t:"Carga de neón",m:"luz",k:.3,dp:.65,gv:1,T:"La barra brilla más cuanto más llena está.",F:"Directa.",S:"Energía, batería, volumen."},
+ {n:"laser-snap",t:"Láser",m:"luz",k:1,dp:1,kn:"line",fr:1,T:"Sigue al dedo al instante y destella al soltar.",F:"Sin masa.",S:"Técnica; controles finos."},
+ {n:"aurora-follow",t:"Aurora",m:"luz",k:.07,dp:.84,hu:2500,T:"El degradado cambia de tono con la velocidad.",F:"Suave, con leve exceso.",S:"Ambiental; temas y color."}]},
+
+{k:"E",name:"Completar",base:3,desc:"El momento en que algo termina bien: guardar, pagar, enviar, registrar. Toca el botón.",items:[
+ {n:"fill-rise",t:"Sube el nivel",m:"agua",d:620,fl:[["none",1,,cB],["none",1,,c0]],fd:560,ck:[["translateY(14px)",0],["translateY(-3px)",1,,,.7],["none"]],cw:300,cd:420,ce:"ease-out",T:"El verde sube desde abajo y el ✓ aflora flotando.",F:"Lenta, con leve exceso.",S:"Tanque lleno."},
+ {n:"drop-merge",t:"Gota que se funde",m:"agua",d:560,fl:[["none",1,,"circle(0% at 50% 50%)"],["none",1,,"circle(80% at 50% 50%)"]],fd:480,fe:"luz",bt:[["none"],["scale(1.06,.9)",1,,,.35],["scale(.97,1.05)",1,,,.7],["none"]],be:"ease-out",cw:260,T:"El color crece en círculo desde el centro y el botón se achata.",F:"Tensión y relajación.",S:"Absorbido."},
+ {n:"wave-wash",t:"Ola que barre",m:"agua",d:600,fl:[["none",1,,"polygon(0% 0%,0% 0%,-20% 100%,0% 100%)"],["none",1,,"polygon(0% 0%,120% 0%,100% 100%,0% 100%)"]],fd:520,fe:"papel",ck:[["translateX(-40px)",0],["none",1]],cw:220,cd:380,T:"Una ola inclinada cruza de izquierda a derecha; el ✓ llega con ella.",F:"Pareja.",S:"Limpio y resuelto."},
+ {n:"ripple-confirm",t:"Ondas de confirmación",m:"agua",d:520,fd:260,fe:"luz",dr:320,cw:160,rg:{n:2,st:160,z:4},rw:160,T:"El ✓ se dibuja y dos anillos salen del botón.",F:"Suave y expansiva.",S:"Enviado; se propaga."},
+ {n:"bloom-check",t:"Check que florece",m:"petalo",d:720,fl:[["none",1,,"circle(0% at 50% 50%)"],["none",1,,"circle(80% at 50% 50%)"]],fd:620,ck:[["rotate(-120deg) scale(0)",0],["none",1]],cw:180,cd:540,p:{s:"pet",n:6,r:50,spin:40,d:820,s0:.2,s1:.7,c:["var(--ok)","var(--m-petalo)"]},pw:240,T:"El ✓ nace girando 120° y seis pétalos se abren alrededor.",F:"Impulso con frenado largo.",S:"Logro; la firma del lenguaje."},
+ {n:"petal-open",t:"Se abre desde el centro",m:"petalo",d:600,fl:[["none",1,,cC],["none",1,,c0]],fd:520,dr:300,cw:300,T:"El verde se abre del centro hacia los lados y luego se dibuja el ✓.",F:"Rápida al inicio.",S:"Revelar."},
+ {n:"sprout-up",t:"Brote",m:"petalo",d:640,fl:[["none",1,,cB],["none",1,,c0]],fd:520,ck:[["scaleY(0)",1],["none",1]],co:"50% 85%",cw:260,cd:420,T:"El ✓ crece desde la base como un tallo.",F:"Crecimiento que frena.",S:"Algo nuevo nació; registro creado."},
+ {n:"garland",t:"Guirnalda",m:"petalo",d:560,fd:300,fe:"luz",bt:[["none"],["scale(1.05)",1,,,.4],["none"]],be:"ease-out",p:{s:"pet",n:9,arc:[80,100],r:64,fx:150,fy:-56,spin:120,d:1000,st:40,s0:.7,s1:.7,c:["var(--m-petalo)","var(--ok)","var(--sec)"]},T:"El botón respira y caen nueve pétalos desde arriba.",F:"Ligera y larga.",S:"Fiesta suave; pedido de flores."},
+ {n:"stamp-ok",t:"Sello",m:"resorte",d:360,fd:120,fe:"luz",ck:[["scale(2.6)",0],["scale(.85)",1,,,.55],["none"]],ce:"ease-in",cw:60,cd:300,bt:[["none"],["translateY(3px) scale(.97)",1,,,.5],["none"]],bw:200,bd:240,be:"ease-out",rg:{n:1,z:3},rw:230,T:"El ✓ cae grande y se estampa; el botón se hunde 3 px.",F:"Acelera hasta el golpe.",S:"Aprobado; pagos."},
+ {n:"pill-snap",t:"Píldora",m:"resorte",d:520,fd:160,fw:100,fe:"luz",bt:[["none",1,,,,"cubic-bezier(.65,0,.35,1)"],["scaleX(.34)",1,,,.4],["scaleX(.34)",1,,,.55,SPR],["none"]],be:"linear",cw:330,cd:200,T:"El botón se encoge a un punto y se expande con el ✓.",F:"Compresión y resorte.",S:"Compacta; la versión viva de btn-success-morph."},
+ {n:"bounce-in",t:"Rebote",m:"resorte",d:520,fd:160,fe:"luz",ck:[["translateY(-34px)",0,,,,"ease-in"],["translateY(0px)",1,,,.45],["translateY(-9px)",1,,,.65],["translateY(0px)",1,,,.82],["translateY(-3px)",1,,,.92],["none"]],ce:"linear",cw:100,cd:480,T:"El ✓ cae desde arriba y rebota tres veces.",F:"Gravedad; cada rebote es menor.",S:"Alegre."},
+ {n:"thumb-press",t:"Pulgar",m:"resorte",d:260,fd:100,fe:"luz",bt:[["scale(.92)"],["scale(1.05)",1,,,.6],["none"]],be:"ease-out",cw:60,cd:200,T:"El botón se hunde a 0.92 y vuelve; aparece el ✓.",F:"La más táctil: 260 ms.",S:"Respuesta inmediata; acciones frecuentes."},
+ {n:"flip-done",t:"Voltear",m:"papel",d:520,bt:[[P3+"rotateX(0deg)"],[P3+"rotateX(90deg)",1,,,.5],[P3+"rotateX(0deg)"]],be:"papel",lo:[["none",1],["none",1,,,.49],["none",0,,,.5],["none",0]],ld:520,le:"papel",fl:[["none",0],["none",0,,,.49],["none",1,,,.5],["none",1]],fd:520,fe:"papel",ck:[["none",0],["none",0,,,.49],["none",1,,,.5],["none",1]],cw:0,cd:520,ce:"papel",T:"El botón gira sobre su eje horizontal y su reverso muestra el ✓.",F:"Pareja.",S:"Dos caras; hecho y deshacer."},
+ {n:"tear-off",t:"Arrancar",m:"papel",d:480,lo:[["none",1],["translateX(130%) rotate(8deg)",1]],ld:360,fl:[["none",1,,cL],["none",1,,c0]],fd:360,cw:240,T:"El texto sale a la derecha como un talón y entra el verde.",F:"Tirón firme.",S:"Ticket entregado."},
+ {n:"fold-seal",t:"Lacre",m:"papel",d:460,fl:[["none",1,,cT],["none",1,,c0]],fd:320,ck:[["scale(1.7) rotate(-14deg)",0],["rotate(-8deg)",1]],ce:"ease-in",cw:260,cd:200,T:"El verde baja desde arriba y el ✓ se estampa inclinado.",F:"Pliegue y golpe.",S:"Cerrar un sobre; envíos."},
+ {n:"check-stroke",t:"Trazo",m:"papel",d:480,fl:[["none",1,,cL],["none",1,,c0]],fd:300,dr:340,cw:200,T:"El verde entra desde la izquierda y el ✓ se dibuja a mano.",F:"Trazo de 340 ms.",S:"Firmar; clásica."},
+ {n:"shine-pass",t:"Brillo que pasa",m:"luz",d:520,fd:180,sn:1,cw:120,cd:220,T:"Una franja de luz cruza el botón ya verde.",F:"Rápida.",S:"Pulida."},
+ {n:"glow-pulse",t:"Pulso de luz",m:"luz",d:480,fd:200,gl:1,ck:[["none",0,"blur(6px)"],["none",1]],cw:100,cd:320,T:"Un resplandor verde sale del botón y el ✓ se enfoca.",F:"Suave.",S:"Tranquilidad; guardado automático."},
+ {n:"spark-finish",t:"Chispas",m:"luz",d:320,fd:120,ck:[["scale(.4)",0],["none",1]],cw:60,cd:200,p:{s:"ray",n:12,r:66,d:440,s0:.6,s1:.2,c:["var(--ok)","var(--sec)"]},pw:140,T:"Doce destellos salen del centro del botón.",F:"Corta: 320 ms.",S:"Rápida y con premio."},
+ {n:"fade-calm",t:"Fundido",m:"luz",d:200,fd:200,ck:[["none",0],["none",1]],cw:60,cd:200,T:"Solo cambia de color y aparece el ✓.",F:"Mínima: 200 ms.",S:"Para formularios largos y acciones repetidas."}]},
+
+{k:"F",name:"Elegir",base:6,desc:"Cómo la selección pasa de una opción a otra: pestañas, filtros, periodos, la barra inferior. Toca las opciones.",items:[
+ {n:"stream-pill",t:"Píldora que fluye",m:"agua",d:480,a:[["o"],["u",,,,,.45],["n"]],T:"La píldora se estira hasta abarcar ambas opciones y se recoge en la nueva.",F:"Fluida, con leve exceso.",S:"Agua entre dos vasos."},
+ {n:"drop-hop",t:"Salto de gota",m:"agua",d:520,e:"ease-in-out",a:[["o"],["m","translateY(-16px) scale(.55,.8)",1,,,.5],["n","scale(1.12,.85)",1,,,.85],["n"]],T:"Se encoge, salta en arco de 16 px y cae aplastándose.",F:"Arco con peso.",S:"Juguetona."},
+ {n:"ripple-select",t:"Onda",m:"agua",d:460,e:"luz",a:[["n","none",1,,"circle(0% at 50% 50%)"],["n","none",1,,"circle(110% at 50% 50%)"]],b:[["none",1],["none",0]],rg:{n:1,z:2.4},T:"No viaja: la nueva se llena en círculo desde su centro, con un anillo.",F:"Expansiva.",S:"Tocar el agua."},
+ {n:"tide-fill",t:"Marea",m:"agua",d:480,a:[["n","none",1,,cB],["n","none",1,,c0]],b:[["none",1,,c0],["none",1,,cB]],bd:480,be:"agua",T:"La anterior se vacía hacia abajo y la nueva se llena desde abajo.",F:"Un nivel que cambia.",S:"Vasos comunicantes."},
+ {n:"petal-unfold",t:"Pétalo que se abre",m:"petalo",d:520,a:[["n","scaleX(0) rotate(-10deg)"],["n"]],b:[["none",1],["scaleX(0) rotate(10deg)",1]],T:"La anterior se cierra hacia su centro; la nueva se abre con un giro leve.",F:"Abre rápido y frena largo.",S:"Orgánica."},
+ {n:"bloom-grow",t:"Brota",m:"petalo",d:560,a:[["n","scale(0) rotate(-30deg)",0],["n"]],b:[["none",1],["scale(.3)",0]],lb:[["scale(.8)"],["none"]],T:"La nueva nace desde un punto girando 30°; el texto crece con ella.",F:"Impulso con frenado.",S:"Elegir es hacer florecer."},
+ {n:"leaf-swing",t:"Hoja",m:"petalo",d:620,e:"ease-in-out",a:[["o"],["m","translateY(-6px) rotate({9}deg)",1,,,.45],["n","rotate({-5}deg)",1,,,.75],["n"]],T:"Viaja inclinada hacia donde va y se endereza con un vaivén.",F:"Ligera.",S:"De aire; relajada."},
+ {n:"sprout-mark",t:"Brote desde la base",m:"petalo",d:500,or:"50% 100%",a:[["n","scaleY(0)"],["n"]],b:[["none",1],["scaleY(0)",1]],T:"La anterior se recoge hacia abajo; la nueva crece desde su base.",F:"Vertical.",S:"Pestañas y secciones."},
+ {n:"spring-slide",t:"Deslizar con resorte",m:"resorte",d:420,a:[["o"],["n"]],T:"Viaja en línea recta y se pasa un 12 % antes de asentarse.",F:"Rápida y elástica.",S:"La base de indicator-slide."},
+ {n:"magnet-snap",t:"Imán",m:"resorte",d:380,e:"cubic-bezier(.7,-0.25,.3,1.3)",a:[["o"],["n"]],lb:[["none"],["scale(1.12)",1,,,.75],["none"]],T:"Retrocede un poco, sale disparada y encaja; el texto da un golpe.",F:"Atracción que acelera.",S:"Encaje firme."},
+ {n:"squash-jump",t:"Salto elástico",m:"resorte",d:520,e:"linear",a:[["o","scale(1.1,.8)"],["m","translateY(-24px) scale(.85,1.2)",1,,,.45],["n","scale(1.18,.78)",1,,,.8],["n"]],T:"Se aplasta, salta 24 px estirándose y aterriza achatada.",F:"Mucha energía.",S:"Divertida; juegos y apps para niños."},
+ {n:"elastic-pull",t:"Liga",m:"resorte",d:560,e:"ease-out",a:[["o"],["u","scaleY(.8)",1,,,.4],["n","scaleX(1.12)",1,,,.65],["n","scaleX(.95)",1,,,.82],["n"]],T:"Se estira hasta la nueva, suelta la anterior y tiembla al llegar.",F:"Tensión y latigazo.",S:"Elástica."},
+ {n:"flip-tab",t:"Lengüeta",m:"papel",d:440,or:"50% 0",e:"luz",a:[["n",P3+"rotateX(-90deg)",0],["n",P3+"rotateX(0deg)",1]],b:[[P3+"rotateX(0deg)",1],[P3+"rotateX(90deg)",0]],T:"La nueva baja girando desde su borde superior; la anterior se levanta.",F:"De bisagra.",S:"Carpetas y fichas."},
+ {n:"slide-under",t:"Deslizar plano",m:"papel",d:280,a:[["o"],["n"]],T:"Viaja recta, sin exceso.",F:"Simétrica.",S:"Sobria; herramientas."},
+ {n:"page-wipe",t:"Barrido",m:"papel",d:360,a:[["n","none",1,,"{wipe}"],["n","none",1,,c0]],b:[["none",1,,c0],["none",1,,"{epiw}"]],bd:360,be:"papel",T:"La nueva se revela desde el lado por donde llegas; la anterior se borra igual.",F:"Pareja.",S:"Pasar la página."},
+ {n:"sticker-press",t:"Pegatina",m:"papel",d:340,e:"luz",a:[["n","scale(1.3)",0],["n"]],b:[["none",1],["scale(1.1) rotate(-6deg)",0]],T:"La nueva se pega desde 1.3×; la anterior se despega girando.",F:"Presión corta.",S:"Etiquetar."},
+ {n:"spot-move",t:"Foco",m:"luz",d:360,a:[["o"],["m","scaleY(.7)",.5,"blur(6px)",,.5],["n"]],T:"Se desenfoca a mitad de camino y se enfoca al llegar.",F:"Rápida.",S:"Reflector; modo oscuro."},
+ {n:"flash-pick",t:"Destello",m:"luz",d:180,a:[["n","none",1,"brightness(1.8)"],["n"]],b:[["none",1],["none",0]],bd:120,T:"Aparece en la nueva al instante, con un brillo.",F:"La más rápida: 180 ms.",S:"Filtros que se tocan mucho."},
+ {n:"glow-trail",t:"Estela",m:"luz",d:420,a:[["o"],["u","none",.45,,,.5],["n"]],T:"Se estira tenue entre ambas y se solidifica en la nueva.",F:"Ligera.",S:"Rastro de luz."},
+ {n:"fade-cross",t:"Fundido",m:"luz",d:200,a:[["n","none",0],["n"]],b:[["none",1],["none",0]],bd:200,T:"Una se apaga y la otra se enciende.",F:"Mínima: 200 ms.",S:"Neutra."}]}
+];
+
+/* ================= Mov G a K ================= */
+const EZ={agua:p=>{const q=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;return q+Math.sin(p*Math.PI)*.06*p},petalo:p=>p>=1?1:1-Math.pow(2,-10*p),resorte:p=>p>=1?1:1-Math.exp(-6*p)*Math.cos(9*p),papel:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,luz:p=>1-Math.pow(1-p,3)};
+const fo=(d,R)=>Math.max(0,1-d/R),cl2=(v,m)=>Math.max(-m,Math.min(m,v)),rp=(n,h)=>Array.from({length:n},(_,i)=>typeof h==="function"?h(i):h).join("");
+
+/* ---------- Mov G · Transformar ---------- */
+const TB={dlg:`<b class="in">¿Eliminar pedido?</b><small class="in">No se puede deshacer.</small><div class="in rowb"><span class="gb">Cancelar</span><span class="gb p">Eliminar</span></div>`,
+ bar:`<i class="pf"></i>`,line:`<i class="gl"></i>`,
+ menu:`<span class="in mr">✎ Editar</span><span class="in mr">⧉ Duplicar</span><span class="in mr">✉ Compartir</span>`,
+ srch:`<span class="in">⌕</span><span class="in ph2">Buscar plato o modelo…</span>`,
+ step:`<span class="in sbt">−</span><b class="in">1</b><span class="in sbt">+</span>`,
+ card:`<i class="in ci"></i><b class="in">Ají de gallina</b><small class="in">S/ 28.00 · 25 min</small>`,
+ toast:`<span class="in">✓ Pedido guardado</span>`};
+function gKf(s,col){const o={};if(s.w!=null)o.width=s.w+"px";if(s.h!=null)o.height=s.h+"px";if(s.r)o.borderRadius=s.r;if(s.x!=null)o.translate=`calc(-50% + ${s.x}px) calc(-50% + ${s.y||0}px)`;if(col)o.backgroundColor=col;if(s.fl)o.filter=s.fl;if(s.at!=null)o.offset=s.at;return o}
+function gSet(c,st,on){const el=$(".mo",st),ma=$(".ma",st),mb=$(".mb",st);[el,ma,mb].forEach(stop);Object.assign(el.style,gKf(on?c.b:c.a,cv(on?(c.b.bb||"--surface"):"--acc")));el.classList.toggle("go",on);ma.style.opacity=on?0:1;mb.style.opacity=on?1:0}
+function initG(c,st){st._s={on:false,busy:0};[c.a,c.b].forEach(q=>{q.x=q.x||0;q.y=q.y||0});const ma=$(".ma",st),mb=$(".mb",st);ma.textContent=c.a.t;if(c.a.t.length>2)ma.classList.add("sm");
+ mb.innerHTML=TB[c.b.k];mb.className="mb "+(c.b.cl||"");mb.style.width=c.b.w+"px";mb.style.height=c.b.h+"px";gSet(c,st,false)}
+function playG(c,st){const s=st._s;if(s.busy)return;clr(st);const on=!s.on;s.on=on;if(RM){gSet(c,st,on);return}s.busy=1;
+ const el=$(".mo",st),ma=$(".ma",st),mb=$(".mb",st),cA=cv("--acc"),cB=cv(c.b.bb||"--surface"),D=(on?c.d:c.d*.65)*LV.dur;
+ const kf=on?[gKf(c.a,cA),...(c.mid||[]).map(m=>gKf(m)),gKf(c.b,cB)]:[gKf(c.b,cB),gKf(c.a,cA)];
+ if(!on)el.classList.remove("go");
+ el.animate(kf,{duration:D,easing:ez(on?(c.e||c.m):"papel"),fill:"both"}).onfinish=()=>{gSet(c,st,on);s.busy=0;if(on&&c.auto)later(st,()=>playG(c,st),c.auto)};
+ (on?ma:mb).animate([{opacity:1},{opacity:0}],{duration:110,fill:"forwards"});
+ (on?mb:ma).animate([{opacity:0},{opacity:1}],{duration:200,delay:D*.5,fill:"both"});
+ if(on)$$(".in",mb).forEach((e,i)=>e.animate([{translate:"0 8px",opacity:0},{translate:"0 0",opacity:1}],{duration:320,delay:D*.5+i*50,easing:"cubic-bezier(.16,1,.3,1)",fill:"backwards"}))}
+
+/* ---------- Mov H · Orbitar ---------- */
+const IC=["✎","♥","⌕","★","✉","⚙","⧉","♪"],AM=()=>1+(LV.amp-1)*.4;
+function initH(c,st){const s=st._s={open:0,t0:0,raf:0,spin:0,spT:0,w:0,last:0,nx:0,p:[],fr:[],el:[],ln:[],rg:[]},ob=$(".ob",st),sv=$(".ol2",st);ob.style.translate=`${c.cx||0}px ${c.cy||0}px`;
+ let h="";if(c.rings)(c.tilts||[c.tilt||0]).forEach(t=>h+=`<ellipse rx="${c.rx}" ry="${c.ry||c.rx}" transform="rotate(${t})" opacity="0"/>`);if(c.lines)for(let i=0;i<c.cnt;i++)h+=`<line x1="0" y1="0" x2="0" y2="0"/>`;sv.innerHTML=h;s.ln=$$("line",sv);s.rg=$$("ellipse",sv);
+ for(let i=0;i<c.cnt;i++){const e=document.createElement("span");e.className="os"+(c.dot?" dot":"");if(!c.dot)e.textContent=IC[i%IC.length];if(c.sz)e.style.setProperty("--z",c.sz+"px");ob.appendChild(e);s.el.push(e);s.p.push(0);s.fr.push(0)}}
+function playH(c,st){const s=st._s;s.open=s.open?0:1;s.t0=performance.now();s.fr=s.p.slice();if(s.open){s.w=c.decay||0;s.nx=s.t0+(c.iv||0)}$(".oc",st).classList.toggle("on",!!s.open);
+ if(RM){s.p=s.p.map(()=>s.open);drawH(c,st,s.t0);return}
+ if(s.raf)return;s.last=s.t0;
+ const loop=now=>{const dt=Math.min(.05,(now-s.last)/1000);s.last=now;let live=s.open;
+  for(let i=0;i<c.cnt;i++){const k=s.open?i:c.cnt-1-i,tt=Math.max(0,Math.min(1,(now-s.t0-k*(c.st||0)*(s.open?1:.5))/((c.dd||500)*LV.dur*(s.open?1:.65))));
+   s.p[i]=s.open?s.fr[i]+(1-s.fr[i])*EZ[c.m](tt):s.fr[i]*(1-tt*tt);if(s.p[i]>.002)live=1}
+  if(s.open){s.spin+=((c.sp||0)+s.w)*dt;s.w*=Math.pow(.955,dt*60);if(c.step&&now>s.nx){s.spT+=c.step;s.nx=now+c.iv}}
+  if(c.step)s.spin+=(s.spT-s.spin)*Math.min(1,dt*7);
+  drawH(c,st,now);s.raf=live?requestAnimationFrame(loop):0};
+ s.raf=requestAnimationFrame(loop)}
+function drawH(c,st,now){const s=st._s,n=c.cnt,am=AM();let top=-1,tb=999;
+ for(let i=0;i<n;i++){const p=s.p[i],base=c.spiral?i*137.5:c.arc?c.arc[0]+(c.arc[1]-c.arc[0])*i/(n-1):i*360/n-90,
+   deg=base+s.spin+(1-p)*(c.tw||0),a=deg*Math.PI/180,r0=c.spiral?c.r0+i*c.dr:c.rx,bob=c.bob?Math.sin(now/420+i*1.3)*c.bob:0,
+   rx=(r0+bob)*am*p,ry=((c.spiral?r0:(c.ry||c.rx))+bob)*am*p;let x=Math.cos(a)*rx,y=Math.sin(a)*ry;
+   const t=((c.tilts?c.tilts[i]:c.tilt)||0)*Math.PI/180;if(t){const X=x*Math.cos(t)-y*Math.sin(t);y=x*Math.sin(t)+y*Math.cos(t);x=X}
+   const d=c.z3?Math.sin(a):0,e=s.el[i];e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(Math.min(1.15,Math.max(0,p))*(1+.24*d)).toFixed(3)})`;
+   e.style.opacity=Math.max(0,Math.min(1,p*1.6))*(c.z3?.7+.3*(d+1)/2:1);if(c.z3)e.style.zIndex=d>0?3:1;
+   if(s.ln[i]){s.ln[i].setAttribute("x2",x.toFixed(1));s.ln[i].setAttribute("y2",y.toFixed(1));s.ln[i].style.opacity=Math.max(0,Math.min(.5,p*.5))}
+   if(c.hi){const q=Math.abs((((deg+90)%360)+540)%360-180);if(q<tb){tb=q;top=i}}}
+ if(c.hi)s.el.forEach((e,i)=>e.classList.toggle("hi",i===top&&!!s.open&&s.p[i]>.9));
+ s.rg.forEach(r=>{r.setAttribute("opacity",Math.max(0,Math.min(1,s.p[0]||0)));r.setAttribute("rx",c.rx*am);r.setAttribute("ry",(c.ry||c.rx)*am)})}
+
+/* ---------- Mov I · Atraer ---------- */
+function initI(c,st){const s=st._s={px:0,py:0,act:0,raf:0,idle:0,sim:null,near:-1,it:[]},f=$(".fld",st);f.className="fld "+(c.cl||"");f.innerHTML=c.html();
+ $$(".mi",st).forEach(el=>s.it.push({el,x:0,y:0,s:1,r:0,a:0,vx:0,vy:0,vs:0,vr:0,va:0,dx:0,dy:0,d:999}));
+ const mv=e=>{const r=st.getBoundingClientRect();s.px=e.clientX-r.left;s.py=e.clientY-r.top;s.act=1;s.sim=null;kickI(c,st)};
+ st.addEventListener("pointermove",mv);st.addEventListener("pointerdown",mv);
+ st.addEventListener("pointerleave",()=>s.act=0);st.addEventListener("pointercancel",()=>s.act=0);st.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")s.act=0})}
+function simI(c,st){st._s.sim={t0:performance.now(),d:2400};kickI(c,st)}
+const IQ=[["x",0],["y",0],["s",1],["r",0],["a",0]];
+function kickI(c,st){const s=st._s;if(s.raf)return;s.idle=0;s.it.forEach(it=>{it.cx=it.el.offsetLeft+it.el.offsetWidth/2;it.cy=it.el.offsetTop+it.el.offsetHeight/2});
+ const loop=now=>{if(s.sim){const p=(now-s.sim.t0)/s.sim.d;if(p>=1){s.sim=null;s.act=0}else{s.act=1;s.px=st.offsetWidth*(.06+.88*p);s.py=st.offsetHeight*(.5+.24*Math.sin(p*Math.PI*4))}}
+  let nd=1e9;s.near=-1;if(s.act)s.it.forEach((it,i)=>{it.dx=s.px-it.cx;it.dy=s.py-it.cy;it.d=Math.hypot(it.dx,it.dy)||.01;if(it.d<nd){nd=it.d;s.near=i}});
+  s.it.forEach((it,i)=>{const t=s.act?c.f(it.dx,it.dy,it.d,i===s.near):{};
+   IQ.forEach(([q,df])=>{const tv=t[q]??df;if(RM){it[q]=tv;return}it["v"+q]=(it["v"+q]+(tv-it[q])*c.k)*c.dp;it[q]+=it["v"+q]});
+   it.el.style.transform=c.tf?c.tf(it):`translate(${(it.x*LV.amp).toFixed(2)}px,${(it.y*LV.amp).toFixed(2)}px) rotate(${it.r.toFixed(2)}deg) scale(${Math.max(.1,it.s).toFixed(3)})`;it.el.style.setProperty("--a",Math.max(0,Math.min(1,it.a)).toFixed(3))});
+  s.idle=s.act||s.sim?0:s.idle+1;if(s.idle>110){s.raf=0;return}s.raf=requestAnimationFrame(loop)};
+ s.raf=requestAnimationFrame(loop)}
+
+/* ---------- Mov J · Profundidad ---------- */
+function initJ(c,st){const r0=c.rest||0,s=st._s={ix:0,iy:r0,tx:0,ty:r0,vx:0,vy:0,raf:0,idle:0,sim:null},sc=$(".scn",st);sc.innerHTML=c.html();
+ s.ly=$$("[data-z]",sc).map(el=>({el,z:+el.dataset.z,ax:el.dataset.ax||"xy",sc:+el.dataset.sc||0,op:+el.dataset.op||0}));s.t3=$(".t3",sc);
+ const mv=e=>{const r=st.getBoundingClientRect();s.tx=((e.clientX-r.left)/r.width-.5)*2;s.ty=((e.clientY-r.top)/r.height-.5)*2;s.sim=null;kickJ(c,st)};
+ st.addEventListener("pointermove",mv);st.addEventListener("pointerdown",mv);
+ const out=()=>{s.tx=0;s.ty=r0;kickJ(c,st)};st.addEventListener("pointerleave",out);st.addEventListener("pointercancel",out);st.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")out()});drawJ(c,st)}
+function simJ(c,st){st._s.sim={t0:performance.now(),d:2800};kickJ(c,st)}
+function kickJ(c,st){const s=st._s;if(s.raf)return;s.idle=0;const r0=c.rest||0;
+ const loop=now=>{if(s.sim){const p=(now-s.sim.t0)/s.sim.d;if(p>=1){s.sim=null;s.tx=0;s.ty=r0}else{s.tx=Math.sin(p*Math.PI*2)*.9;s.ty=c.scroll?r0+(1-r0)*Math.sin(p*Math.PI):Math.sin(p*Math.PI*4)*.5}}
+  if(c.k>=1||RM){s.ix=s.tx;s.iy=s.ty;s.vx=s.vy=0}else{s.vx=(s.vx+(s.tx-s.ix)*c.k)*c.dp;s.ix+=s.vx;s.vy=(s.vy+(s.ty-s.iy)*c.k)*c.dp;s.iy+=s.vy}
+  drawJ(c,st);s.idle=s.sim||Math.abs(s.tx-s.ix)+Math.abs(s.ty-s.iy)+Math.abs(s.vx)+Math.abs(s.vy)>.002?0:s.idle+1;if(s.idle>20){s.raf=0;return}s.raf=requestAnimationFrame(loop)};
+ s.raf=requestAnimationFrame(loop)}
+function drawJ(c,st){const s=st._s,R=(c.R||18)*LV.amp,Ry=(c.Ry||c.R||18)*LV.amp,p=(s.iy+1)/2;
+ s.ly.forEach(l=>{const x=l.ax.includes("x")?-s.ix*l.z*R:0,y=l.ax.includes("y")?(c.scroll?-p*l.z*Ry:-s.iy*l.z*Ry):0;
+  l.el.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`+(l.sc?` scale(${(1+p*l.sc).toFixed(3)})`:"");if(l.op)l.el.style.opacity=Math.max(0,1-p*l.op)});
+ if(s.t3){s.t3.style.transform=`rotateX(${(-s.iy*c.tilt).toFixed(2)}deg) rotateY(${(s.ix*c.tilt).toFixed(2)}deg)`;s.t3.style.setProperty("--ix",s.ix.toFixed(3));s.t3.style.setProperty("--iy",s.iy.toFixed(3))}}
+const LCG=seed=>()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296;
+const dots=(n,sz,col,z,seed,ex="",ds="",ls="")=>{const r=LCG(seed);return `<i class="ly" data-z="${z}" ${ex} style="${ls}">${rp(n,()=>`<i style="position:absolute;left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;border-radius:50%;background:${col};${ds}"></i>`)}</i>`};
+const orb=(col,l,t,sz,z,ex="")=>`<i class="ly" data-z="${z}" ${ex}><i style="position:absolute;left:${l}%;top:${t}%;width:${sz}px;height:${sz}px;border-radius:50%;background:${col}"></i></i>`;
+const bgl=g=>`<i class="ly" style="background:${g}"></i>`;
+const txt=(h,z,col,ex="")=>`<i class="ly" data-z="${z}" ${ex} style="display:grid;place-items:center;font-weight:800;color:${col};text-align:center;line-height:1.15">${h}</i>`;
+const WV="M0,60 C240,110 480,10 720,60 C960,110 1200,10 1440,60 C1680,110 1920,10 2160,60 C2400,110 2640,10 2880,60 L2880,120 L0,120Z";
+const wave=(col,top,z)=>`<i class="ly" data-z="${z}" data-ax="x" style="top:${top}%;left:-40%;right:-40%"><svg viewBox="0 0 2880 120" preserveAspectRatio="none" style="display:block;width:100%;height:26px"><path d="${WV}" fill="${col}"/></svg><i style="display:block;height:200px;margin-top:-1px;background:${col}"></i></i>`;
+const hill=(col,clip,z)=>`<i class="ly" data-z="${z}" data-ax="x" style="filter:drop-shadow(0 -3px 4px rgb(0 0 0/.2))"><i style="position:absolute;inset:0;background:${col};clip-path:polygon(${clip})"></i></i>`;
+const mound=(col,l,t,w,z)=>`<i class="ly" data-z="${z}" data-ax="y"><i style="position:absolute;left:${l}%;top:${t}%;width:${w}%;height:110%;border-radius:50%;background:${col}"></i></i>`;
+const pcard=(g,z,dx,dy,t)=>`<i class="ly" data-z="${z}" style="display:grid;place-items:center"><i style="width:150px;height:88px;border-radius:14px;background:${g};box-shadow:0 10px 22px rgb(0 0 0/.2);translate:${dx}px ${dy}px;display:flex;align-items:flex-end;padding:9px;color:#fff;font-weight:800;font-size:12px;box-sizing:border-box">${t}</i></i>`;
+const PET="border-radius:60% 60% 60% 60%/90% 90% 30% 30%;";
+
+/* ---------- Mov K · Inercia ---------- */
+const rub=(v,a,b)=>v<a?a-(a-v)*.35:v>b?b+(v-b)*.35:v,nearest=(v,arr)=>arr.reduce((p,q)=>Math.abs(q-v)<Math.abs(p-v)?q:p);
+function initK(c,st){const s=st._s={x:c.x0||0,y:c.y0||0,vx:0,vy:0,ax:c.x0||0,ay:c.y0||0,drag:0,raf:0,acc:0,last:0,idle:0,fly:0,mv:0,n:0,ch:[]};$(".ar",st).innerHTML=c.html();c.init&&c.init(s,st);c.draw(s,st);
+ let ox=0,oy=0,lx=0,ly=0,lt=0;
+ st.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;s.drag=1;s.fly=0;s.mv=0;ox=e.clientX-s.x;oy=e.clientY-s.y;lx=e.clientX;ly=e.clientY;lt=performance.now();s.vx=s.vy=0;try{st.setPointerCapture(e.pointerId)}catch(_){}kickK(c,st)});
+ st.addEventListener("pointermove",e=>{if(!s.drag)return;const now=performance.now(),dt=Math.max(8,now-lt)/1000,L=c.lim;let nx=e.clientX-ox,ny=e.clientY-oy;s.mv+=Math.abs(e.clientX-lx)+Math.abs(e.clientY-ly);
+  if(c.ax==="x")ny=s.y;if(c.ax==="y")nx=s.x;if(L){nx=rub(nx,L[0],L[1]);ny=rub(ny,L[2],L[3])}
+  s.vx=.5*s.vx+.5*(e.clientX-lx)/dt;s.vy=.5*s.vy+.5*(e.clientY-ly)/dt;lx=e.clientX;ly=e.clientY;lt=now;s.x=nx;s.y=ny});
+ const up=()=>{if(!s.drag)return;s.drag=0;if(performance.now()-lt>90)s.vx=s.vy=0;if(c.ax==="x")s.vy=0;if(c.ax==="y")s.vx=0;c.rel&&c.rel(s,st)};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up)}
+function simK(c,st){const s=st._s;if(s.drag)return;c.sim(s,st);kickK(c,st)}
+function kickK(c,st){const s=st._s;if(s.raf)return;s.last=performance.now();s.acc=0;s.idle=0;const dt=1/120;
+ const loop=now=>{s.acc+=Math.min(.05,(now-s.last)/1000);s.last=now;
+  while(s.acc>=dt){s.acc-=dt;if(!s.drag){if(RM&&c.k&&!s.fly){s.x=s.ax;s.y=s.ay;s.vx=s.vy=0}
+    if(c.k&&!s.fly){s.vx+=(-c.k*(s.x-s.ax)-c.c*s.vx)*dt;s.vy+=(-c.k*(s.y-s.ay)-c.c*s.vy)*dt}
+    if(c.g)s.vy+=c.g*dt;if(c.fr){const f=Math.pow(c.fr,dt*60);s.vx*=f;s.vy*=f}
+    s.x+=s.vx*dt;s.y+=s.vy*dt;
+    if(c.wall){const W=c.wall;if(s.x<W[0]){s.x=W[0];s.vx=-s.vx*c.e}if(s.x>W[1]){s.x=W[1];s.vx=-s.vx*c.e}if(s.y<W[2]){s.y=W[2];s.vy=-s.vy*c.e}if(s.y>W[3]){s.y=W[3];s.vy=-s.vy*c.e;s.vx*=.98;if(Math.abs(s.vy)<40)s.vy=0}}}
+   c.step&&c.step(s,dt,st)}
+  c.draw(s,st);const sp=Math.hypot(s.vx,s.vy),off=c.k&&!s.fly?Math.hypot(s.x-s.ax,s.y-s.ay):0;
+  s.idle=s.drag||sp>4||off>.4||(c.busy&&c.busy(s))?0:s.idle+1;if(s.idle>30){s.raf=0;return}s.raf=requestAnimationFrame(loop)};
+ s.raf=requestAnimationFrame(loop)}
+const tr=(st,q,t)=>{$(q,st).style.transform=t};
+
+const FAB={w:52,h:52,r:"26px",x:72,y:44,t:"+"};
+G.push(
+{k:"G",name:"Transformar",base:0,desc:"Una pieza cambia de forma hasta ser otra, sin cortes: botón a diálogo, a barra, a buscador. Toca para abrir y otra vez para cerrar.",items:[
+ {n:"drop-stretch",t:"Gota que se estira",m:"agua",d:620,auto:1700,a:{w:52,h:52,r:"26px",t:"↓"},mid:[{w:130,h:30,r:"15px",at:.45}],b:{w:200,h:14,r:"7px",k:"bar",cl:"raw",bb:"--s2"},T:"El botón redondo se alarga hacia los lados y adelgaza hasta ser la barra de carga; al llenarse vuelve a ser botón.",F:"Primero estira, después adelgaza; leve exceso al final.",S:"Una gota que se alarga."},
+ {n:"blob-dialog",t:"Burbuja a diálogo",m:"agua",d:700,a:{...FAB,r:"26px 26px 26px 26px/26px 26px 26px 26px",t:"⌫"},mid:[{w:150,h:96,x:22,y:12,r:"62px 38px 56px 44px/48px 60px 40px 54px",at:.5}],b:{w:196,h:120,r:"18px 18px 18px 18px/18px 18px 18px 18px",k:"dlg"},T:"Crece desde la esquina hacia el centro pasando por una forma irregular, como una burbuja, antes de cuadrarse.",F:"Lenta y blanda.",S:"Orgánica; la más fluida del grupo."},
+ {n:"petal-sheet",t:"Pétalo a menú",m:"petalo",d:600,a:{...FAB,x:78,y:48,r:"26px 26px 26px 26px",t:"⋯"},mid:[{r:"44px 44px 6px 44px",at:.5}],b:{w:150,h:112,x:29,y:18,r:"22px 22px 6px 22px",k:"menu"},T:"El botón se abre desde su esquina inferior derecha, que no se mueve, hasta ser un menú.",F:"Sale con impulso y frena largo.",S:"Un pétalo que se despliega desde el tallo."},
+ {n:"bud-search",t:"Capullo a buscador",m:"petalo",d:560,a:{w:52,h:52,r:"26px",t:"⌕"},b:{w:214,h:46,r:"23px",k:"srch",cl:"rw"},T:"El círculo se abre hacia ambos lados desde su centro y queda como campo de búsqueda.",F:"Simétrica, con frenado largo.",S:"Abrir sin perder el sitio."},
+ {n:"spring-dialog",t:"Diálogo con resorte",m:"resorte",d:520,a:{...FAB,t:"⌫"},mid:[{w:224,h:78,r:"30px",at:.45}],b:{w:196,h:120,r:"18px",k:"dlg"},T:"Salta de la esquina al centro: primero se ensancha de más y luego gana altura.",F:"Rápida, con rebote.",S:"Enérgica; pide atención."},
+ {n:"pill-stepper",t:"Añadir a contador",m:"resorte",d:420,a:{w:120,h:44,r:"22px",t:"Añadir"},mid:[{w:102,h:50,at:.35}],b:{w:150,h:44,r:"22px",k:"step",cl:"rw sp"},T:"El botón Añadir se encoge un instante y se estira hasta ser el contador − 1 +.",F:"Compresión y suelta.",S:"El botón no desaparece: se convierte."},
+ {n:"fold-card",t:"Desplegar en dos tiempos",m:"papel",d:560,a:{...FAB},mid:[{w:160,h:52,x:18,y:44,r:"8px",at:.5}],b:{w:160,h:124,x:18,y:8,r:"8px",k:"card"},T:"Primero se despliega a lo ancho y después hacia arriba, con esquinas rectas.",F:"Dos tiempos parejos, sin rebote.",S:"Un papel doblado que se abre."},
+ {n:"tab-toast",t:"Botón a aviso",m:"papel",d:440,auto:1500,a:{w:110,h:40,r:"20px",t:"Guardar"},mid:[{w:110,h:40,x:0,y:50,r:"14px",at:.4}],b:{w:200,h:40,y:50,r:"10px",k:"toast",cl:"inv",bb:"--fg"},T:"El botón baja, se ensancha hasta ser el aviso de guardado y regresa solo.",F:"Seca y ordenada.",S:"La acción y su confirmación son la misma pieza."},
+ {n:"glow-expand",t:"Destello",m:"luz",d:240,a:{...FAB,t:"⌫"},mid:[{fl:"brightness(1.7)",at:.5}],b:{w:196,h:120,r:"18px",k:"dlg"},T:"Pasa de botón a diálogo casi al instante, con un brillo a mitad del cambio.",F:"La más rápida: 240 ms.",S:"Para diálogos que se abren muchas veces."},
+ {n:"beam-line",t:"Botón a línea de carga",m:"luz",d:300,auto:1500,a:{w:52,h:52,r:"26px",t:"↻"},b:{w:220,h:4,y:-70,r:"2px",k:"line",cl:"raw",bb:"--acc"},T:"El botón se aplana hasta ser una línea fina en lo alto, con un brillo que la recorre.",F:"Rápida y sin masa.",S:"Carga discreta; no tapa el contenido."}]},
+
+{k:"H",name:"Orbitar",base:0,desc:"Opciones o datos que salen de un nodo central y lo rodean. Toca el centro para abrir y cerrar.",items:[
+ {n:"ring-tide",t:"Anillo de marea",m:"agua",tok:["700 ms","a-agua","26°/s"],dd:700,st:60,tw:140,sp:26,rx:82,ry:30,z3:1,T:"Cinco satélites salen en espiral y giran en una elipse; los de atrás se ven más pequeños.",F:"Giro constante de 26° por segundo.",S:"Planeta con anillo; datos conectados.",cnt:5},
+ {n:"whirl-menu",t:"Remolino",m:"agua",tok:["800 ms","a-agua","flota 3 px"],dd:800,st:45,tw:300,rx:56,bob:3,T:"Seis opciones salen del centro dando casi una vuelta y se quedan flotando en círculo.",F:"Espiral larga que se asienta.",S:"Menú radial con agua.",cnt:6},
+ {n:"petal-arc",t:"Corola",m:"petalo",tok:["600 ms","a-petalo","55 ms entre cada una"],dd:600,st:55,tw:40,rx:62,arc:[-160,-20],cy:34,T:"Cinco opciones se abren en arco sobre el botón, una tras otra.",F:"Impulso con frenado largo.",S:"Una flor que se abre; menú flotante.",cnt:5},
+ {n:"sunflower",t:"Girasol",m:"petalo",tok:["600 ms","a-petalo","10°/s"],dd:600,st:30,sp:10,spiral:1,r0:30,dr:3.4,sz:11,dot:1,T:"Doce puntos se ordenan en espiral, como las semillas de un girasol, y giran despacio.",F:"Crecimiento desde el centro.",S:"Muchos datos de un mismo origen.",cnt:12},
+ {n:"spring-pop",t:"Satélites con resorte",m:"resorte",tok:["520 ms","a-resorte","8°/s"],dd:520,st:35,sp:8,rx:56,T:"Seis opciones saltan a su órbita pasándose un poco y giran muy lento.",F:"Rebote corto, 35 ms entre cada una.",S:"Selección de herramientas.",cnt:6},
+ {n:"sling-ring",t:"Ruleta",m:"resorte",tok:["420 ms","a-resorte","impulso 520°/s"],dd:420,decay:520,rx:56,T:"Las cuatro opciones salen juntas y el anillo gira rápido hasta frenarse.",F:"Mucho impulso que la fricción consume.",S:"Sorteo, sorpresa.",cnt:4},
+ {n:"dial-step",t:"Dial",m:"papel",tok:["420 ms","a-papel","paso cada 1.3 s"],dd:420,st:30,step:60,iv:1300,hi:1,rx:54,T:"El anillo avanza un paso cada 1.3 s y la opción que queda arriba se marca.",F:"Pasos parejos, sin rebote.",S:"Carrusel de herramientas.",cnt:6},
+ {n:"corner-fan",t:"Abanico de esquina",m:"papel",tok:["380 ms","a-papel","70 ms entre cada una"],dd:380,st:70,rx:86,arc:[-90,0],cx:-84,cy:52,T:"Desde la esquina inferior izquierda, cuatro opciones se abren en cuarto de círculo.",F:"Seca, una tras otra.",S:"Botón flotante al alcance del pulgar.",cnt:4},
+ {n:"halo-nodes",t:"Nodos conectados",m:"luz",tok:["320 ms","a-luz","14°/s"],dd:320,st:40,sp:14,rx:70,ry:48,lines:1,sz:28,T:"Cinco nodos aparecen unidos al centro por líneas y lo rodean en una elipse.",F:"Aparición rápida y giro lento.",S:"Relaciones: cliente, pedidos, pagos.",cnt:5},
+ {n:"electron",t:"Electrones",m:"luz",tok:["260 ms","a-luz","150°/s"],dd:260,sp:150,rx:74,ry:22,tilts:[0,60,120],rings:1,sz:12,dot:1,T:"Tres puntos recorren tres órbitas cruzadas alrededor del núcleo.",F:"Rápida y continua.",S:"Cargando o pensando.",cnt:3}]},
+
+{k:"I",name:"Atraer",base:0,desc:"Las piezas reaccionan al dedo antes de que las toques. Pasa el puntero o desliza el dedo por el escenario; ↻ lo simula.",items:[
+ {n:"pull-chips",t:"Chips que se acercan",m:"agua",k:.08,dp:.82,html:()=>["Talla 39","Cuero","Negro","Oferta"].map(t=>`<span class="mi chip2">${t}</span>`).join(""),f:(dx,dy,d)=>{const w=Math.pow(fo(d,95),1.4);return{x:dx*.2*w,y:dy*.2*w,s:1+.06*w,a:w}},T:"Cada chip se desplaza hacia el dedo hasta un 20 % de la distancia.",F:"Atracción blanda, con retraso.",S:"Te salen al encuentro."},
+ {n:"ripple-grid",t:"Superficie de agua",m:"agua",k:.1,dp:.8,cl:"g8",html:()=>rp(32,`<i class="mi dg"></i>`),f:(dx,dy,d)=>{const w=fo(d,62);return{x:-dx/d*13*w,y:-dy/d*13*w,s:1+.7*w,a:w}},T:"Los puntos se apartan del dedo y crecen, como una onda que pasa.",F:"Repulsión suave de 13 px.",S:"Tocar el agua."},
+ {n:"lean-blades",t:"Hierba",m:"petalo",k:.12,dp:.75,cl:"bls",html:()=>rp(8,i=>`<i class="mi bl" style="height:${34+(i*7)%16}px"></i>`),f:(dx,dy,d)=>{const w=fo(d,115);return{r:cl2(dx*.55,40)*w,a:w}},T:"Las hojas se inclinan hacia el dedo sin moverse de su base.",F:"Flexible: hasta 40°.",S:"Un campo que te sigue."},
+ {n:"bloom-near",t:"Florece al acercarte",m:"petalo",k:.14,dp:.7,cl:"g7",html:()=>rp(28,`<i class="mi dg pt2"></i>`),f:(dx,dy,d)=>{const w=fo(d,72)**2;return{s:1+1.7*w,a:w}},T:"No se desplazan: los puntos cercanos crecen hasta 2.7× y toman color.",F:"Crecimiento que frena.",S:"Lo cercano se abre."},
+ {n:"magnet-button",t:"Botón imán",m:"resorte",k:.16,dp:.72,html:()=>`<span class="mi mbtn">Pedir ahora</span>`,f:(dx,dy,d)=>d<100?{x:dx*.32,y:dy*.32,s:1.05,a:1}:{},T:"A menos de 100 px, el botón salta hacia el dedo un tercio de la distancia y vuelve con rebote.",F:"Atracción firme y elástica.",S:"Quiere que lo toques."},
+ {n:"repel-bubbles",t:"Burbujas esquivas",m:"resorte",k:.14,dp:.8,html:()=>[30,44,26,38,32].map(z=>`<i class="mi bb" style="width:${z}px;height:${z}px"></i>`).join(""),f:(dx,dy,d)=>{const w=fo(d,80);return{x:-dx/d*26*w,y:-dy/d*26*w,s:1-.14*w}},T:"Los círculos huyen del dedo hasta 26 px y regresan rebotando.",F:"Repulsión con resorte.",S:"Juguetona."},
+ {n:"tilt-card",t:"Tarjeta que se inclina",m:"papel",k:.12,dp:.7,html:()=>`<div class="mi tcard">Zapatilla Runner</div>`,f:(dx,dy)=>({x:cl2(dx/7,14),y:cl2(-dy/5,14),a:1}),tf:it=>{it.el.style.setProperty("--gx",(50+it.x*3).toFixed(1)+"%");it.el.style.setProperty("--gy",(40-it.y*3).toFixed(1)+"%");return `perspective(500px) rotateX(${it.y.toFixed(2)}deg) rotateY(${it.x.toFixed(2)}deg)`},T:"La tarjeta gira en 3D hacia el dedo y un reflejo la recorre.",F:"Rígida, hasta 14°.",S:"Sostener una tarjeta."},
+ {n:"lift-rows",t:"Fila que se adelanta",m:"papel",k:.2,dp:.65,cl:"col",html:()=>["Pedido #2081","Pedido #2080","Pedido #2079","Pedido #2078"].map(t=>`<div class="mi lrow">${t}</div>`).join(""),f:(dx,dy)=>{const w=fo(Math.abs(dy),46);return{x:11*w,s:1+.04*w,a:w}},T:"La fila más cercana se adelanta 11 px y sus vecinas, menos.",F:"Corta y precisa.",S:"Se ve cuál vas a tocar."},
+ {n:"spot-tiles",t:"Linterna",m:"luz",k:.25,dp:.6,cl:"g6",html:()=>rp(18,`<i class="mi tl"></i>`),f:(dx,dy,d)=>({a:fo(d,88)}),T:"Las baldosas se iluminan según su distancia al dedo.",F:"Sin masa.",S:"Explorar; modo oscuro."},
+ {n:"halo-snap",t:"Halo de preselección",m:"luz",k:.3,dp:.6,cl:"wide",html:()=>["S","M","L"].map(t=>`<span class="mi op">${t}</span>`).join(""),f:(dx,dy,d,n)=>n&&d<85?{a:1,s:1.1}:{},T:"La opción más cercana recibe un halo antes de tocarla.",F:"Encaje rápido.",S:"Saber qué vas a elegir."}]},
+
+{k:"J",name:"Profundidad",base:0,desc:"Planos que se mueven a distinta velocidad según su profundidad. Mueve el puntero o el dedo por el escenario; en las de desplazamiento, de arriba hacia abajo. ↻ lo simula.",items:[
+ {n:"tide-layers",t:"Mareas",m:"agua",k:.08,dp:.84,R:26,html:()=>bgl("linear-gradient(#BFE3F7,#EAF6FD)")+orb("#FFF3C4",64,12,30,.15,'data-ax="x"')+wave("#9CCBEF",40,.35)+wave("#5FA5E3",54,.7)+wave("#2F6BEB",67,1.2)+wave("#1B3F94",82,1.9),T:"Cuatro franjas de olas se desplazan a los lados; las cercanas, más rápido.",F:"Sigue con inercia líquida.",S:"Profundidad de mar."},
+ {n:"deep-scroll",t:"Inmersión",m:"agua",k:.1,dp:.8,scroll:1,rest:-1,Ry:64,tn:1,html:()=>bgl("linear-gradient(#1C6FD1,#0B2A66)")+txt(`<span><span style="font-size:28px">1.6 L</span><br><span style="font-size:11px;font-weight:600;opacity:.85">de 2 L hoy</span></span>`,.25,"#fff",'data-ax="y" data-op=".9"')+dots(10,5,"rgb(255 255 255/.5)",.6,3,'data-ax="y"',"","bottom:-130%")+dots(7,10,"rgb(255 255 255/.38)",1.2,7,'data-ax="y"',"","bottom:-130%")+dots(5,18,"rgb(255 255 255/.26)",2,11,'data-ax="y"',"","bottom:-130%"),T:"Al bajar, las burbujas suben a tres velocidades y la cifra se queda atrás y se apaga.",F:"Fluida.",S:"Sumergirse; meta de agua."},
+ {n:"petal-drift",t:"Pétalos en el aire",m:"petalo",k:.07,dp:.8,R:20,html:()=>bgl("linear-gradient(160deg,#FFE4F0,#FDF3F7)")+dots(10,7,"#EE6EB0",.3,5,"",PET+"height:11px;filter:blur(1px);opacity:.55")+txt(`<span style="font-size:17px">Flores de hoy</span>`,.6,"#74034B")+dots(7,12,"#D64295",1,9,"",PET+"height:19px;rotate:30deg")+dots(4,20,"#B6267B",2.1,13,"",PET+"height:32px;filter:blur(2px);opacity:.8;rotate:-20deg"),T:"Tres planos de pétalos se mueven al contrario del dedo; los cercanos, más y desenfocados.",F:"Ligera, con frenado largo.",S:"Profundidad de campo."},
+ {n:"garden-hero",t:"Colinas",m:"petalo",k:.1,dp:.78,scroll:1,rest:-1,Ry:42,tn:1,html:()=>bgl("linear-gradient(#BFE3F7,#FDF3E0)")+orb("#F2BE23",66,12,34,.2,'data-ax="y"')+txt(`<span style="font-size:18px;translate:0 -34px;display:block">Menú de la semana</span>`,1.9,"#003608",'data-ax="y" data-op="1.5"')+mound("#BAEABA",-12,58,78,.5)+mound("#8FD591",34,64,84,.9)+mound("#5BBA61",-20,76,140,1.4),T:"Al bajar, tres colinas suben a distinta velocidad y el título se adelanta y se desvanece.",F:"Suave.",S:"Portada con paisaje."},
+ {n:"spring-cards",t:"Tarjetas con resorte",m:"resorte",k:.07,dp:.88,R:14,html:()=>pcard("linear-gradient(150deg,#C4884C,#E88A3C)",.4,-16,-12,"")+pcard("linear-gradient(150deg,#8AB8EA,#2F6BEB)",1,0,0,"")+pcard("linear-gradient(150deg,#A6C43C,#2AA393)",1.9,16,12,"Ceviche"),T:"Tres tarjetas se separan según su plano y oscilan cuando te detienes.",F:"Poco freno: se pasan y vuelven.",S:"Profundidad táctil."},
+ {n:"tilt-stack",t:"Capas en 3D",m:"resorte",k:.1,dp:.82,tilt:18,html:()=>`<div style="position:absolute;inset:0;display:grid;place-items:center;perspective:520px"><div class="t3" style="position:relative;width:140px;height:92px;transform-style:preserve-3d"><i style="position:absolute;inset:0;border-radius:16px;background:linear-gradient(150deg,#8797FF,#3E40B9);box-shadow:0 14px 26px rgb(0 0 0/.22)"></i><i style="position:absolute;left:14px;top:12px;width:38px;height:38px;border-radius:12px;background:#fff;transform:translateZ(34px);box-shadow:0 8px 14px rgb(0 0 0/.2)"></i><b style="position:absolute;left:14px;bottom:11px;color:#fff;font-size:14px;transform:translateZ(20px)">S/ 4 280</b><i style="position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:#E5484D;transform:translateZ(58px)"></i></div></div>`,T:"La tarjeta gira hacia el dedo y su ícono, su cifra y su aviso flotan a distintas alturas.",F:"Giro con rebote, hasta 18°.",S:"Un objeto, no una imagen."},
+ {n:"paper-diorama",t:"Diorama de papel",m:"papel",k:1,dp:1,R:24,html:()=>bgl("#FBEBD0")+orb("#F17D38",60,14,30,.15,'data-ax="x"')+hill("#E9B869","0 62%,18% 40%,34% 58%,52% 34%,70% 56%,86% 42%,100% 60%,100% 100%,0 100%",.35)+hill("#C0987E","0 74%,14% 58%,30% 72%,46% 54%,64% 74%,80% 60%,100% 76%,100% 100%,0 100%",.7)+hill("#704C33","0 86%,20% 70%,40% 86%,60% 72%,80% 88%,100% 76%,100% 100%,0 100%",1.2)+hill("#3C2515","0 93%,50% 88%,100% 93%,100% 100%,0 100%",1.8),T:"Cinco recortes se deslizan a los lados, cada uno a su velocidad, con sombra entre capas.",F:"Directa, sin retraso.",S:"Teatro de papel."},
+ {n:"page-header",t:"Cabecera en tres planos",m:"papel",k:1,dp:1,scroll:1,rest:-1,Ry:46,tn:1,html:()=>`<i class="ly" data-z=".5" data-ax="y" style="background:linear-gradient(165deg,#EEF2F8,#B8C8E4 45%,#5873A6)"></i>`+txt(`<span style="font-size:20px;translate:0 -22px;display:block">Runner Pro</span>`,.9,"#13213C",'data-ax="y" data-op="1.7"')+`<i class="ly" data-z="1.7" data-ax="y" style="top:64%;left:0;right:0;bottom:-90%;background:var(--surface);border-radius:20px 20px 0 0;padding:12px 14px;font-size:11.5px;color:var(--fg2);box-shadow:0 -6px 18px rgb(0 0 0/.12)"><b style="display:block;font-size:13px;color:var(--fg)">Stock por talla</b>38 pares en 6 tallas<i style="display:block;height:8px;border-radius:4px;background:var(--stage);margin-top:10px"></i><i style="display:block;height:8px;width:70%;border-radius:4px;background:var(--stage);margin-top:6px"></i></i>`,T:"Al bajar, la foto sube lento, el título se apaga y la hoja de contenido la cubre.",F:"Directa: sigue al dedo.",S:"La versión en tres planos de hero-parallax-sheet."},
+ {n:"star-depth",t:"Cielo",m:"luz",k:.2,dp:.65,R:20,html:()=>bgl("linear-gradient(#0B1026,#1B2A5C)")+dots(24,1.5,"#fff",.2,2,"","opacity:.6")+orb("#E8EEFF",64,16,26,.45)+dots(12,2.5,"#fff",.8,6)+dots(6,3.5,"#FFF8D6",1.6,10,"","box-shadow:0 0 6px #FFF8D6"),T:"Tres planos de estrellas y la luna se mueven al contrario del dedo.",F:"Rápida y sin peso.",S:"Fondo vivo; modo oscuro."},
+ {n:"holo-card",t:"Tarjeta holográfica",m:"luz",k:.2,dp:.65,R:12,html:()=>`<i class="ly" data-z="-1.2" style="display:grid;place-items:center"><i style="width:130px;height:84px;border-radius:14px;background:rgb(0 0 0/.28);filter:blur(10px);translate:0 12px"></i></i><i class="ly" data-z=".8" style="display:grid;place-items:center"><i style="position:relative;overflow:hidden;width:142px;height:88px;border-radius:14px;background:linear-gradient(135deg,#1D1B6C,#5056DE);display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;color:#fff;font-weight:800;font-size:12px">Cupón −20 %<i data-z="-3.5" style="position:absolute;inset:-60%;background:linear-gradient(115deg,transparent 40%,rgb(255 255 255/.55) 50%,transparent 60%)"></i></i></i>`,T:"La tarjeta, su sombra y su reflejo se mueven en sentidos opuestos.",F:"Rápida.",S:"Premios, tarjetas, cupones."}]},
+
+{k:"K",name:"Inercia",base:0,desc:"Física de resortes: aquí no hay tiempos, hay tensión y fricción. Arrastra y suelta, o lanza; ↻ da un impulso.",items:[
+ {n:"buoy-settle",t:"Boya",m:"agua",tok:["tensión 60","fricción 5"],k:60,c:5,html:()=>`<i style="width:56px;height:56px;border-radius:50%;border:1.5px dashed var(--fg2);opacity:.4"></i><i class="kb"></i>`,draw:(s,st)=>tr(st,".kb",`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`),sim:s=>{s.x=72;s.y=-36;s.vx=s.vy=0},T:"Arrastra la bola y suéltala: vuelve al centro oscilando varias veces.",F:"Tensión baja y poca fricción.",S:"Flota; calmada."},
+ {n:"drift-stop",t:"Deriva",m:"agua",tok:["sin resorte","fricción 3.5 % por cuadro"],ax:"x",fr:.965,e:.45,wall:[-88,88,-9,9],html:()=>`<i style="width:230px;height:2px;background:var(--bd)"></i><i class="kc" style="width:64px;height:44px">#2081</i>`,draw:(s,st)=>tr(st,".kc",`translateX(${s.x.toFixed(1)}px)`),sim:s=>{s.vx=(s.x>0?-1:1)*1150},T:"Lánzala: se desliza hasta que la fricción la detiene y rebota blando en los bordes.",F:"Solo fricción.",S:"Hielo; listas con inercia."},
+ {n:"stem-swing",t:"Péndulo de tallo",m:"petalo",tok:["tensión 38","fricción 4"],ax:"x",k:38,c:4.2,lim:[-80,80,0,0],html:()=>`<div class="pn" style="position:absolute;top:16px;left:50%;width:0;height:0;transform-origin:0 0"><i style="position:absolute;left:-1px;top:0;width:2px;height:90px;background:var(--fg2)"></i><i style="position:absolute;left:-18px;top:82px;width:36px;height:36px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--m-petalo)"></i><i style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--fg)"></i></div>`,draw:(s,st)=>tr(st,".pn",`rotate(${cl2(-s.x*.7,62).toFixed(2)}deg)`),sim:s=>{s.x=76;s.vx=0},T:"Cuelga de un tallo: al soltarla se balancea y se aquieta.",F:"Blanda, con varios vaivenes.",S:"Suave y viva."},
+ {n:"soft-sheet",t:"Hoja que se posa",m:"petalo",tok:["tensión 170","fricción 26"],ax:"y",k:170,c:26,y0:72,lim:[0,0,0,72],html:()=>`<div style="position:relative;width:150px;height:150px;border-radius:18px;background:var(--surface);overflow:hidden;box-shadow:0 6px 16px rgb(0 0 0/.1)"><i style="position:absolute;left:14px;right:14px;top:16px;height:10px;border-radius:5px;background:var(--stage)"></i><i style="position:absolute;left:14px;right:50px;top:34px;height:10px;border-radius:5px;background:var(--stage)"></i><i class="scr" style="position:absolute;inset:0;background:#000;opacity:0"></i><div class="sh4" style="position:absolute;left:0;right:0;top:50px;height:140px;border-radius:16px 16px 0 0;background:var(--s2)"><i style="display:block;width:34px;height:5px;border-radius:3px;background:var(--fg2);margin:9px auto"></i></div></div>`,draw:(s,st)=>{tr(st,".sh4",`translateY(${s.y.toFixed(1)}px)`);$(".scr",st).style.opacity=Math.max(0,(1-s.y/72)*.3)},rel:s=>{s.ay=nearest(s.y+s.vy*.15,[0,72])},sim:s=>{s.ay=s.ay?0:72},T:"Arrastra la hoja: al soltar va a abierta o cerrada sin pasarse.",F:"Freno crítico: llega lo antes posible sin rebotar.",S:"Serena; hojas inferiores."},
+ {n:"bounce-ball",t:"Pelota",m:"resorte",tok:["gravedad","rebote 72 %"],g:1900,e:.72,fr:.999,y0:58,wall:[-112,112,-200,58],html:()=>`<i style="width:240px;height:2px;background:var(--bd);translate:0 75px"></i><i class="kb" style="width:32px;height:32px;background:var(--sec);box-shadow:none"></i>`,draw:(s,st)=>tr(st,".kb",`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`),sim:s=>{s.x=-92;s.y=-62;s.vx=250;s.vy=0},T:"Cae con gravedad y rebota cada vez menos; puedes lanzarla.",F:"Devuelve el 72 % en cada rebote.",S:"Juguetona."},
+ {n:"snap-toggle",t:"Interruptor",m:"resorte",tok:["tensión 420","fricción 16"],ax:"x",k:420,c:16,x0:-20,lim:[-20,20,0,0],html:()=>`<div class="tg" style="position:relative;width:86px;height:46px;border-radius:23px;background:var(--bd)"><i class="tgf" style="position:absolute;inset:0;border-radius:inherit;background:var(--acc);opacity:0"></i><i class="tk2" style="position:absolute;left:25px;top:5px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.25)"></i></div>`,draw:(s,st)=>{tr(st,".tk2",`translateX(${s.x.toFixed(1)}px) scaleX(${(1+Math.min(.35,Math.abs(s.vx)/2200)).toFixed(3)})`);$(".tgf",st).style.opacity=Math.max(0,Math.min(1,(s.x+20)/40))},rel:s=>{s.ax=s.mv<4?-s.ax:(s.x+s.vx*.1>0?20:-20)},sim:s=>{s.ax=-s.ax},T:"La perilla salta entre dos posiciones, se pasa y se estira con la velocidad.",F:"Tensa, con poca fricción.",S:"Un clic con vida."},
+ {n:"chain-follow",t:"Cadena",m:"resorte",tok:["tensión 260","fricción 15"],k:120,c:12,init:s=>{s.ch=[0,1,2,3].map(()=>({x:0,y:0,vx:0,vy:0}))},html:()=>[14,18,22,26].map(z=>`<i class="k7f" style="width:${z}px;height:${z}px;border-radius:50%;background:var(--acc);opacity:.45"></i>`).join("")+`<i class="kb k7l" style="width:32px;height:32px"></i>`,step:(s,dt)=>s.ch.forEach((f,i)=>{const t=i?s.ch[i-1]:s;f.vx+=(-260*(f.x-t.x)-15*f.vx)*dt;f.vy+=(-260*(f.y-t.y)-15*f.vy)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}),busy:s=>s.ch.some(f=>Math.hypot(f.vx,f.vy)>4||Math.hypot(f.x-s.x,f.y-s.y)>.6),draw:(s,st)=>{tr(st,".k7l",`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`);const e=$$(".k7f",st);s.ch.forEach((f,i)=>e[3-i].style.transform=`translate(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px)`)},sim:s=>{s.vx=1300;s.vy=-700},T:"Cuatro puntos persiguen al primero, cada uno con su resorte.",F:"Retraso que se acumula de uno a otro.",S:"Estela elástica."},
+ {n:"card-snap",t:"Carrusel con encaje",m:"papel",tok:["tensión 300","fricción 30"],ax:"x",k:300,c:30,lim:[-220,0,0,0],html:()=>`<div style="width:150px;height:110px;overflow:hidden;border-radius:14px"><div class="rw8" style="display:flex;gap:10px;padding:8px 25px;width:max-content">${["#C4884C,#E88A3C","#8AB8EA,#2F6BEB","#A6C43C,#2AA393"].map(g=>`<i style="width:100px;height:94px;border-radius:12px;background:linear-gradient(150deg,${g});flex:none"></i>`).join("")}</div></div>`,draw:(s,st)=>tr(st,".rw8",`translateX(${s.x.toFixed(1)}px)`),rel:s=>{s.ax=nearest(s.x+s.vx*.18,[0,-110,-220])},sim:s=>{s.ax=s.ax<=-220?0:s.ax-110},T:"Desliza: avanza según tu impulso y encaja en la tarjeta más cercana; los bordes ceden.",F:"Firme, casi sin rebote.",S:"Galerías y promociones."},
+ {n:"dismiss-fling",t:"Descartar",m:"papel",tok:["tensión 260","umbral 90 px"],ax:"x",k:260,c:22,fr:.997,html:()=>`<i class="kc" style="width:120px;height:78px;scale:.92;translate:0 8px;opacity:.6"></i><div class="kc k9" style="width:130px;height:84px">Pedido #2081</div>`,draw:(s,st)=>tr(st,".k9",`translateX(${s.x.toFixed(1)}px) rotate(${(s.x*.08).toFixed(2)}deg)`),rel:s=>{const p=s.x+s.vx*.2;if(Math.abs(p)>90){s.fly=Math.sign(p);if(Math.abs(s.vx)<700)s.vx=s.fly*800}},step:(s,dt,st)=>{if(s.fly&&Math.abs(s.x)>230){s.fly=0;s.x=0;s.vx=0;s.n++;const e=$(".k9",st);e.textContent="Pedido #"+(2081+s.n);if(!RM)e.animate([{scale:.86,opacity:.4},{scale:1,opacity:1}],{duration:320,easing:SPR})}},busy:s=>!!s.fly,sim:s=>{s.fly=1;s.vx=1500},T:"Con impulso suficiente sale volando a tu velocidad; si no, regresa.",F:"Decide según distancia y velocidad.",S:"Resolver con un gesto."},
+ {n:"scroll-glow",t:"Lista con inercia",m:"luz",tok:["fricción 4.5 % por cuadro","borde: tensión 220"],ax:"y",lim:[0,0,-112,0],html:()=>`<div style="position:relative;width:170px;height:140px;overflow:hidden;border-radius:14px;background:var(--surface)"><div class="ls10" style="display:flex;flex-direction:column;gap:6px;padding:6px">${rp(7,i=>`<i style="display:block;height:30px;border-radius:8px;background:var(--stage);flex:none"></i>`)}</div><i class="eg et" style="top:0;background:linear-gradient(rgb(var(--acc-rgb)/.55),transparent)"></i><i class="eg ebt" style="bottom:0;background:linear-gradient(transparent,rgb(var(--acc-rgb)/.55))"></i></div>`,step:(s,dt)=>{if(s.drag)return;const b=s.y>0?0:s.y<-112?-112:null;if(b!==null)s.vy+=(-220*(s.y-b)-28*s.vy)*dt;else s.vy*=Math.pow(.955,dt*60)},busy:s=>s.y>.4||s.y<-112.4,draw:(s,st)=>{tr(st,".ls10",`translateY(${s.y.toFixed(1)}px)`);$(".et",st).style.opacity=Math.max(0,Math.min(1,s.y/30));$(".ebt",st).style.opacity=Math.max(0,Math.min(1,(-112-s.y)/30))},sim:s=>{s.vy=(s.y<-50?1:-1)*1500},T:"La lista sigue deslizándose y frena sola; en los bordes cede, brilla y vuelve.",F:"Fricción constante y borde elástico.",S:"Desplazamiento natural."}]}
+);
+
+/* ================= Mov L a R ================= */
+/* ---------- Mov L · Plegar ---------- */
+function initL(c,st){const s=st._s={on:0,busy:0,fl:[],mx:0};$(".ori",st).innerHTML=c.html();c.folds.forEach(f=>$$(f[0],st).forEach((el,i)=>{el.style.transformOrigin=f[2];el.style.transform=f[1];const dl=(f[3]||0)+i*(c.st||0);s.mx=Math.max(s.mx,dl);s.fl.push({el,cl:f[1],op:f[4]||"none",dl})}))}
+function playL(c,st){const s=st._s;if(s.busy)return;s.on=!s.on;const on=s.on,D=c.d*LV.dur*(on?1:.65);
+ s.fl.forEach(o=>{stop(o.el);if(RM){o.el.style.transform=on?o.op:o.cl;return}o.el.animate(on?[{transform:o.cl},{transform:o.op}]:[{transform:o.op},{transform:o.cl}],{duration:D,delay:(on?o.dl:(s.mx-o.dl)*.6)*LV.dur,easing:ez(on?(c.e||c.m):"papel"),fill:"both"})});
+ if(!RM){s.busy=1;setTimeout(()=>s.busy=0,D+s.mx*LV.dur*(on?1:.6)+40)}}
+
+/* ---------- Mov M · Resonar ---------- */
+function initM(c,st){$(".rgd",st).innerHTML=rp(24,`<i class="rt"></i>`);st._s={n:0};st.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const r=st.getBoundingClientRect();waveM(c,st,e.clientX-r.left,e.clientY-r.top)})}
+function playM(c,st){const t=$$(".rt",st)[[8,15,2,21][st._s.n++%4]],[x,y]=ctr(t,st);waveM(c,st,x,y)}
+function waveM(c,st,x,y){ring(st,x,y,1,{c:cv("--acc"),z:5,d:700});$$(".rt",st).forEach(el=>{const dx=el.offsetLeft+el.offsetWidth/2-x,dy=el.offsetTop+el.offsetHeight/2-y,d=Math.hypot(dx,dy)||.01,a=Math.max(0,1-d/(c.R||150)),dl=d/c.v*1000;
+  if(c.hold){el.style.transition=RM?"none":`transform ${c.d*LV.dur}ms ${ez(c.m)} ${dl|0}ms`;el.style.transform=c.hold(a*LV.amp,dx/d,dy/d,d)}
+  else if(a>0&&!RM)el.animate(c.kf(a*LV.amp,dx/d,dy/d),{duration:c.d*LV.dur,delay:dl,easing:c.e||"ease-out"})})}
+
+/* ---------- Mov N · Viscoso ---------- */
+function initN(c,st){const g=$(".goo",st),s=st._s={raf:0,idle:0,it:[],dr:null,sim:null,open:0,px:0,py:0,n:0};if(c.col)g.style.setProperty("--gc",c.col);
+ g.innerHTML=c.base.map(b=>`<i class="gb2" style="width:${b.w||b.r*2}px;height:${b.r*2}px;border-radius:${b.r}px;transform:translate(${b.x-(b.w||b.r*2)/2}px,${b.y-b.r}px)"></i>`).join("");
+ c.its.forEach(o=>{const mk=()=>{const e=document.createElement("i");e.className="gb2";g.appendChild(e);return e},br=[0,1,2,3].map(mk),el=mk();el.style.width=el.style.height=o.r*2+"px";
+  const h=c.tap?c.base[0]:o;s.it.push({el,br,ox:o.x,oy:o.y,hx:h.x,hy:h.y,ax:h.x,ay:h.y,r:o.r,x:h.x,y:h.y,vx:0,vy:0,cut:0,free:0,sc:1,sv:0,t:0})});
+ const pt=e=>{const r=st.getBoundingClientRect();s.px=e.clientX-r.left-r.width/2;s.py=e.clientY-r.top-r.height/2};
+ st.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;pt(e);if(c.tap){togN(c,st);return}let best=null,bd=1e9;s.it.forEach(it=>{const d=Math.hypot(it.x-s.px,it.y-s.py);if(d<it.r+16&&d<bd&&!it.free){bd=d;best=it}});
+  if(best){s.dr=best;s.sim=null;try{st.setPointerCapture(e.pointerId)}catch(_){}kickN(c,st)}});
+ st.addEventListener("pointermove",e=>{if(s.dr)pt(e)});const up=()=>{if(s.dr){relN(s.dr);s.dr=null}};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);drawN(c,s)}
+function togN(c,st){const s=st._s;s.open=!s.open;s.it.forEach(it=>{it.hx=s.open?it.ox:it.ax;it.hy=s.open?it.oy:it.ay});kickN(c,st)}
+function relN(it){if(it.cut){it.free=1;it.t=0}}
+function simN(c,st){const s=st._s;if(c.tap){togN(c,st);return}if(s.dr||s.sim)return;const it=s.it[s.n++%s.it.length];if(it.free)return;const l=Math.hypot(it.hx,it.hy),ux=c.dir?c.dir[0]:l>8?it.hx/l:.9,uy=c.dir?c.dir[1]:l>8?it.hy/l:-.43;s.sim={it,ux,uy,t0:performance.now()};kickN(c,st)}
+function kickN(c,st){const s=st._s;if(s.raf)return;s.idle=0;const dt=1/60;
+ const loop=now=>{if(s.sim){const p=(now-s.sim.t0)/1000,it=s.sim.it,L=c.brk*1.25*Math.min(1,p);it.x=it.hx+s.sim.ux*L;it.y=it.hy+s.sim.uy*L;it.vx=it.vy=0;if(p>=1.15){relN(it);s.sim=null}}
+  let live=!!s.sim||!!s.dr;s.it.forEach(it=>{const drag=it===s.dr||(s.sim&&s.sim.it===it);
+   if(it===s.dr){it.x=s.px;it.y=s.py;it.vx=it.vy=0}
+   else if(!drag){if(it.free){it.t+=dt;live=1;if(c.mode==="fall"){it.vy+=1500*dt;it.y+=it.vy*dt;if(it.y>130){it.free=0;it.cut=0;it.x=it.hx;it.y=it.hy;it.vx=it.vy=0;it.sc=0}}else if(it.t>1.1)it.free=0}
+    else if(RM){it.x=it.hx;it.y=it.hy;it.vx=it.vy=0}
+    else{it.vx+=(-c.k*(it.x-it.hx)-c.c*it.vx)*dt;it.vy+=(-c.k*(it.y-it.hy)-c.c*it.vy)*dt;it.x+=it.vx*dt;it.y+=it.vy*dt}}
+   const d=Math.hypot(it.x-it.ax,it.y-it.ay);if(!it.cut&&d>c.brk){it.cut=1;it.sv=.12}if(it.cut&&!it.free&&!drag&&d<it.r)it.cut=0;
+   it.sv=(it.sv+(1-it.sc)*.2)*.78;it.sc+=it.sv;
+   if(Math.hypot(it.vx,it.vy)>3||(!it.free&&Math.hypot(it.x-it.hx,it.y-it.hy)>.4)||Math.abs(1-it.sc)>.01)live=1});
+  drawN(c,s);s.idle=live?0:s.idle+1;if(s.idle>20){s.raf=0;return}s.raf=requestAnimationFrame(loop)};
+ s.raf=requestAnimationFrame(loop)}
+function drawN(c,s){s.it.forEach(it=>{it.el.style.transform=`translate(${(it.x-it.r).toFixed(1)}px,${(it.y-it.r).toFixed(1)}px) scale(${Math.max(0,it.sc).toFixed(3)})`;
+  const dx=it.x-it.ax,dy=it.y-it.ay,d=Math.hypot(dx,dy),on=!it.cut&&!it.free&&d>4,rr=on?it.r*Math.max(.16,1-d/c.brk)*.8:0;
+  it.br.forEach((b,j)=>{const f=(j+1)/5;b.style.width=b.style.height=(rr*2).toFixed(1)+"px";b.style.transform=`translate(${(it.ax+dx*f-rr).toFixed(1)}px,${(it.ay+dy*f-rr).toFixed(1)}px)`})})}
+
+/* ---------- Mov O · Holograma (usa el motor de Mov J) ---------- */
+const T3=(w,h,inner)=>`<div style="position:absolute;inset:0;display:grid;place-items:center;perspective:520px"><div class="t3" style="position:relative;width:${w}px;height:${h}px;transform-style:preserve-3d">${inner}</div></div>`;
+const z3=(z,css,inner="",cl="")=>`<i class="${cl}" style="position:absolute;font-style:normal;transform:translateZ(${z}px);${css}">${inner}</i>`;
+
+/* ---------- Mov P · Letras ---------- */
+function setP(c,st,tx){$(".wd",st).className="wd "+(c.cl||"");$(".wd",st).innerHTML=(c.ex||"")+[...tx].map(ch=>`<span class="ch">${ch===" "?"&nbsp;":ch}</span>`).join("")}
+function hovP(c,st,x){const s=st._s;$$(".ch",st).forEach((el,i)=>{el.style.transform=x==null?"":c.hov(fo(Math.abs(x-s.cx[i]),c.R||60))})}
+function sweepP(cs,st,c){const w=$(".wd",st).offsetWidth,t0=performance.now();st._s.cx=cs.map(el=>el.offsetLeft+el.offsetWidth/2);const lp=now=>{const p=(now-t0)/1500;if(p>=1){hovP(c,st,null);return}hovP(c,st,-20+(w+40)*p);requestAnimationFrame(lp)};requestAnimationFrame(lp)}
+function initP(c,st){st._s={w:0,iv:0};setP(c,st,c.tx);if(c.hov){const w=$(".wd",st),cx=()=>{st._s.cx=$$(".ch",st).map(el=>el.offsetLeft+el.offsetWidth/2)};st.addEventListener("pointerenter",cx);
+  st.addEventListener("pointermove",e=>{if(!st._s.cx)cx();hovP(c,st,e.clientX-w.getBoundingClientRect().left)});st.addEventListener("pointerleave",()=>hovP(c,st,null))}}
+function playP(c,st){clr(st);clearInterval(st._s.iv);const cs=$$(".ch",st),n=cs.length;if(c.run){c.run(cs,st,c);return}if(RM)return;
+ cs.forEach((el,i)=>{stop(el);el.style.transformOrigin=c.or||"50% 50%";el.animate(c.kf(i,n),{duration:(c.ld||c.d)*LV.dur,delay:(c.ord?c.ord(i,n):i)*c.st*LV.dur,easing:ez(c.e||c.m),fill:c.fl||"backwards"})});c.after&&c.after(st)}
+
+/* ---------- Mov Q · Cortinas ---------- */
+const SHO={clipPath:"inset(0% 0% 0% 0%)",transform:"none",opacity:1};
+const PGA=`<div class="mkp"><span>Pedidos</span><i></i><i></i><i></i><i style="width:60%"></i></div>`,PGB=`<div class="mkp b"><span>Pedido #2081</span><i style="height:44px"></i><i></i><i style="width:60%"></i></div>`;
+function initQ(c,st){const W=170,H=130,[cols,rows]=c.gr||[1,1];let h=`<div class="pA">${PGA}</div>`;
+ for(let r=0;r<rows;r++)for(let q=0;q<cols;q++)h+=`<div class="pc" data-q="${q}" data-r="${r}" style="left:${q*W/cols}px;top:${r*H/rows}px;width:${W/cols+.6}px;height:${H/rows+.6}px"><div class="pB" style="left:${-q*W/cols}px;top:${-r*H/rows}px">${PGB}</div></div>`;
+ $(".pg",st).innerHTML=h;const s=st._s={on:0,busy:0,pc:$$(".pc",st).map(el=>{const q=+el.dataset.q,r=+el.dataset.r;return{el,h:{...SHO,...(c.sho||{}),...c.hid(q,r)},s:{...SHO,...(c.sho||{})},m:c.mid?c.mid(q,r):null,dl:c.dl?c.dl(q,r):0}})};
+ s.mx=Math.max(...s.pc.map(p=>p.dl));s.pc.forEach(p=>Object.assign(p.el.style,p.h))}
+function playQ(c,st){const s=st._s;if(s.busy)return;s.on=!s.on;const on=s.on,D=c.d*LV.dur*(on?1:.65),pa=$(".pA",st);
+ s.pc.forEach(p=>{stop(p.el);if(RM){Object.assign(p.el.style,on?p.s:p.h);return}p.el.animate(on?[p.h,...(p.m?[p.m]:[]),p.s]:[p.s,p.h],{duration:D,delay:(on?p.dl:(s.mx-p.dl)*.6)*LV.dur,easing:ez(on?(c.e||c.m):"papel"),fill:"both"})});
+ if(c.aK&&!RM){stop(pa);pa.animate(on?c.aK:[...c.aK].reverse(),{duration:D,easing:ez(on?(c.e||c.m):"papel"),fill:"both"})}
+ if(!RM){s.busy=1;setTimeout(()=>s.busy=0,D+s.mx*LV.dur+40)}}
+
+/* ---------- Mov R · Señalar ---------- */
+function initR(c,st){const f=$(".hvz",st);f.innerHTML=c.html;const el=f.firstElementChild;el.classList.add("hb","r-"+c.n);st._s={el};
+ const pos=e=>{const r=el.getBoundingClientRect();el.style.setProperty("--mx",((e.clientX-r.left)/r.width*100).toFixed(1)+"%");el.style.setProperty("--my",((e.clientY-r.top)/r.height*100).toFixed(1)+"%")};
+ el.addEventListener("pointerenter",e=>{pos(e);el.classList.add("hv")});el.addEventListener("pointermove",pos);el.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")el.classList.remove("hv")})}
+function playR(c,st){const el=st._s.el;clr(st);el.classList.remove("hv");void el.offsetWidth;el.classList.add("hv");later(st,()=>{if(!el.matches(":hover"))el.classList.remove("hv")},1400)}
+
+const O3=(l,t,bg,tx,cl="",ex="")=>`<div class="o3 ${cl}" style="left:${l};top:${t};width:64px;height:64px;background:${bg};border-radius:6px;${ex}">${tx}`;
+const AC=(bg,tx,ex="")=>`<div class="o3 ac" style="left:0;top:100%;width:150px;height:28px;background:${bg};${ex}">${tx}`;
+const BF="backface-visibility:hidden;-webkit-backface-visibility:hidden";
+G.push(
+{k:"L",name:"Plegar",base:0,desc:"Origami espacial: las piezas se desdoblan en 3D y muestran caras que estaban ocultas, sin cambiar de pantalla. Toca para desplegar y otra vez para plegar.",items:[
+ {n:"map-unfold",t:"Mapa que se despliega",m:"papel",d:520,folds:[[".lB","rotateY(-179deg)","0 50%",0],[".lC","rotateX(179deg)","50% 0",170],[".lD","rotateY(-179deg)","0 50%",340]],html:()=>`<div style="position:relative;width:128px;height:128px;transform-style:preserve-3d">${O3("0","0","#2F6BEB","Mapa")}${O3("100%","0","#5FA5E3","Ruta","lB")}</div>${O3("0","100%","#1B3F94","Zona","lC")}${O3("100%","0","#8AB8EA","Hora","lD")}</div></div></div></div>`,T:"Una pieza se abre a la derecha, luego hacia abajo y otra vez a la derecha, como un mapa doblado en cuatro.",F:"Tres pliegues encadenados, uno cada 170 ms.",S:"Descubrir que había más."},
+ {n:"corner-cascade",t:"Esquinas en cascada",m:"papel",d:560,e:"petalo",folds:[[".fT","none","50% 0",0,"rotateX(150deg)"],[".fR","none","100% 50%",90,"rotateY(150deg)"],[".fB","none","50% 100%",180,"rotateX(-150deg)"],[".fL","none","0 50%",270,"rotateY(-150deg)"]],html:()=>`<div style="position:relative;width:150px;height:84px;transform-style:preserve-3d"><div class="o3" style="inset:0;background:var(--surface);color:var(--fg);border-radius:4px;font-size:12px;box-shadow:0 6px 16px rgb(0 0 0/.14)">Pedido #2081 · S/ 86</div>${[["fT","polygon(0 0,100% 0,50% 50%)","#C25400"],["fR","polygon(100% 0,100% 100%,50% 50%)","#E88A3C"],["fB","polygon(0 100%,100% 100%,50% 50%)","#C25400"],["fL","polygon(0 0,0 100%,50% 50%)","#E88A3C"]].map(f=>`<i class="o3 ${f[0]}" style="inset:0;background:${f[2]};clip-path:${f[1]}"></i>`).join("")}</div>`,T:"Cuatro solapas triangulares se abren hacia fuera, una tras otra en el sentido del reloj, y descubren el contenido.",F:"Cada solapa sale con impulso y frena largo.",S:"Abrir un regalo."},
+ {n:"accordion-drop",t:"Acordeón que cae",m:"papel",d:420,st:120,e:"resorte",folds:[[".ac","rotateX(-90deg)","50% 0",0]],html:()=>`<div style="position:relative;width:150px;height:30px;margin-bottom:84px;transform-style:preserve-3d"><div class="o3" style="inset:0;background:var(--fg);color:var(--bg);border-radius:6px 6px 0 0">Opciones ▾${AC("#8B6145","Editar")}${AC("#A67A5C","Duplicar")}${AC("#C0987E","Eliminar","border-radius:0 0 6px 6px")}</div></div></div></div></div>`,T:"Cada fila cuelga de la anterior y se descuelga girando sobre su borde superior.",F:"Bisagras con rebote, 120 ms entre filas.",S:"Menú con peso real."},
+ {n:"envelope-open",t:"Sobre",m:"petalo",d:620,folds:[[".fp","translateZ(3px) rotateX(0deg)","50% 0",0,"translateZ(-4px) rotateX(-178deg)"],[".lt","translateZ(1px) translateY(0px)","50% 50%",280,"translateZ(1px) translateY(-50px)"]],html:()=>`<div style="position:relative;width:150px;height:88px;margin-top:34px;transform-style:preserve-3d"><i class="o3" style="inset:0;background:#C0987E;border-radius:6px"></i><div class="o3 lt" style="left:12px;right:12px;top:8px;height:70px;background:#fff;color:#3C2515;border-radius:4px;font-size:13px;place-items:start center;padding-top:9px;box-shadow:0 2px 6px rgb(0 0 0/.18)">¡Gracias!</div><i class="o3" style="inset:0;background:#A67A5C;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:6px;transform:translateZ(2px)"></i><i class="o3 fp" style="inset:0;background:#8B6145;clip-path:polygon(0 0,100% 0,50% 58%)"></i></div>`,T:"La solapa se levanta hacia atrás y la tarjeta sube desde dentro.",F:"Suave, en dos tiempos.",S:"Recibir algo; confirmaciones y regalos."},
+ {n:"cube-turn",t:"Cara oculta",m:"agua",d:680,folds:[[".cube","translateZ(-55px) rotateY(0deg)","50% 50%",0,"translateZ(-55px) rotateY(-90deg)"]],html:()=>`<div style="width:110px;height:76px;transform-style:preserve-3d"><div class="cube" style="position:relative;width:100%;height:100%;transform-style:preserve-3d"><div class="o3" style="inset:0;background:linear-gradient(150deg,#8AB8EA,#2F6BEB);border-radius:8px;transform:translateZ(55px);font-size:13px">Resumen</div><div class="o3" style="inset:0;background:linear-gradient(150deg,#E88A3C,#C25400);border-radius:8px;transform:rotateY(90deg) translateZ(55px);font-size:13px">Detalle</div></div></div>`,T:"La tarjeta es la cara de un cubo: gira un cuarto de vuelta y muestra la cara lateral.",F:"Giro con inercia y leve exceso.",S:"La interfaz tiene volumen."},
+ {n:"shutter-flip",t:"Persiana",m:"luz",d:420,st:60,folds:[[".sl","rotateY(0deg)","50% 50%",0,"rotateY(180deg)"]],html:()=>`<div style="display:flex;width:150px;height:90px;transform-style:preserve-3d">${rp(6,`<div class="o3 sl" style="position:relative;width:25px;height:90px"><i class="o3" style="inset:0;background:#2F6BEB;${BF}"></i><i class="o3" style="inset:0;background:#E88A3C;transform:rotateY(180deg);${BF}"></i></div>`)}</div>`,T:"Seis láminas verticales giran media vuelta una tras otra y cambian el contenido.",F:"Rápida, 60 ms entre láminas.",S:"Cartel giratorio; cambiar de vista."}]},
+
+{k:"M",name:"Resonar",base:0,desc:"Onda de resonancia: lo que tocas emite una onda que viaja por la pantalla y cada vecino responde según su distancia. Toca cualquier punto de la cuadrícula.",items:[
+ {n:"ripple-lift",t:"Onda que levanta",m:"agua",tok:["700 ms","onda a 260 px/s"],d:700,v:260,kf:(a,ux,uy)=>[{transform:"none"},{transform:`translate(${ux*10*a}px,${uy*10*a}px) scale(${1+.3*a})`,offset:.3},{transform:`translate(${-ux*3*a}px,${-uy*3*a}px) scale(${1-.06*a})`,offset:.65},{transform:"none"}],T:"Cada pieza se aleja del toque, crece y vuelve cuando la onda la alcanza.",F:"La fuerza baja con la distancia.",S:"Una piedra en un estanque."},
+ {n:"bloom-wave",t:"Floración en cadena",m:"petalo",tok:["900 ms","onda a 200 px/s"],d:900,v:200,kf:a=>[{transform:"none",borderRadius:"7px"},{transform:`scale(${1+.5*a}) rotate(${45*a}deg)`,borderRadius:"50%",offset:.35},{transform:"none",borderRadius:"7px"}],T:"Las piezas se redondean, giran y crecen al paso de la onda, como flores que se abren en fila.",F:"Lenta y amplia.",S:"Un campo que florece."},
+ {n:"jelly-domino",t:"Dominó de gelatina",m:"resorte",tok:["800 ms","onda a 320 px/s"],d:800,v:320,kf:a=>[{transform:"none"},{transform:`scale(${1+.4*a},${1-.3*a})`,offset:.2},{transform:`scale(${1-.2*a},${1+.25*a})`,offset:.45},{transform:`scale(${1+.1*a},${1-.08*a})`,offset:.7},{transform:"none"}],T:"Cada pieza se aplasta y se estira tres veces cuando le llega el golpe.",F:"Temblor que decae.",S:"Todo el tablero es blando."},
+ {n:"chord-vibrate",t:"Cuerda que vibra",m:"resorte",tok:["900 ms","onda a 280 px/s"],d:900,v:280,e:"linear",kf:(a,ux,uy)=>[0,1,-.8,.6,-.4,.2,0].map((k,i)=>({transform:`translate(${ux*8*a*k}px,${uy*8*a*k}px)`,offset:i/6})),T:"Las piezas vibran sobre la línea que las une al toque, cada vez menos.",F:"Seis oscilaciones que se apagan.",S:"Una cuerda pulsada; alertas."},
+ {n:"flip-wave",t:"Ola de estadio",m:"papel",tok:["700 ms","onda a 240 px/s"],d:700,v:240,e:"ease-in-out",kf:(a,ux,uy)=>[0,170*Math.min(1,a),0].map(g=>({transform:`perspective(300px) rotate3d(${(-uy).toFixed(3)},${ux.toFixed(3)},0,${g}deg)`})),T:"Las piezas se voltean hacia fuera y regresan, en un frente circular.",F:"Giro parejo; menos ángulo cuanto más lejos.",S:"Una ola de estadio."},
+ {n:"light-pulse",t:"Pulso de luz",m:"luz",tok:["500 ms","onda a 420 px/s"],d:500,v:420,kf:a=>[{filter:"brightness(1)",transform:"none"},{filter:`brightness(${1+1.3*a})`,transform:`scale(${1+.12*a})`,offset:.3},{filter:"brightness(1)",transform:"none"}],T:"Un destello recorre la cuadrícula desde el toque.",F:"La más rápida.",S:"Radar; confirmar sin mover nada."},
+ {n:"gravity-well",t:"Pozo de gravedad",m:"resorte",tok:["520 ms","se queda"],d:520,v:300,hold:(a,ux,uy,d)=>d<16?"scale(1.7)":`translate(${(ux*14*a).toFixed(1)}px,${(uy*14*a).toFixed(1)}px) scale(${(1-.28*a).toFixed(3)})`,T:"La pieza tocada crece y las demás se apartan y encogen según su cercanía; el orden nuevo se queda.",F:"Reacomodo con rebote.",S:"Tocar cambia la gravedad del tablero."}]},
+
+{k:"N",name:"Viscoso",base:0,desc:"Tensión superficial: las piezas son de gel. Arrastra una fuera del grupo y verás el hilo que se estira hasta romperse; ↻ lo hace por ti.",items:[
+ {n:"gel-pull",t:"Gel que se separa",m:"agua",tok:["tensión 90","se rompe a 95 px"],k:90,c:9,brk:95,base:[{x:-10,y:4,r:34}],its:[{x:24,y:-6,r:20}],T:"La gota se aleja unida por un hilo que adelgaza; pasado el límite se rompe y, al rato, regresa y se funde.",F:"Elástica con poca fricción.",S:"Separar algo de un grupo."},
+ {n:"honey-thread",t:"Hilo de miel",m:"agua",tok:["tensión 30","se rompe a 150 px"],k:30,c:11,brk:150,dir:[1,0],base:[{x:-72,y:0,r:30}],its:[{x:-44,y:0,r:18}],T:"El hilo aguanta mucho más y la gota vuelve despacio, sin rebotar.",F:"Muy viscosa.",S:"Paciencia; mover con cuidado."},
+ {n:"petal-pluck",t:"Deshojar",m:"petalo",tok:["tensión 120","se rompe a 80 px"],k:120,c:14,brk:80,col:"var(--m-petalo)",base:[{x:0,y:0,r:22}],its:[0,1,2,3,4].map(i=>({x:Math.cos(i*1.257-1.57)*30,y:Math.sin(i*1.257-1.57)*30,r:15})),T:"Cinco pétalos de gel rodean el centro; arranca cualquiera y volverá a su sitio.",F:"Firme, con vuelta suave.",S:"Me quiere, no me quiere."},
+ {n:"snap-chip",t:"Filtro que se arranca",m:"resorte",tok:["tensión 300","se rompe a 62 px"],k:300,c:14,brk:62,mode:"fall",dir:[0,-1],col:"var(--sec)",base:[{x:0,y:30,r:15,w:210}],its:[-66,-22,22,66].map(x=>({x,y:30,r:19})),T:"Tira de un filtro hacia arriba: el hilo se tensa, se rompe con un chasquido, el filtro cae y nace otro.",F:"Tensa y con rebote.",S:"Quitar filtros o etiquetas."},
+ {n:"drip-delete",t:"Gota que cae",m:"agua",tok:["tensión 60","se rompe a 85 px"],k:60,c:7,brk:85,mode:"fall",dir:[0,1],base:[{x:0,y:-70,r:13,w:220}],its:[{x:0,y:-56,r:17}],T:"La gota cuelga del borde; tira hacia abajo, el hilo se corta y cae con gravedad. Luego vuelve a formarse.",F:"Blanda y con peso.",S:"Eliminar soltando."},
+ {n:"mercury-menu",t:"Menú de mercurio",m:"luz",tok:["tensión 160","se rompe a 70 px"],k:160,c:13,brk:70,tap:1,col:"var(--fg)",base:[{x:0,y:26,r:26}],its:[{x:-64,y:-24,r:17},{x:0,y:-50,r:17},{x:64,y:-24,r:17}],T:"Toca: tres gotas se separan del botón estirando hilos que se cortan; toca otra vez y se funden.",F:"Rápida y elástica.",S:"Menú flotante líquido."}]},
+
+{k:"O",name:"Holograma",base:0,desc:"Desfase óptico: las capas flotan a distintas alturas dentro de una caja de cristal y se separan al inclinar. Aquí la inclinación sigue al puntero o al dedo; en la app puede seguir al giroscopio. ↻ lo simula.",items:[
+ {n:"glass-box",t:"Caja de cristal",m:"luz",k:.1,dp:.82,tilt:16,html:()=>T3(150,100,z3(-30,"inset:-6px;border-radius:14px;background:repeating-linear-gradient(0deg,rgb(var(--acc-rgb)/.18) 0 1px,transparent 1px 14px),repeating-linear-gradient(90deg,rgb(var(--acc-rgb)/.18) 0 1px,transparent 1px 14px),var(--surface)")+z3(0,"left:16px;top:22px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFD9A8,#E88A3C)","","sh3")+z3(42,"right:8px;top:28px;font-weight:800;font-size:14px;color:var(--fg);text-align:right;line-height:1.25","Ceviche<br><span style='font-size:11px;color:var(--fg2)'>S/ 32.00</span>")+z3(64,"inset:0;border-radius:12px;border:1.5px solid rgb(255 255 255/.7);background:linear-gradient(120deg,rgb(255 255 255/.3),transparent 40%)")),T:"El texto flota sobre la ilustración y esta sobre el fondo; un cristal con reflejo cierra la caja.",F:"Sigue la inclinación con un leve rebote.",S:"Objetos dentro de una vitrina."},
+ {n:"chroma-title",t:"Título con desfase",m:"luz",k:.14,dp:.75,tilt:14,html:()=>T3(160,96,z3(-20,"inset:0;border-radius:14px;background:#0E0F13")+z3(-8,"inset:10px;border-radius:8px;background:repeating-linear-gradient(90deg,rgb(255 255 255/.07) 0 2px,transparent 2px 16px)")+z3(46,"inset:0;display:grid;place-items:center;font-weight:800;font-size:40px;letter-spacing:.08em;color:#fff","IRIS","chr")+z3(20,"left:0;right:0;bottom:10px;text-align:center;font-size:10.5px;font-weight:700;color:rgb(255 255 255/.7)","Colección otoño")),T:"Al inclinar, el título se separa en un borde rojo y otro cian, cada vez más cuanto más inclinas.",F:"Rápida.",S:"Holograma; marcas y portadas."},
+ {n:"product-float",t:"Ficha flotante",m:"papel",k:.12,dp:.72,tilt:16,html:()=>T3(140,96,z3(0,"inset:0;border-radius:14px;background:var(--surface);box-shadow:0 12px 24px rgb(0 0 0/.18)")+z3(20,"left:10px;top:10px;width:58px;height:50px;border-radius:10px;background:linear-gradient(150deg,#8AB8EA,#2F6BEB)","","sh3")+z3(32,"left:10px;bottom:10px;font-weight:800;font-size:12.5px;color:var(--fg)","Runner Pro")+z3(54,"right:8px;top:8px;padding:4px 9px;border-radius:999px;background:#E5484D;color:#fff;font-weight:800;font-size:11px","−20 %","sh3")+z3(2,"inset:0;border-radius:14px","","spc")),T:"Foto, nombre y descuento flotan a tres alturas; sus sombras se desplazan al contrario y un brillo cruza la ficha.",F:"Firme, casi sin rebote.",S:"Un producto que puedes sostener."},
+ {n:"glass-panels",t:"Paneles de vidrio",m:"agua",k:.08,dp:.86,tilt:18,html:()=>T3(148,100,z3(-22,"left:0;top:0;width:96px;height:64px;border-radius:12px;background:rgb(var(--acc-rgb)/.85)")+z3(14,"left:26px;top:18px;width:96px;height:64px;border-radius:12px;background:rgb(var(--pet-rgb)/.55);border:1px solid rgb(255 255 255/.5)","","sh3")+z3(50,"left:52px;top:36px;width:96px;height:64px;border-radius:12px;background:rgb(255 255 255/.55);border:1px solid rgb(255 255 255/.8);display:grid;place-items:center;font-weight:800;font-size:18px;color:#15161A","72 %","sh3")),T:"Tres paneles translúcidos se separan en profundidad y oscilan al detenerte.",F:"Blanda, con vaivén.",S:"Tablero en capas."},
+ {n:"float-dock",t:"Botones que flotan",m:"resorte",k:.1,dp:.84,tilt:16,html:()=>T3(170,60,z3(0,"inset:0;border-radius:30px;background:var(--surface);box-shadow:0 10px 22px rgb(0 0 0/.16)")+[0,1,2,3].map(i=>z3(i===1?56:28,`left:${14+i*38}px;top:12px;width:36px;height:36px;border-radius:50%;background:${i===1?"var(--acc)":"var(--stage)"}`,"","sh3")).join("")),T:"Los botones flotan sobre la barra y el seleccionado, más alto; las sombras delatan la altura.",F:"Con rebote.",S:"Barra inferior con relieve."}]},
+
+{k:"P",name:"Letras",base:0,desc:"El texto también se mueve: títulos, cifras y palabras que cambian. Sirve igual en apps y en páginas web. Toca cada texto.",items:[
+ {n:"ink-bleed",t:"Tinta que se asienta",m:"agua",d:700,st:45,tx:"Menú de hoy",kf:()=>[{opacity:0,filter:"blur(9px)",transform:"translateX(10px) scale(1.3)"},{opacity:1,filter:"blur(0px)",transform:"none"}],T:"Cada letra llega desenfocada y más grande desde la derecha y se asienta en su sitio.",F:"Suave, 45 ms entre letras.",S:"Tinta sobre papel húmedo; títulos."},
+ {n:"wave-pass",t:"Ola que pasa",m:"agua",d:480,st:50,e:"ease-in-out",tx:"Desliza aquí",kf:()=>[{transform:"none"},{transform:"translateY(-9px) scale(1.14)",offset:.4},{transform:"none"}],T:"Una ola recorre la palabra: cada letra sube 9 px y baja.",F:"Ondulante.",S:"Invitar a tocar; indicaciones."},
+ {n:"petal-scatter",t:"Pétalos que se reúnen",m:"petalo",d:800,st:45,tx:"Flores frescas",ord:(i,n)=>Math.abs(i-(n-1)/2),kf:i=>[{opacity:0,transform:`translate(${(i*37)%50-25}px,${(i*53)%60-30}px) rotate(${(i*47)%120-60}deg) scale(.4)`},{opacity:1,transform:"none"}],T:"Las letras llegan dispersas y giradas y se ordenan desde el centro hacia los lados.",F:"Impulso con frenado largo.",S:"Portadas; momentos especiales."},
+ {n:"drop-bounce",t:"Letras que caen",m:"resorte",d:520,st:45,tx:"Pedido listo",kf:()=>[{opacity:0,transform:"translateY(-42px)"},{opacity:1,transform:"none"}],T:"Cada letra cae desde arriba y rebota al llegar.",F:"Con rebote, 45 ms entre letras.",S:"Buenas noticias."},
+ {n:"word-swap",t:"Palabra que cambia",m:"resorte",d:420,tx:"para tu tienda",ws:["para tu tienda","para tu menú","para tus flores"],run:(cs,st,c)=>{const W=c.ws;st._s.w=(st._s.w+1)%W.length;if(RM){setP(c,st,W[st._s.w]);return}cs.forEach((e,i)=>e.animate([{transform:"none",opacity:1},{transform:"translateY(-18px)",opacity:0}],{duration:200,delay:i*18,easing:ez("salida"),fill:"forwards"}));
+   later(st,()=>{setP(c,st,W[st._s.w]);$$(".ch",st).forEach((e,i)=>e.animate([{transform:"translateY(20px)",opacity:0},{transform:"none",opacity:1}],{duration:420*LV.dur,delay:i*25,easing:ez("resorte"),fill:"backwards"}))},200+cs.length*18)},T:"Las letras salen hacia arriba y la palabra siguiente entra desde abajo, letra a letra.",F:"Salida corta, entrada con rebote.",S:"Titulares que rotan; portadas web."},
+ {n:"flap-letters",t:"Letras de tablero",m:"papel",d:340,st:55,e:"luz",or:"50% 0",tx:"Sale 10:45",kf:()=>[{opacity:0,transform:"perspective(200px) rotateX(-90deg)"},{opacity:1,transform:"perspective(200px) rotateX(0deg)"}],T:"Cada letra cae girando sobre su borde superior, como un tablero de horarios.",F:"Seca, 55 ms entre letras.",S:"Horas, estados, turnos."},
+ {n:"marker-sweep",t:"Resaltador",m:"papel",d:300,st:35,e:"ease-in-out",tx:"Oferta de hoy",ex:`<i class="mk"></i>`,kf:()=>[{transform:"none"},{transform:"translateY(-5px)",offset:.5},{transform:"none"}],after:st=>{const m=$(".mk",st);stop(m);m.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:520*LV.dur,easing:ez("papel"),fill:"forwards"})},T:"Un trazo de resaltador cruza por detrás mientras las letras dan un pequeño salto.",F:"Trazo parejo de 520 ms.",S:"Subrayar lo importante; texto seleccionado."},
+ {n:"decode",t:"Descifrar",m:"luz",d:900,tx:"S/ 4 280.00",run:(cs,st)=>{const fin=cs.map(e=>e.dataset.c||(e.dataset.c=e.textContent)),A="0123456789#%&$";if(RM)return;let k=0;st._s.iv=setInterval(()=>{k++;cs.forEach((e,i)=>{e.textContent=k>6+i*2||fin[i]===" "?fin[i]:A[(Math.random()*A.length)|0]});if(k>6+cs.length*2)clearInterval(st._s.iv)},40)},T:"Los caracteres cambian al azar y se van fijando de izquierda a derecha.",F:"Rápida, sin desplazamiento.",S:"Cifras que se calculan; datos."},
+ {n:"typewriter-caret",t:"Máquina de escribir",m:"papel",d:980,ld:1,st:70,e:"linear",tx:"Pedido enviado",ex:`<i class="crt"></i>`,kf:()=>[{opacity:0},{opacity:1}],after:st=>{const k=$(".crt",st),n=$$(".ch",st).length;stop(k);k.animate([{transform:`translateX(${-$(".wd",st).offsetWidth}px)`},{transform:"none"}],{duration:n*70*LV.dur,easing:`steps(${n},end)`,fill:"backwards"})},T:"Las letras aparecen una a una detrás de un cursor que avanza y luego parpadea.",F:"A golpes: una letra cada 70 ms.",S:"Alguien te escribe; chats y asistentes."},
+ {n:"liquid-fill",t:"Letras que se llenan",m:"agua",d:900,st:60,cl:"lq",fl:"both",e:"papel",tx:"Meta 2 L",kf:()=>[{backgroundPosition:"0% 0%"},{backgroundPosition:"0% 100%"}],T:"Las letras empiezan como contorno vacío y el color sube por dentro, una tras otra.",F:"Llenado parejo, 60 ms entre letras.",S:"Progreso que se ve en el propio texto; metas."},
+ {n:"neon-flicker",t:"Neón",m:"luz",d:700,st:60,cl:"nn",e:"linear",tx:"Abierto 24 h",ord:(i,n)=>(i*5)%n,kf:()=>[{opacity:0},{opacity:1,offset:.1},{opacity:.15,offset:.2},{opacity:1,offset:.35},{opacity:.3,offset:.5},{opacity:1,offset:.6},{opacity:1}],T:"Las letras se encienden en orden salteado, parpadeando tres veces antes de quedar fijas.",F:"Parpadeo eléctrico.",S:"Letrero de neón; abierto, en vivo."},
+ {n:"accordion-stretch",t:"Acordeón",m:"resorte",d:700,st:0,e:"ease-out",tx:"Estirar",kf:(i,n)=>{const k=i-(n-1)/2;return[{transform:"none"},{transform:`translateX(${k*13}px) scale(1,.86)`,offset:.3},{transform:`translateX(${-k*3}px) scale(1,1.08)`,offset:.6},{transform:`translateX(${k*1.5}px)`,offset:.8},{transform:"none"}]},T:"La palabra se abre desde el centro hacia los lados, se cierra de más y vuelve.",F:"Elástica: estira, comprime y asienta.",S:"Una liga; llamar la atención sin cambiar el texto."},
+ {n:"tumble-rebuild",t:"Se desarma y se arma",m:"resorte",d:1300,st:25,e:"linear",tx:"Reiniciar",kf:i=>{const r=(i*47)%70-35;return[{transform:"none",easing:"cubic-bezier(.5,0,1,.6)"},{transform:`translateY(46px) rotate(${r}deg)`,offset:.35},{transform:`translateY(46px) rotate(${r}deg)`,offset:.55,easing:"cubic-bezier(.34,1.56,.64,1)"},{transform:"none"}]},T:"Las letras caen al suelo torcidas, descansan un instante y saltan de vuelta a su sitio.",F:"Caída con gravedad y regreso con rebote.",S:"Borrar, reiniciar, empezar de nuevo."},
+ {n:"bloom-letters",t:"Florecen al paso",m:"petalo",d:250,cl:"hvp",R:60,tx:"Pasa el dedo",hov:w=>`translateY(${(-14*w).toFixed(1)}px) scale(${(1+.55*w).toFixed(3)}) rotate(${(-8*w).toFixed(1)}deg)`,run:sweepP,T:"Las letras bajo el puntero suben 14 px, crecen y se inclinan; sus vecinas, menos. Pasa el puntero sobre la palabra.",F:"Sigue al dedo con frenado largo.",S:"El texto está vivo; menús y titulares web."},
+ {n:"stroke-draw",t:"Firma",m:"papel",d:1400,cl:"hid",tx:"Firmado",ex:`<svg class="sv"><text x="0" y="50%" dominant-baseline="central">Firmado</text></svg>`,run:(cs,st)=>{const t=$("text",st);stop(t);if(RM)return;t.animate([{strokeDashoffset:240,fillOpacity:0},{strokeDashoffset:0,fillOpacity:0,offset:.75},{strokeDashoffset:0,fillOpacity:1}],{duration:1400*LV.dur,easing:"ease-in-out",fill:"both"})},T:"El contorno de cada letra se dibuja como con un lápiz y al final se rellena.",F:"Trazo continuo; relleno en el último cuarto.",S:"Firmar, aprobar, sellar un acuerdo."},
+ {n:"slot-reel",t:"Rodillo",m:"resorte",d:1100,cl:"clp",tx:"Turno 048",run:(cs,st)=>{const fin=cs.map(e=>e.dataset.c||(e.dataset.c=e.textContent));if(RM)return;let k=0;st._s.iv=setInterval(()=>{k++;cs.forEach((e,i)=>{if(!/\d/.test(fin[i]))return;const n=5+i;if(k<n){e.textContent=(Math.random()*10)|0;e.animate([{transform:"translateY(-70%)",opacity:.3},{transform:"none",opacity:1}],{duration:80})}else if(k===n){e.textContent=fin[i];e.animate([{transform:"translateY(-70%)"},{transform:"none"}],{duration:420,easing:SPR})}});if(k>cs.length+6)clearInterval(st._s.iv)},80)},T:"Las cifras giran hacia abajo como rodillos y se detienen una tras otra, de izquierda a derecha.",F:"Giro rápido y parada con rebote.",S:"Sorteo, turno, número de pedido."},
+ {n:"track-in",t:"Entrada de cine",m:"luz",d:900,st:0,tx:"Colección",kf:(i,n)=>[{opacity:0,filter:"blur(6px)",transform:`translateX(${(i-(n-1)/2)*16}px)`},{opacity:1,filter:"blur(0px)",transform:"none"}],T:"Las letras llegan muy separadas y desenfocadas y se juntan hasta su sitio, todas a la vez.",F:"Lenta y sin rebote.",S:"Título de película; portadas."},
+ {n:"mask-rise",t:"Sube desde la línea",m:"papel",d:620,st:28,cl:"clp",e:"petalo",or:"0 100%",tx:"Nueva temporada",kf:()=>[{transform:"translateY(115%) rotate(9deg)"},{transform:"none"}],T:"Cada letra sube desde debajo de una línea invisible, girando 9° hasta enderezarse.",F:"Impulso con frenado largo, 28 ms entre letras.",S:"Editorial; titulares de página web."},
+ {n:"glitch-split",t:"Interferencia",m:"luz",d:520,st:12,e:"steps(7,end)",tx:"Sin conexión",kf:i=>{const s=i%2?1:-1,R="rgb(255 0 90/.8)",C="rgb(0 210 255/.8)";return[{transform:`translate(${4*s}px,-2px)`,textShadow:`-3px 0 ${R},3px 0 ${C}`,opacity:.6},{transform:`translate(${-3*s}px,1px)`,textShadow:`3px 0 ${R},-3px 0 ${C}`,opacity:1,offset:.4},{transform:`translate(${2*s}px,0px)`,textShadow:`-2px 0 ${R},2px 0 ${C}`,offset:.7},{transform:"none",textShadow:"0 0 rgb(255 0 90/0),0 0 rgb(0 210 255/0)"}]},T:"Las letras saltan a los lados con bordes rojo y cian, a tirones, y se estabilizan.",F:"Siete saltos secos.",S:"Error de señal; sin conexión, reintentar."},
+ {n:"hang-swing",t:"Letreros colgantes",m:"petalo",d:1200,st:40,or:"50% -40%",e:"ease-out",tx:"Bienvenida",kf:()=>[0,16,-11,6,-3,0].map((g,j)=>({transform:`rotate(${g}deg)`,offset:[0,.15,.4,.62,.82,1][j]})),T:"Cada letra cuelga de un punto sobre ella y se balancea como un letrero al viento, una tras otra.",F:"Péndulo que se apaga en cinco vaivenes.",S:"Saludo cálido; bienvenida."}]},
+
+{k:"Q",name:"Cortinas",base:0,desc:"Formas de pasar de una pantalla o sección a otra, en apps y en webs. Toca la mini pantalla para ir al detalle y otra vez para volver.",items:[
+ {n:"wave-curtain",t:"Cortina de ola",m:"agua",d:820,hid:()=>({clipPath:"polygon(0% 100%,25% 106%,50% 100%,75% 106%,100% 100%,100% 110%,0% 110%)"}),mid:()=>({clipPath:"polygon(0% 44%,25% 58%,50% 42%,75% 56%,100% 44%,100% 110%,0% 110%)",offset:.5}),sho:{clipPath:"polygon(0% -12%,25% -4%,50% -12%,75% -4%,100% -12%,100% 110%,0% 110%)"},T:"La pantalla nueva sube con un borde ondulado que se mueve mientras avanza.",F:"Líquida, con leve exceso.",S:"Marea que cubre."},
+ {n:"iris-bloom",t:"Iris que florece",m:"petalo",d:700,hid:()=>({clipPath:"circle(0% at 50% 50%)",transform:"rotate(-20deg) scale(1.3)"}),sho:{clipPath:"circle(85% at 50% 50%)"},T:"Se abre en círculo desde el centro mientras el contenido gira 20° y se asienta.",F:"Abre rápido y frena largo.",S:"Un ojo o una flor que se abre."},
+ {n:"petal-slats",t:"Abanico de franjas",m:"petalo",d:520,gr:[5,1],hid:()=>({clipPath:"inset(100% 0% 0% 0%)"}),dl:q=>Math.abs(q-2)*80,T:"Cinco franjas suben desde abajo, primero la del centro y luego las de los lados.",F:"80 ms entre franjas.",S:"Abanico que se abre."},
+ {n:"elastic-push",t:"Empuje elástico",m:"resorte",d:520,hid:()=>({transform:"translateX(100%)"}),aK:[{transform:"none"},{transform:"translateX(-30%) scale(.92)"}],T:"La nueva entra por la derecha y empuja a la anterior, que se encoge y retrocede.",F:"Con rebote.",S:"Avanzar con energía; la versión viva de push-slide."},
+ {n:"blind-flip",t:"Lamas",m:"papel",d:420,e:"luz",gr:[1,5],hid:()=>({transform:"perspective(400px) rotateX(-90deg)",opacity:0}),sho:{transform:"perspective(400px) rotateX(0deg)"},dl:(q,r)=>r*65,T:"Cinco lamas horizontales giran una tras otra, de arriba abajo.",F:"Seca, 65 ms entre lamas.",S:"Persiana; cambiar de vista."},
+ {n:"diagonal-fold",t:"Doblez diagonal",m:"papel",d:560,hid:()=>({clipPath:"polygon(100% 0%,100% 0%,100% 0%)"}),sho:{clipPath:"polygon(-100% 0%,100% 0%,100% 200%)"},T:"La pantalla nueva avanza en diagonal desde la esquina superior derecha.",F:"Pareja, sin rebote.",S:"Pasar una hoja por la esquina."},
+ {n:"pixel-dissolve",t:"Mosaico",m:"luz",d:220,gr:[8,6],hid:()=>({opacity:0,transform:"scale(.5)"}),dl:(q,r)=>((q*7+r*13)%11)*32,T:"Cuarenta y ocho piezas aparecen en orden salteado hasta completar la pantalla.",F:"Piezas de 220 ms.",S:"Digital; cargar contenido."},
+ {n:"zoom-through",t:"Atravesar",m:"luz",d:420,hid:()=>({opacity:0,transform:"scale(.7)"}),aK:[{transform:"none",opacity:1,filter:"blur(0px)"},{transform:"scale(1.7)",opacity:0,filter:"blur(4px)"}],T:"La pantalla actual crece y se desenfoca como si la atravesaras; la nueva llega desde el fondo.",F:"Rápida, en profundidad.",S:"Entrar en algo."}]},
+
+{k:"R",name:"Señalar",base:0,desc:"Lo que pasa al poner el puntero o el dedo sobre una opción, antes de elegirla. Pensado para webs y pantallas grandes; en celular se activa al tocar.",items:[
+ {n:"ink-point",t:"Tinta desde el punto",m:"agua",d:550,html:`<span class="bt2">Hacer pedido</span>`,T:"El botón se llena desde el punto exacto por donde entra el puntero.",F:"Líquida, con leve exceso.",S:"El botón sabe por dónde llegaste."},
+ {n:"liquid-underline",t:"Subrayado que fluye",m:"agua",d:500,html:`<span>Ver catálogo</span>`,T:"El subrayado entra por la izquierda y, al salir, se va por la derecha.",F:"Continua.",S:"Enlaces de texto."},
+ {n:"petal-corners",t:"Esquinas de pétalo",m:"petalo",d:600,html:`<span class="cd2">Ramo del día</span>`,T:"Dos esquinas opuestas se redondean, las otras se afilan, y la tarjeta gira 2° y crece.",F:"Con frenado largo.",S:"Una hoja; tarjetas de producto."},
+ {n:"border-bloom",t:"Borde que se dibuja",m:"petalo",d:800,html:`<span style="padding:13px 26px;display:inline-block">Enviar flores<svg viewBox="0 0 150 46" preserveAspectRatio="none"><rect x="1.5" y="1.5" width="147" height="43" rx="21.5" pathLength="1"/></svg></span>`,T:"Un trazo recorre el contorno hasta cerrar el botón.",F:"Sale rápido y frena al cerrar.",S:"Botones secundarios."},
+ {n:"roll-label",t:"Etiqueta que rueda",m:"resorte",d:450,html:`<span class="bt2"><span class="rl"><span>Añadir al carrito</span><span>S/ 28.00 →</span></span></span>`,T:"El texto sube y lo reemplaza un segundo mensaje que venía debajo.",F:"Con rebote.",S:"Mostrar el precio o el siguiente paso."},
+ {n:"arrow-shoot",t:"Flecha que sale disparada",m:"resorte",d:500,html:`<span>Ver más <b><i>→</i></b></span>`,T:"La flecha sale por la derecha y vuelve a entrar por la izquierda.",F:"Disparo y rebote.",S:"Continuar, siguiente."},
+ {n:"press-stamp",t:"Tarjeta que se despega",m:"papel",d:120,html:`<span class="cd2">Registrar venta</span>`,T:"La tarjeta sube 3 px en diagonal y deja una sombra sólida; al presionar, vuelve a pegarse.",F:"Seca: 120 ms.",S:"Táctil, de imprenta."},
+ {n:"fold-corner",t:"Esquina doblada",m:"papel",d:300,html:`<span class="cd2">Boleta B001</span>`,T:"La esquina superior derecha se dobla 26 px.",F:"Pareja.",S:"Hay algo detrás; documentos."},
+ {n:"spot-border",t:"Borde con linterna",m:"luz",d:250,html:`<span>Plan Pro</span>`,T:"El borde se ilumina solo cerca del puntero y la luz lo sigue.",F:"Sin masa.",S:"Tarjetas de precios; modo oscuro."},
+ {n:"shine-text",t:"Brillo en el texto",m:"luz",d:900,html:`<span>Oferta de hoy</span>`,T:"Un destello cruza las letras de derecha a izquierda.",F:"Suave.",S:"Titulares y precios."}]}
+);
+
+/* ================= Mov S y T (web) ================= */
+function initS(c,st){const v=$(".scv",st);v.innerHTML=c.html();const s=st._s={els:$$("[data-s]",v),raf:0,lt:0,vel:0},up=()=>{const mx=v.scrollHeight-v.clientHeight;c.on(mx>0?v.scrollTop/mx:0,st,v,s)};
+ v.addEventListener("scroll",()=>{s.vel=v.scrollTop-s.lt;s.lt=v.scrollTop;up()},{passive:true});up()}
+function playS(c,st){const v=$(".scv",st),s=st._s;if(s.raf)return;const mx=v.scrollHeight-v.clientHeight,t0=performance.now(),D=RM?1:3200;
+ const lp=now=>{const p=Math.min(1,(now-t0)/D),q=p<.5?p*2:(1-p)*2;v.scrollTop=mx*EZ.papel(q);s.raf=p<1?requestAnimationFrame(lp):0};s.raf=requestAnimationFrame(lp)}
+function initT(c,st){const f=$(".hvz",st);f.innerHTML=c.html;const el=f.firstElementChild;el.classList.add("t-"+c.n);st._s={el,on:0,i:0};c.init&&c.init(el,st);
+ el.addEventListener("pointerenter",()=>el.classList.add("hv"));el.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")el.classList.remove("hv")})}
+function playT(c,st){const s=st._s;if(c.tap){c.tap(s.el,st);return}s.on=!s.on;s.el.classList.toggle("on",!!s.on)}
+const c01=v=>Math.max(0,Math.min(1,v)),SROW=`<i class="srow" data-s></i>`,MOCK=`<div class="mkp"><span>Pedidos</span><i></i><i></i><i></i><i style="width:60%"></i></div>`;
+const setB=(el,i)=>{el.dataset.f=i;[...el.children].forEach((c,j)=>c.classList.toggle("a",j===i))},setAc=(el,i)=>[...el.children].forEach((c,j)=>c.classList.toggle("op",j===i));
+G.push(
+{k:"S",name:"Desplazar",base:0,desc:"Movimiento atado al desplazamiento de una página web: lo que ocurre mientras bajas. Desliza dentro de cada escenario (rueda del ratón o dedo), o tócalo para que baje y suba solo.",items:[
+ {n:"reveal-rise",t:"Aparecer al entrar",m:"petalo",d:600,rf:"AOS; GSAP ScrollTrigger",html:()=>`<div class="scc">${rp(9,`<i class="srow rv1" data-s></i>`)}</div>`,on:(p,st,v,s)=>s.els.forEach(r=>r.classList.toggle("in",r.offsetTop-v.scrollTop<v.clientHeight-14)),T:"Cada bloque sube 22 px y aparece cuando cruza el borde inferior de la pantalla; si vuelves, se retira.",F:"Impulso con frenado largo.",S:"La página se arma a tu paso."},
+ {n:"progress-thread",t:"Hilo de lectura",m:"agua",d:0,tok:["sigue al scroll","a-agua"],rf:"GSAP ScrollTrigger (scrub); Motion useScroll",html:()=>`<div style="position:sticky;top:0;height:0;z-index:2"><i class="sbar"></i><svg class="sthr" viewBox="0 0 20 150" preserveAspectRatio="none"><path class="g" d="M10 0 C22 25,-2 50,10 75 S22 125,10 150"/><path class="f" d="M10 0 C22 25,-2 50,10 75 S22 125,10 150" pathLength="1"/></svg></div><div class="scc" style="padding-left:44px">${rp(9,SROW)}</div>`,on:(p,st)=>{$(".sbar",st).style.transform=`scaleX(${p.toFixed(4)})`;$(".sthr .f",st).style.strokeDashoffset=(1-p).toFixed(4)},T:"Una barra superior y un hilo ondulado lateral se llenan exactamente al ritmo del desplazamiento.",F:"Sin tiempos: el dedo es el reloj.",S:"Saber cuánto falta; artículos y páginas largas."},
+ {n:"pin-swap",t:"Sección fijada",m:"papel",d:450,rf:"GSAP ScrollTrigger (pin)",html:()=>`<div style="height:540px"><div class="spin">${["Elige","Paga","Recibe"].map((t,i)=>`<div class="sld" data-s><b>${i+1}</b>${t}</div>`).join("")}<span class="sdots">${rp(3,"<i></i>")}</span></div></div>`,on:(p,st,v,s)=>{const k=Math.min(2,Math.floor(p*2.999));s.els.forEach((e,i)=>e.classList.toggle("in",i===k));$$(".sdots i",st).forEach((e,i)=>e.classList.toggle("in",i===k))},T:"La sección se queda quieta mientras bajas y su contenido cambia de paso en paso; luego se suelta.",F:"Cambios parejos de 450 ms.",S:"Explicar un proceso en tres pasos."},
+ {n:"horizontal-rail",t:"Riel horizontal",m:"papel",d:0,tok:["sigue al scroll","a-papel"],rf:"GSAP ScrollTrigger; Lenis",html:()=>`<div style="height:580px"><div class="spin" style="justify-items:start;overflow:hidden"><div class="rail">${["#C4884C,#E88A3C","#8AB8EA,#2F6BEB","#A6C43C,#2AA393","#EE6EB0,#C42C86","#D3940A,#8E6200"].map(g=>`<i style="background:linear-gradient(150deg,${g})"></i>`).join("")}</div></div></div>`,on:(p,st,v)=>{const r=$(".rail",st);r.style.transform=`translateX(${(-p*(r.scrollWidth-v.clientWidth)).toFixed(1)}px)`},T:"Bajas en vertical y las tarjetas avanzan en horizontal, hasta la última.",F:"Directa: sigue al dedo.",S:"Galería o línea de tiempo dentro de una página."},
+ {n:"hero-shrink",t:"Portada que se recoge",m:"luz",d:0,tok:["sigue al scroll","a-luz"],rf:"GSAP ScrollTrigger; Motion useScroll",html:()=>`<div style="height:500px"><div class="spin"><div class="hero5"><b>Colección otoño</b></div></div></div>`,on:(p,st)=>{const h=$(".hero5",st);h.style.transform=`scale(${(1-.42*p).toFixed(3)})`;h.style.borderRadius=(p*24).toFixed(1)+"px";$("b",h).style.opacity=c01(1-p*1.6)},T:"La portada ocupa toda la pantalla y, al bajar, se encoge hasta ser una tarjeta redondeada; el título se apaga.",F:"Proporcional al desplazamiento.",S:"Entrada de página con presencia."},
+ {n:"word-light",t:"Palabras que se encienden",m:"luz",d:0,tok:["sigue al scroll","a-luz"],rf:"Magic UI (Text Reveal)",html:()=>`<div style="height:580px"><div class="spin" style="padding:0 18px"><p class="wl">${"Cada pedido sale de tu cocina y llega caliente a la puerta de tu cliente".split(" ").map(w=>`<span data-s>${w}</span>`).join(" ")}</p></div></div>`,on:(p,st,v,s)=>s.els.forEach((e,i)=>e.style.opacity=(.18+.82*c01(p*s.els.length*1.15-i)).toFixed(3)),T:"El párrafo queda fijo y sus palabras pasan de tenues a plenas, una a una, según bajas.",F:"Una palabra por cada tramo de scroll.",S:"Leer al ritmo propio; mensajes de marca."},
+ {n:"velocity-marquee",t:"Cinta según velocidad",m:"resorte",d:250,rf:"Motion (scroll velocity); React Bits",html:()=>`<div style="height:580px"><div class="spin" style="justify-items:start;align-content:center;gap:8px;overflow:hidden"><div class="vm" data-s>Menús · Flores · Calzado · Menús · Flores · Calzado ·</div><div class="vm o" data-s>Envío hoy · Pago con Yape · Envío hoy · Pago con Yape ·</div></div></div>`,on:(p,st,v,s)=>{const x=v.scrollTop,k=cl2(s.vel*1.3,16);s.els[0].style.transform=`translateX(${(-x*.7).toFixed(1)}px) skewX(${(-k).toFixed(1)}deg)`;s.els[1].style.transform=`translateX(${(-300+x*.7).toFixed(1)}px) skewX(${k.toFixed(1)}deg)`;clearTimeout(s.tm);s.tm=setTimeout(()=>{s.vel=0;s.els.forEach(e=>e.style.transform=e.style.transform.replace(/skewX\([^)]*\)/,"skewX(0deg)"))},120)},T:"Dos cintas de texto corren en sentidos opuestos y se inclinan más cuanto más rápido bajas; al parar, se enderezan.",F:"Inclinación hasta 16° según la velocidad.",S:"Energía; cabeceras de marca."},
+ {n:"stack-cards",t:"Tarjetas que se apilan",m:"petalo",d:0,tok:["sigue al scroll","a-petalo"],rf:"GSAP ScrollTrigger; CSS position: sticky",html:()=>`<div class="scc" style="padding-bottom:70px">${["#C4884C,#E88A3C","#8AB8EA,#2F6BEB","#A6C43C,#2AA393","#EE6EB0,#C42C86"].map((g,i)=>`<div class="stc" data-s style="top:${8+i*12}px;background:linear-gradient(150deg,${g})">Paso ${i+1}</div>`).join("")}</div>`,on:(p,st,v,s)=>s.els.forEach((e,i)=>{const k=Math.max(0,Math.min(1.5,(v.scrollTop-i*118)/118));e.style.transform=`scale(${(1-.06*k).toFixed(3)})`;e.style.filter=`brightness(${(1-.12*k).toFixed(3)})`}),T:"Cada tarjeta se queda pegada arriba y la siguiente se monta encima; las de abajo se encogen y oscurecen.",F:"Proporcional al desplazamiento.",S:"Pasos o ventajas que se acumulan."}]},
+
+{k:"T",name:"Bloques web",base:0,desc:"Piezas completas que usan las páginas modernas, hechas aquí desde cero con tus materias. Pasa el puntero y toca cada una.",items:[
+ {n:"marquee-logos",t:"Cinta continua",m:"agua",d:9000,tok:["9 s por vuelta","lineal"],rf:"Magic UI (Marquee)",html:`<div><div class="mq">${rp(2,["Yape","Plin","Visa","Olva","Rappi"].map(t=>`<span>${t}</span>`).join(""))}</div></div>`,T:"Una fila de marcas corre sin fin de derecha a izquierda, con los bordes desvanecidos; se detiene al pasar el puntero o al tocar.",F:"Velocidad constante.",S:"Confianza; medios de pago, clientes."},
+ {n:"border-beam",t:"Haz en el borde",m:"luz",d:3000,tok:["3 s por vuelta","lineal"],rf:"Magic UI (Border Beam)",html:`<div><span>Plan Pro</span></div>`,T:"Un haz de luz recorre el borde de la tarjeta sin parar.",F:"Giro constante.",S:"Destacar una opción entre varias; precios."},
+ {n:"data-beam",t:"Haz de datos",m:"luz",d:1600,tok:["1.6 s","lineal"],rf:"Magic UI (Animated Beam)",html:`<div><svg viewBox="0 0 220 70"><path class="g" d="M26 35 C80 0,140 70,194 35"/><path class="bm" d="M26 35 C80 0,140 70,194 35" pathLength="1"/></svg><i class="nd" style="left:8px">Tienda</i><i class="nd" style="right:8px">Cliente</i></div>`,T:"Un pulso de luz viaja por la curva que une dos nodos, una y otra vez.",F:"Continua.",S:"Mostrar que algo se envía: pedidos, mensajes, pagos."},
+ {n:"bento-focus",t:"Cuadrícula que respira",m:"papel",d:450,rf:"Magic UI (Bento Grid)",html:`<div data-f="0">${["Ventas","Stock","Envíos","Chat"].map(t=>`<i class="bc">${t}</i>`).join("")}</div>`,init:el=>{setB(el,0);[...el.children].forEach((c,i)=>c.addEventListener("pointerenter",()=>setB(el,i)))},tap:(el,st)=>setB(el,st._s.i=(st._s.i+1)%4),T:"La celda bajo el puntero gana espacio y las demás ceden y se atenúan; la cuadrícula entera se reacomoda.",F:"Pareja, 450 ms.",S:"Tableros y secciones de ventajas."},
+ {n:"shimmer-button",t:"Botón con destello",m:"luz",d:2200,tok:["cada 2.2 s","a-luz"],rf:"Magic UI (Shimmer Button)",html:`<span>Empezar gratis</span>`,T:"Un destello cruza el botón cada 2.2 s; con el puntero encima, crece un 4 %.",F:"Suave y periódica.",S:"El botón principal de una portada."},
+ {n:"aurora-backdrop",t:"Fondo de aurora",m:"agua",d:8000,tok:["8 s","a-agua"],rf:"React Bits (Aurora)",html:`<div><i></i><i></i><i></i><b>Tu tienda en línea</b></div>`,T:"Tres manchas de color desenfocadas derivan lentamente detrás del título; al tocar, cambian de tono.",F:"Lenta, casi imperceptible.",S:"Ambiente; portadas e inicio de sesión."},
+ {n:"drawer-scale",t:"Cajón con fondo que retrocede",m:"petalo",d:500,rf:"Vaul",html:`<div><div class="dpg">${MOCK}</div><div class="dsh"><i></i><span>Filtros</span></div></div>`,T:"El cajón sube desde abajo y la página de fondo se encoge al 92 % y redondea sus esquinas.",F:"Sale con impulso y frena largo.",S:"Profundidad: el cajón está por encima de todo."},
+ {n:"list-auto",t:"Lista que se reordena sola",m:"resorte",d:480,rf:"AutoAnimate",html:`<div>${["Pedido #2081","Pedido #2080","Pedido #2079","Pedido #2078"].map((t,i)=>`<i class="lr" style="--h:${[25,215,150,320][i]}">${t}</i>`).join("")}</div>`,tap:el=>{const it=[...el.children],r0=it.map(e=>e.getBoundingClientRect().top);el.appendChild(it[0]);if(!RM)it.forEach((e,i)=>e.animate([{transform:`translateY(${r0[i]-e.getBoundingClientRect().top}px)`},{transform:"none"}],{duration:480,easing:SPR}))},T:"Al cambiar el orden, cada fila viaja desde donde estaba hasta su nuevo lugar.",F:"Con rebote.",S:"Nada salta: se entiende qué cambió."},
+ {n:"accordion-height",t:"Acordeón de altura real",m:"papel",d:400,rf:"Radix Primitives (Accordion)",html:`<div>${[["Envío","Llega en 30 minutos."],["Pago","Yape, Plin o tarjeta."],["Cambios","Hasta 7 días."]].map(a=>`<div class="ai"><b>${a[0]}</b><div class="ab"><p>${a[1]}</p></div></div>`).join("")}</div>`,init:el=>setAc(el,0),tap:(el,st)=>setAc(el,st._s.i=(st._s.i+1)%3),T:"Una respuesta se abre mientras la anterior se cierra, cada una a su altura exacta.",F:"Pareja, sin rebote.",S:"Preguntas frecuentes."},
+ {n:"command-open",t:"Buscador de comandos",m:"luz",d:220,rf:"cmdk",html:`<div>${MOCK}<div class="cmp"><span>⌕ Buscar acción…</span><i></i><i></i><i></i></div></div>`,T:"El fondo se atenúa y el buscador aparece desde el 94 % de su tamaño; sus resultados entran escalonados.",F:"Rápida: 220 ms.",S:"Atajo para usuarios frecuentes."}]}
+);
+
+const REFS=[
+ ["GSAP","greensock/GSAP","Líneas de tiempo, ScrollTrigger, Flip y Draggable. Hoy es gratuita, también para uso comercial.","Animación atada al scroll, secciones fijadas y transformaciones entre estados.","Mov S, G, K"],
+ ["Motion","motiondivision/motion","La antigua Framer Motion: animación declarativa, gestos, resortes y diseño compartido. Licencia MIT; React, JavaScript y Vue.","Resortes con tensión y fricción; una pieza que viaja entre dos lugares.","Mov F, G, K"],
+ ["Anime.js","juliangarnier/anime","Motor ligero con escalonados y líneas de tiempo.","Escalonados por distancia y por cuadrícula.","Mov M, P"],
+ ["Lenis","darkroomengineering/lenis","Desplazamiento suave que envuelve el scroll nativo del navegador.","Scroll con inercia como base de los efectos de página.","Mov S, J"],
+ ["AOS","michalsnik/aos","Revelar elementos al desplazar con solo un atributo en el HTML.","Declarar el efecto en el HTML, no en el código.","Mov S-01"],
+ ["React Bits","DavidHDev/react-bits","Más de cien componentes animados: texto, fondos, tarjetas.","Animaciones de texto y fondos ambientales.","Mov P, T"],
+ ["Magic UI","magicuidesign/magicui","Bloques animados para portadas: cintas, haces, bordes, cuadrículas.","Bloques completos que se copian al proyecto.","Mov T"],
+ ["AutoAnimate","formkit/auto-animate","Una línea de código anima altas, bajas y reordenamientos.","Que las listas se muevan solas al cambiar.","Mov T-08, C"],
+ ["Vaul","emilkowalski/vaul","Cajón inferior con arrastre y fondo que retrocede.","Profundidad entre la hoja y la página.","Mov T-07, K-04"],
+ ["Sonner","emilkowalski/sonner","Avisos apilados que se expanden.","Pilas de avisos.","toast-fan"],
+ ["cmdk","pacocoursey/cmdk","Paleta de comandos rápida y accesible.","Entrada rápida de una capa de búsqueda.","Mov T-10"],
+ ["Radix Primitives","radix-ui/primitives","Componentes accesibles sin estilo que exponen su estado como atributo.","Animar a partir de data-state.","Estructura, Mov T-09"],
+ ["shadcn/ui","shadcn-ui/ui","Componentes que se copian al proyecto en vez de instalarse.","Las recetas viven en tu código y las editas.","Estructura"],
+ ["Material Web","material-components/material-web","Material 3: duraciones y curvas como variables con nombre.","Tabla de velocidades y curvas.","Velocidad y ritmo"],
+ ["Carbon","carbon-design-system/carbon","Dos modos de movimiento: productivo y expresivo.","Los niveles Estándar y Expresivo.","Selector de nivel"],
+ ["Open Props","argyleink/open-props","Curvas y animaciones listas como variables CSS.","Variables listas para copiar.","Estructura"],
+ ["Animate.css","animate-css/animate.css","Entradas y salidas como clases CSS.","Nombres cortos y consistentes.","Nomenclatura"],
+ ["Embla Carousel","davidjerleke/embla-carousel","Carrusel con inercia y encaje.","Proyectar el impulso y encajar.","Mov K-08"],
+ ["Barba.js","barbajs/barba","Transiciones entre páginas de un sitio web.","Cortinas entre páginas.","Mov Q"],
+ ["Lottie","airbnb/lottie-web","Reproduce animaciones exportadas de After Effects.","Ilustraciones animadas cuando el CSS no alcanza.","Complemento"]];
+const TOK=`/* motion.tokens.css · capa 1: primitivas */
+:root{
+  --v-toque:100ms; --v-rapida:180ms; --v-base:300ms; --v-amplia:460ms; --v-escena:700ms;
+  --a-agua:cubic-bezier(.45,0,.2,1.15);
+  --a-petalo:cubic-bezier(.16,1,.3,1);
+  --a-resorte:cubic-bezier(.34,1.56,.64,1);        /* piezas hasta 48 px */
+  --a-resorte-medio:cubic-bezier(.3,1.25,.6,1);    /* tarjetas */
+  --a-resorte-pesado:cubic-bezier(.25,1.1,.5,1);   /* hojas y pantallas */
+  --a-papel:cubic-bezier(.65,0,.35,1);
+  --a-luz:cubic-bezier(.2,0,0,1);
+  --a-salida:cubic-bezier(.3,0,1,1);
+  --amp:1.25; --paso-lista:40ms; --paso-cascada:70ms;
+}
+:root[data-nivel="estandar"]{
+  --v-toque:85ms; --v-rapida:150ms; --v-base:255ms; --v-amplia:390ms; --v-escena:595ms;
+  --a-resorte:cubic-bezier(.3,1.25,.6,1); --amp:1;
+}
+@media (prefers-reduced-motion:reduce){
+  :root{ --v-toque:1ms; --v-rapida:1ms; --v-base:1ms; --v-amplia:1ms; --v-escena:1ms; --amp:0; }
+}
+
+/* capa 2: semánticas */
+:root{
+  --entrar:var(--v-amplia) var(--a-petalo);
+  --salir:calc(var(--v-amplia) * .65) var(--a-salida);
+  --mover:var(--v-base) var(--a-agua);
+  --responder:var(--v-toque) var(--a-luz);
+  --celebrar:var(--v-escena) var(--a-resorte);
+}
+
+/* capa 3: una receta de ejemplo */
+.hoja{ transform:translateY(calc(24px * var(--amp))); opacity:0; }
+.hoja[data-state="open"]{ transform:none; opacity:1; transition:transform var(--entrar),opacity var(--entrar); }
+.hoja[data-state="closed"]{ transition:transform var(--salir),opacity var(--salir); }
+
+/* carpetas sugeridas
+   motion/tokens.css     capas 1 y 2
+   motion/recetas/       un archivo por grupo: mov-a.css, mov-g.js …
+   07-MOTION-DESIGN.md   qué receta usa cada pantalla */`;
+
+const MAT=[
+ {k:"agua",n:"Agua",b:[.45,0,.2,1.15],d:520,idea:"Fluye con inercia: arranca despacio, se pasa un poco y se asienta.",uso:"arrastres, llenados, paso entre pantallas."},
+ {k:"petalo",n:"Pétalo",b:[.16,1,.3,1],d:600,idea:"Se abre desde un punto de anclaje: sale con impulso y frena largo, sin rebote.",uso:"abrir menús, revelar contenido, celebrar."},
+ {k:"resorte",n:"Resorte",b:[.34,1.56,.64,1],d:380,idea:"Golpe rápido que rebota. El rebote baja cuando la pieza es más grande.",uso:"botones, interruptores, chips, íconos."},
+ {k:"papel",n:"Papel",b:[.65,0,.35,1],d:420,idea:"Pliega, voltea y desliza a velocidad pareja, sin rebote.",uso:"tarjetas, boletas, pestañas, formularios."},
+ {k:"luz",n:"Luz",b:[.2,0,0,1],d:220,idea:"No tiene masa: aparece con brillo y se apaga. Es la más rápida.",uso:"listas densas, acciones repetidas, modo oscuro."}];
+const MN=Object.fromEntries(MAT.map(m=>[m.k,m.n]));
+
+const REV=[
+ ["Tres tablas de tiempos","Los cuatro","Catálogo usa d-fast, d-base y d-slow; Movimientos usa dur y amp; Flujo e Ingreso tienen milisegundos sueltos (520, 620, 900, 1150).","Una sola tabla para todos: v-toque, v-rapida, v-base, v-amplia y v-escena."],
+ ["Nivel Sutil","Catálogo de Motion","Sigue en el selector. Flujo e Ingreso no tienen selector de nivel.","Quitar Sutil y hacer que los cuatro lean el mismo nivel: Estándar o Expresivo."],
+ ["Un solo resorte","Los cuatro","El mismo rebote del 12 % mueve un check de 36 px y una hoja de media pantalla.","Rebote según masa: 12 % en piezas pequeñas, 5 % en tarjetas, 2 % en hojas y pantallas."],
+ ["sheet-up · drag-dismiss","Catálogo","Abre y cierra en 360 ms con el mismo resorte.","Abre en 460 ms con rebote del 2 %; cierra en 300 ms con a-salida, sin rebote."],
+ ["task-complete-sink","Patrón E","La tarea tarda 1150 ms en bajar al final.","560 ms con a-agua; se atenúa a mitad de recorrido."],
+ ["fab-fill-reveal","Patrón E","640 ms al abrir y también al cerrar.","Abre en 560 ms; cierra en 360 ms."],
+ ["button-enable","G1","El botón Continuar espera 1300 ms en cada pantalla.","Habilitarlo a los 500 ms; el texto puede seguir apareciendo."],
+ ["logo-draw","G1","El logo ocupa 2500 ms y no se puede saltar.","Máximo 1600 ms y permitir tocar para avanzar."],
+ ["screen-blur-dissolve","G1 a G4","Desenfoque de 12 px sobre toda la pantalla durante 520 ms.","6 px y 420 ms: se ve igual y pesa menos en celulares modestos."],
+ ["shake-error","Los cuatro","Cuatro versiones: 320, 340, 360 y 420 ms, con 6, 7 y 10 px.","Una sola: 380 ms con sacudida que decae (10, 8, 6, 3 px), la de Movimientos."],
+ ["count-up · odometer-roll","Catálogo, Flujo, Mov A","Dos formas de contar; en Flujo dura 1400 ms.","odometer-roll cuando el usuario cambia la cifra; count-up solo al cargar, máximo 900 ms."],
+ ["press-scale","Los cuatro","Seis valores distintos entre 0.90 y 0.97.","Tres según tamaño: 0.97 botones anchos, 0.95 medianos, 0.90 íconos."],
+ ["stagger-in y cascadas","Los cuatro","Más de ocho intervalos, entre 40 y 110 ms.","Dos: 40 ms en listas y 70 ms en cascadas, con tope total de 400 ms."],
+ ["Efecto al ingresar","F1 a F7","Carga simulada de 1200 ms, confirmación de 650 ms y efecto de hasta 1050 ms.","La carga dura lo que tarde el servidor; confirmación de 400 ms; efecto de 900 ms como máximo."],
+ ["toast-fan","Mov C","Se abre al pasar el puntero y también al tocar; en celular puede abrirse y cerrarse en el mismo toque.","Abrir solo con toque en celular; el puntero queda para computadora."],
+ ["carousel-3d · slosh-slider","Mov C y Mov D","Siguen animando con «reducir movimiento» activado.","Detener el vaivén y la inercia cuando el sistema lo pide."],
+ ["Nombres que se cruzan","Los cuatro","Mov F convive con F1 a F7; otp-boxes con otp-fill; flip-reveal con card-flip-orbit.","Escribir siempre Mov F-07, con guion y dos cifras, y dejar un solo nombre por efecto repetido."],
+ ["indicator-slide · label-slide","Catálogo","Bien resueltos: el nombre entra junto al ícono y el anterior se recoge.","Mantener. Para darle más carácter, la píldora puede viajar con Mov F-07 o Mov F-15."]];
+
+/* ================= CONSTRUCCIÓN ================= */
+const HEART="M12 20.5s-7.5-4.6-7.5-10.4A4.3 4.3 0 0112 7.3a4.3 4.3 0 017.5 2.8c0 5.8-7.5 10.4-7.5 10.4z";
+const STAGE={
+ A:()=>`<div class="numb"><span class="slot"><span class="d">1</span></span><span class="slot"><span class="d">7</span></span></div>`,
+ B:()=>`<div class="rb"><span class="ico"><svg class="ol" viewBox="0 0 24 24"><path d="${HEART}"/></svg><svg class="fl" viewBox="0 0 24 24"><path d="${HEART}"/></svg></span></div>`,
+ C:()=>`<div class="stk">${["Ají de gallina","Runner Pro","Ceviche"].map((t,i)=>`<div class="cd c${i}"><span>${t}</span></div>`).join("")}</div>`,
+ D:()=>`<div class="dw"><div class="dv">40</div><div class="trk"><div class="fclip"><div class="fil"></div></div><div class="knb"></div></div></div>`,
+ E:()=>`<div class="cb"><span class="fi"></span><span class="sh"></span><span class="lb">Guardar</span><span class="ck"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>`,
+ G:()=>`<div class="mo"><span class="ma"></span><div class="mb"></div></div>`,
+ H:()=>`<div class="ob"><svg class="ol2" viewBox="-120 -85 240 170"></svg><button type="button" class="oc" aria-label="Abrir o cerrar">+</button></div>`,
+ L:()=>`<div class="ori"></div>`,M:()=>`<div class="rgd"></div>`,N:()=>`<div class="goo"></div>`,O:()=>`<div class="scn"></div>`,P:()=>`<div class="wd"></div>`,Q:()=>`<div class="pg"></div>`,R:()=>`<div class="hvz"></div>`,
+ S:()=>`<div class="scv"></div>`,T:()=>`<div class="hvz"></div>`,
+ I:()=>`<div class="fld"></div>`,J:()=>`<div class="scn"></div>`,K:()=>`<div class="ar"></div>`,
+ F:()=>`<div class="sg"><span class="gh"></span><span class="ind"></span>${["Hoy","Semana","Mes","Año"].map((t,i)=>`<button type="button" data-i="${i}" class="${i?"":"on"}">${t}</button>`).join("")}</div>`};
+const PLAY={A:playA,B:playB,C:playC,D:simD,E:playE,F:playF,G:playG,H:playH,I:simI,J:simJ,K:simK,L:playL,M:playM,N:simN,O:simJ,P:playP,Q:playQ,R:playR,S:playS,T:playT};
+const baseMs=(g,c)=>g==="A"?Math.max(c.od||0,(c.w||0)+c.d):c.d;
+const pad=n=>String(n).padStart(2,"0");
+
+$("#mats").innerHTML=MAT.map(m=>{const [x1,y1,x2,y2]=m.b;return `<article class="mat m-${m.k}"><div class="hd"><h3>${m.n}</h3><code>a-${m.k}</code></div>
+ <svg viewBox="-4 -40 108 108" preserveAspectRatio="none" role="img" aria-label="Curva de ${m.n}"><line x1="0" y1="0" x2="100" y2="0"/><line x1="0" y1="60" x2="100" y2="60"/><path d="M0 60 C${x1*100} ${60-y1*60} ${x2*100} ${60-y2*60} 100 0"/></svg>
+ <p>${m.idea}</p><p><b>Curva:</b> <code>${m.b.join(", ")}</code></p><p><b>Úsala en:</b> ${m.uso}</p>
+ <button type="button" class="try" data-m="${m.k}" data-d="${m.d}" aria-label="Probar ${m.n}"><i></i><span>${m.d} ms</span></button></article>`}).join("");
+$$(".try").forEach(b=>b.onclick=()=>{const i=$("i",b);stop(i);const w=b.offsetWidth-26;i.animate([{transform:"translateX(0)"},{transform:`translateX(${w}px)`}],{duration:RM?1:+b.dataset.d*LV.dur,easing:ez(b.dataset.m),fill:"forwards"})});
+
+$("#refs tbody").innerHTML=REFS.map(r=>`<tr><td><a href="https://github.com/${r[1]}" target="_blank" rel="noopener">${r[0]}</a><br><code>${r[1]}</code></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("");
+$("#tokcode").textContent=TOK;
+$("#copytok").onclick=e=>{const b=e.currentTarget,done=ok=>{b.textContent=ok?"Copiadas ✓":"Selecciona el texto de arriba";setTimeout(()=>b.textContent="Copiar variables",1800)};try{navigator.clipboard.writeText(TOK).then(()=>done(true),()=>done(false))}catch(_){done(false)}};
+$("#rev tbody").innerHTML=REV.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+
+const bar=$("#bar"),sp=$(".sp",bar);
+MAT.forEach(m=>{const b=document.createElement("button");b.type="button";b.className="chip m-"+m.k;b.dataset.m=m.k;b.setAttribute("aria-pressed","false");b.innerHTML=`<i></i>${m.n}`;bar.insertBefore(b,sp)});
+
+const ALL={};
+$("#groups").innerHTML=G.map(g=>`<section id="mov${g.k}"><div class="ghead"><h2><span>Mov ${g.k}</span>${g.name}</h2><p>${g.desc}</p></div><div class="grid">${g.items.map((c,i)=>{const id=`${g.k}-${pad(g.base+1+i)}`;ALL[id]=c;c.id=id;
+ const tok=c.tok?c.tok.map(t=>`<span>${t}</span>`).join(""):"DIJO".includes(g.k)?`<span>rigidez ${c.k}</span><span>freno ${c.dp}</span>`:`<span class="ms" data-ms="${baseMs(g.k,c)}"></span><span>a-${c.m}</span>`;
+ return `<article class="card" data-m="${c.m}" data-id="${id}"><div class="stage" data-g="${g.k}" data-id="${id}">${STAGE[g.k]()}<button type="button" class="rep" aria-label="Repetir ${c.n}">↻</button></div>
+ <div class="info"><div class="t"><span class="num">Mov ${id}</span><span class="mt m-${c.m}">${MN[c.m]}</span></div><h3>${c.t}</h3><div><code>${c.n}</code></div>
+ <dl><dt>Trayectoria</dt><dd>${c.T}</dd><dt>Fuerza</dt><dd>${c.F}</dd><dt>Sensación</dt><dd>${c.S}</dd></dl>
+ ${c.rf?`<div class="rf">Referencia: ${c.rf}</div>`:""}<div class="tok">${tok}<button type="button" class="pick" aria-pressed="false">Elegir</button></div></div></article>`}).join("")}</div></section>`).join("");
+
+$$(".stage[data-g]").forEach(st=>{const c=st._c=ALL[st.dataset.id],g=st.dataset.g;
+ if(g==="C"){st._s={order:$$(".cd",st),busy:0};layC(st)}
+ if(g==="D")initD(c,st);
+ if(g==="F"){st._s={cur:0};placeF(st)}
+ if(g==="G")initG(c,st);if(g==="H")initH(c,st);if(g==="I")initI(c,st);if(g==="J"||g==="O")initJ(c,st);if(g==="L")initL(c,st);if(g==="M")initM(c,st);if(g==="N")initN(c,st);if(g==="P")initP(c,st);if(g==="Q")initQ(c,st);if(g==="R")initR(c,st);if(g==="S")initS(c,st);if(g==="T")initT(c,st);if(g==="K")initK(c,st);if(c.tn)st.classList.add("tn")});
+const refit=()=>$$('.stage[data-g="F"]').forEach(placeF);
+addEventListener("resize",refit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);
+
+/* nivel */
+function setLevel(l){const ex=l==="expresivo";LV={amp:ex?1.25:1,dur:ex?1:.85,expr:ex};$$("#lvl button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
+ $("#lvlnote").textContent=ex?"Expresivo: distancias ×1.25 y rebote completo. Es la base de tus apps.":"Estándar: distancias ×1, tiempos un 15 % más cortos y rebote contenido. Para pantallas con mucha información.";
+ $$(".ms").forEach(e=>e.textContent=Math.round(+e.dataset.ms*LV.dur)+" ms");
+ $$('.stage[data-g="C"]').forEach(st=>{$$(".cd",st).slice(3).forEach(x=>x.remove());st._s.busy=0;layC(st)});
+ try{localStorage.setItem("lm-nivel",l)}catch(e){}}
+$$("#lvl button").forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
+let lv0="expresivo";try{lv0=localStorage.getItem("lm-nivel")||lv0}catch(e){}
+setLevel(lv0==="estandar"?"estandar":"expresivo");
+
+/* filtro por materia */
+let filt="";
+function applyFilter(m){filt=m;$$("#bar .chip[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$$(".card").forEach(c=>c.hidden=!!m&&c.dataset.m!==m);refit()}
+$$("#bar .chip[data-m]").forEach(b=>b.onclick=()=>applyFilter(b.dataset.m));
+
+/* elegidos */
+let picks=new Set();try{picks=new Set(JSON.parse(localStorage.getItem("lm-elegidos")||"[]").filter(id=>ALL[id]))}catch(e){}
+const listText=()=>Object.keys(ALL).filter(id=>picks.has(id)).map(id=>`Mov ${id} ${ALL[id].n}`).join(" · ");
+function paintPicks(){$$(".card").forEach(c=>{const on=picks.has(c.dataset.id);c.classList.toggle("sel",on);const b=$(".pick",c);b.setAttribute("aria-pressed",on);b.textContent=on?"Elegido ✓":"Elegir"});
+ $("#cnt").textContent=picks.size+(picks.size===1?" elegido":" elegidos");const box=$("#picked");box.hidden=!picks.size;box.textContent=listText();
+ try{localStorage.setItem("lm-elegidos",JSON.stringify([...picks]))}catch(e){}}
+paintPicks();
+$("#clear").onclick=()=>{picks.clear();paintPicks()};
+$("#copy").onclick=e=>{const b=e.currentTarget,t=listText();if(!t){b.textContent="Elige alguno primero";setTimeout(()=>b.textContent="Copiar lista",1600);return}
+ const done=ok=>{b.textContent=ok?"Copiada ✓":"Selecciona el texto de abajo";setTimeout(()=>b.textContent="Copiar lista",1800)};
+ try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false))}catch(_){done(false)}};
+
+/* reproducción */
+document.addEventListener("click",e=>{const pk=e.target.closest(".pick");if(pk){const id=pk.closest(".card").dataset.id;picks.has(id)?picks.delete(id):picks.add(id);paintPicks();return}
+ const st=e.target.closest(".stage[data-g]");if(!st)return;const g=st.dataset.g,c=st._c;
+ if("DIJKMNO".includes(g)){if(e.target.closest(".rep"))PLAY[g](c,st);return}
+ if(g==="F"){const sb=e.target.closest(".sg button");if(sb){if(+sb.dataset.i!==st._s.cur)playF(c,st,+sb.dataset.i);return}}
+ PLAY[g](c,st)});
+if(!RM&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);const st=en.target;setTimeout(()=>{if(!st.closest(".card").hidden)PLAY[st.dataset.g](st._c,st)},350)}}),{threshold:.75});
+ $$(".stage[data-g]").forEach(s=>io.observe(s))}
+</script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo de menús</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--mut:light-dark(#3d5c68,#9cc3d1);--pk:#ff2e7e;--pan:light-dark(#fff,#0b3344);--line:light-dark(#b9dbe6,#174b5e);--s:light-dark(#ffffff,#0f2b38);--si:light-dark(#14232a,#e3f0f4);--sm:light-dark(#e9eef0,#1a4152)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top p{color:var(--mut);max-width:62ch;margin:.5em 0 0}
+.wrap{max-width:1240px;margin:auto}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.devbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+button,.chip{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.seg button[aria-pressed=true],.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.devwrap{display:flex;justify-content:center;background:var(--ink);border-radius:22px;padding:14px}
+.dev{position:relative;overflow:hidden;width:100%;height:clamp(420px,62vh,560px);background:var(--s);color:var(--si);border-radius:12px;transition:width .3s}
+.dev.mob{width:min(100%,360px);border-radius:26px}
+#fr{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scroll-behavior:auto}
+.info{background:var(--pan);border:1.5px solid var(--line);border-radius:18px;padding:22px}
+.jp{color:var(--mut);font-size:14px;margin:6px 0 0}
+.info h2{font-size:clamp(26px,3vw,36px)}
+.info dl{margin:16px 0 0}.info dt{font-weight:600;margin-top:14px}.info dd{margin:2px 0 0;color:var(--mut)}
+.phrase{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:14px;border-radius:12px;background:var(--pk);color:#fff}
+.phrase q{flex:1;font-weight:600}
+.phrase button{border-color:#fff;color:#fff;flex:none}
+.nav2{display:flex;gap:8px;margin-top:16px}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);margin:10px 6px 0 0;color:var(--mut)}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.it{display:flex;gap:10px;align-items:center;text-align:left;border-radius:14px;border:1.5px solid var(--line);background:var(--pan);padding:10px 14px;min-height:56px}
+.it b{font:700 14px "Space Grotesk";color:var(--pk);flex:none;width:24px}
+.it[aria-current=true]{border-color:var(--pk);box-shadow:inset 0 0 0 1.5px var(--pk)}
+.it[hidden]{display:none}
+.rec{margin-top:18px;display:none;gap:10px;align-items:center;flex-wrap:wrap}
+.rec.on{display:flex}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;transition:transform .25s,visibility .25s;z-index:9;visibility:hidden}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+/* mini sitio */
+.dev a{color:inherit}
+.h{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;height:56px;padding:0 16px;background:var(--s);border-bottom:1px solid var(--sm);transition:transform .3s,height .25s,background .3s,margin .3s,border-radius .3s,box-shadow .3s}
+.lg{font:700 18px "Space Grotesk";color:var(--pk);white-space:nowrap;transition:font-size .25s}
+.nv{display:flex;gap:2px;margin-left:auto;position:relative;overflow-x:auto;scrollbar-width:none;min-width:0}.nv a,.nv button{flex:none;white-space:nowrap}
+.lg{flex:none}.dev.mob .lg{font-size:15px}.dev.mob .nv a{padding:8px 4px;font-size:13px}.dev.mob .h{gap:8px;padding:0 10px}.dev.mob .h.big{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.nv a,.nv button{font:600 14px Inter;padding:8px 10px;min-height:40px;border:0;border-radius:10px;background:none;color:inherit;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.nv a[aria-current]{color:var(--pk)}
+.ib{width:44px;height:44px;padding:0;border:0;border-radius:12px;display:grid;place-items:center;background:none;color:inherit;margin-left:auto;cursor:pointer;min-height:0}
+.ib svg{width:22px;height:22px}
+.mini section{padding:22px 18px}
+.mini h3{font-size:22px;margin-bottom:8px}
+.mini p{margin:0 0 10px;color:color-mix(in srgb,var(--si) 70%,transparent)}
+.hero{height:220px;display:flex;align-items:flex-end;padding:18px;color:#fff;background:linear-gradient(160deg,#ff2e7e,#6a1b5a 60%,#06222e);font:700 30px/1.05 "Space Grotesk"}
+.pane{position:absolute;z-index:8;background:var(--s);color:var(--si);box-shadow:0 18px 40px #0003}
+.ov{position:absolute;inset:0;z-index:9;background:#06222e;color:#fff;padding:70px 26px 26px}
+.ov a{display:block;font:700 34px/1.25 "Space Grotesk";text-decoration:none;color:#fff;opacity:0;transform:translateY(16px);transition:.4s;transition-delay:calc(var(--i)*60ms)}
+.ov.on a{opacity:1;transform:none}
+.x{position:absolute;top:10px;right:12px;color:inherit}
+#fr:has(>.bb){display:flex;flex-direction:column}#fr>.bb{margin-top:auto}
+.bb{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--s);border-top:1px solid var(--sm);padding-bottom:env(safe-area-inset-bottom);transition:transform .3s}
+.bb button{border:0;border-radius:0;background:none;color:var(--si);display:grid;place-items:center;gap:2px;font:600 12px Inter;padding:8px 0;min-height:58px}
+.bb svg{width:22px;height:22px}
+.bb [aria-current]{color:var(--pk)}
+.hide{transform:translateY(-100%)}.hideb{transform:translateY(100%)}
+.toc a.on{color:var(--pk);font-weight:600}
+.dd a{display:block;padding:10px 14px;text-decoration:none;border-radius:8px}
+.dd a:hover{background:var(--sm)}
+.chips{position:sticky;top:56px;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--s);border-bottom:1px solid var(--sm);scrollbar-width:none}
+.chips button{flex:none;min-height:36px;font-size:14px;border-color:var(--sm);color:var(--si)}
+.chips button.on{background:var(--pk);border-color:var(--pk);color:#fff}
+.det details{border-bottom:1px solid var(--sm)}
+.det summary{list-style:none;display:flex;justify-content:space-between;padding:14px 16px;font-weight:600;cursor:pointer}
+.det summary::after{content:"+";color:var(--pk);font-size:22px;line-height:1;transition:transform .25s}
+.det details[open] summary::after{transform:rotate(45deg)}
+.det a{display:block;padding:8px 28px}
+.fab{position:absolute;right:16px;bottom:16px;z-index:7;width:56px;height:56px;border-radius:50%;border:0;background:var(--pk);color:#fff;font-size:28px;padding:0;transition:transform .25s}
+.fab[aria-expanded=true]{transform:rotate(45deg)}
+.fa{position:absolute;right:20px;z-index:7;display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(12px) scale(.8);pointer-events:none;transition:.25s;transition-delay:calc(var(--i)*50ms)}
+.fa.on{opacity:1;transform:none;pointer-events:auto}
+.fa span{background:var(--s);color:var(--si);padding:4px 10px;border-radius:8px;box-shadow:0 4px 12px #0002;font-size:14px}
+.fa i{width:44px;height:44px;border-radius:50%;background:var(--s);box-shadow:0 4px 12px #0003;display:grid;place-items:center;font-style:normal;color:var(--pk);font-weight:700}
+.sheet{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;padding:10px 18px 20px;transform:translateY(105%);transition:transform .3s;touch-action:none}
+.sheet.on{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--sm);margin:4px auto 14px;cursor:grab}
+.shade{position:absolute;inset:0;z-index:7;background:#0006;opacity:0;pointer-events:none;transition:.3s}
+.shade.on{opacity:1;pointer-events:auto}
+.rail{position:absolute;inset:0 auto 0 0;width:200px;background:var(--sm);transition:width .25s;overflow:hidden;z-index:5;padding-top:8px}
+.rail.c{width:64px}.rail.c span{opacity:0}.rail span{transition:opacity .15s}.dev.mob .rail:not(.c){width:150px}
+.rail a{display:flex;align-items:center;gap:14px;padding:12px 20px;text-decoration:none;white-space:nowrap}
+.rail a[aria-current]{color:var(--pk)}
+.rail svg{width:22px;height:22px;flex:none}
+.dock{touch-action:none;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:8px;padding:8px 10px;border-radius:20px;background:color-mix(in srgb,var(--sm) 85%,transparent);z-index:6}
+.dock button{width:44px;height:44px;min-height:0;padding:0;border-radius:12px;border:0;background:var(--s);color:var(--pk);transition:width .12s,height .12s;display:grid;place-items:center}
+.dock svg{width:50%;height:50%}
+.row{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--sm);user-select:none;-webkit-user-select:none}
+.isl{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;background:#06222e;color:#fff;border-radius:999px;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 16px;transition:padding .3s,gap .3s}
+.isl .lk{display:flex;max-width:0;overflow:hidden;transition:max-width .35s}
+.isl.on .lk{max-width:300px}.dev.mob .isl.on{max-width:calc(100% - 16px);padding-left:8px}.dev.mob .isl.on b{display:none}.dev.mob .isl.on .lk{min-width:0;overflow-x:auto;scrollbar-width:none}.dev.mob .isl a{padding:6px 7px;font-size:13px}.dev.mob .isl button{padding:0 10px;flex:none}
+.isl a{color:#fff;text-decoration:none;padding:6px 10px;font-size:14px;white-space:nowrap}
+.isl button{border-color:#fff3;color:#fff;min-height:36px;padding:0 12px}
+.skip{position:absolute;left:12px;top:-60px;z-index:9;background:var(--pk);color:#fff;padding:10px 14px;border-radius:10px;transition:top .2s}
+.skip:focus{top:10px}
+.prog{position:sticky;top:0;z-index:7;height:4px;background:var(--pk);transform-origin:0 50%;transform:scaleX(0)}
+.pill{position:absolute;top:0;height:40px;border-radius:999px;background:var(--pk);z-index:-1;transition:left .35s cubic-bezier(.3,1.4,.5,1),width .35s}
+.circ{position:absolute;inset:0;z-index:9;background:#8d3b72;color:#fff;padding:70px 26px;clip-path:circle(0 at var(--cx) var(--cy));transition:clip-path .55s cubic-bezier(.7,0,.3,1)}
+.circ.on{clip-path:circle(150% at var(--cx) var(--cy))}
+.circ a{display:block;font:700 34px/1.3 "Space Grotesk";color:#fff;text-decoration:none}
+.srch{position:sticky;top:0;z-index:5;padding:10px 12px;background:var(--s);border-bottom:1px solid var(--sm)}
+.dev input{width:100%;font:16px Inter;padding:12px 14px;border-radius:12px;border:1.5px solid var(--sm);background:var(--s);color:var(--si)}
+.res li{padding:10px 0;border-bottom:1px solid var(--sm);list-style:none}
+.res{padding:0;margin:12px 0}
+.res li.on{color:var(--pk);font-weight:600}
+.mt{font:700 34px/1.1 "Space Grotesk";padding:20px 18px 6px}
+.map{overflow-x:auto;background:var(--pan);border:1.5px solid var(--line);border-radius:18px;padding:12px}
+.map text{font:14px Inter,system-ui,sans-serif;fill:#14232a}.map .br{fill:none;stroke:var(--line);stroke-width:2}
+.map .b rect{fill:#06222e}.map .b text{fill:#fff;font-weight:600}.map .r rect{fill:var(--pk)}.map .r text{fill:#fff;font-weight:700}
+.map .ok rect{fill:#c9f0d6}.map .cur rect{fill:#ffe1a8}.map .pen rect{fill:#e3e8ea}.map .q rect{fill:#ffc9c9}
+.map .rel{fill:none;stroke:var(--pk);stroke-dasharray:5 4;stroke-width:1.5}.map .rl{font-size:13px;fill:var(--pk);font-weight:600}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:10px 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+
+.mini .band2{height:110px;display:flex;align-items:flex-end;padding:14px 16px;margin:0 0 12px;color:#fff;font:700 28px/1.05 "Space Grotesk";border-radius:14px}
+.pgv{padding:16px 18px;animation:fi .35s}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}}
+.ftt{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);z-index:12;background:#06222e;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;white-space:nowrap;animation:fi .25s}
+.res li{cursor:pointer}
+
+/* ===== Efectos comunes (guía: artefacto «Efectos de flujo») ===== */
+:root{--spr:cubic-bezier(.34,1.56,.64,1);--std:cubic-bezier(.2,0,0,1);--io:cubic-bezier(.65,0,.25,1)}
+.dev{overflow:clip}
+.rip{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--pk);background:color-mix(in srgb,var(--pk) 18%,transparent);pointer-events:none;z-index:60;animation:rip .5s var(--std) forwards}
+@keyframes rip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.hbg path{transform-box:view-box;transform-origin:12px 12px;transition:transform .45s var(--spr),opacity .2s}
+[aria-expanded=true]>.hbg path:nth-child(1){transform:translateY(5px) rotate(45deg)}
+[aria-expanded=true]>.hbg path:nth-child(2){opacity:0;transform:scaleX(0)}
+[aria-expanded=true]>.hbg path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.nv a{position:relative}
+.nv a::after{content:"";position:absolute;left:18%;right:18%;bottom:5px;height:2px;border-radius:2px;background:var(--pk);transform:scaleX(0);transition:transform .4s var(--spr)}
+.nv a:hover::after,.nv a[aria-current]::after{transform:scaleX(1)}
+.nv:has(.pill) a::after{display:none}
+.h{transition:transform .5s var(--io),height .35s var(--std),background .3s,margin .45s var(--spr),border-radius .45s,box-shadow .4s,padding .45s var(--spr)}
+.h.pop,.bb.pop{box-shadow:0 12px 30px #0003}
+.bb{transition:transform .5s var(--io),box-shadow .4s}
+.bb button{position:relative;isolation:isolate}
+.bb button::before{content:"";position:absolute;left:50%;top:6px;width:58px;height:30px;margin-left:-29px;border-radius:15px;background:color-mix(in srgb,var(--pk) 16%,transparent);z-index:-1;transform:scaleX(.2);opacity:0;transition:transform .45s var(--spr),opacity .2s}
+.bb [aria-current]::before{transform:none;opacity:1}
+.bb [aria-current] svg{animation:bnc .5s var(--spr)}
+@keyframes bnc{40%{transform:translateY(-4px) scale(1.18)}}
+.pane:not(.sheet){transform-origin:50% 0;animation:pop .42s var(--spr)}
+.pane:not(.sheet)>*{animation:rise .45s var(--spr) both}
+.pane>:nth-child(2){animation-delay:45ms}.pane>:nth-child(3){animation-delay:90ms}.pane>:nth-child(4){animation-delay:135ms}.pane>:nth-child(5){animation-delay:180ms}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(-8px);filter:blur(6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}
+.res li{animation:rise .4s var(--spr) both}
+.res li:nth-child(2){animation-delay:40ms}.res li:nth-child(3){animation-delay:80ms}.res li:nth-child(4){animation-delay:120ms}.res li:nth-child(5){animation-delay:160ms}.res li:nth-child(n+6){animation-delay:200ms}
+.ov[aria-label=Buscar]{animation:srev .55s var(--io)}
+@keyframes srev{from{clip-path:circle(0 at calc(100% - 34px) 28px)}to{clip-path:circle(150% at calc(100% - 34px) 28px)}}
+.ov a{filter:blur(8px);transition:opacity .5s var(--std),transform .6s var(--spr),filter .5s var(--std);transition-delay:calc(var(--i)*70ms)}
+.ov.on a{filter:none}
+.circ a{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .4s,transform .55s var(--spr),filter .4s}
+.circ.on a{opacity:1;transform:none;filter:none}
+.circ.on a:nth-of-type(1){transition-delay:.25s}.circ.on a:nth-of-type(2){transition-delay:.32s}.circ.on a:nth-of-type(3){transition-delay:.39s}.circ.on a:nth-of-type(4){transition-delay:.46s}.circ.on a:nth-of-type(5){transition-delay:.53s}
+.shade{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{transition:transform .5s var(--spr)}
+.fab{transition:transform .45s var(--spr),opacity .3s}.fa{transition:.4s var(--spr);transition-delay:calc(var(--i)*60ms)}
+.chips button{transition:background .3s,color .3s,border-color .3s,transform .4s var(--spr)}.chips button.on{transform:scale(1.07)}
+.toc a{transition:color .3s,transform .4s var(--spr)}.toc a.on{transform:translateX(5px)}
+.prog{box-shadow:0 0 12px var(--pk)}
+.rail{transition:width .45s var(--spr)}
+.dev input{transition:border-color .3s,box-shadow .4s var(--spr)}.dev input:focus{border-color:var(--pk);box-shadow:0 0 0 4px color-mix(in srgb,var(--pk) 22%,transparent);outline:0}
+/* borde que revela la barra (3 y 30) */
+.edge{position:absolute;left:0;right:0;z-index:10;height:30px;pointer-events:none;display:flex;justify-content:center}
+.edge.t{top:0;align-items:flex-start}.edge.b{bottom:0;align-items:flex-end}
+.edge.on{pointer-events:auto;cursor:pointer}
+.edge i{width:46px;height:5px;margin:7px;border-radius:9px;background:var(--pk);opacity:0;transform:scaleX(.3);transition:opacity .3s,transform .45s var(--spr)}
+.edge.on i{opacity:.9;transform:none;animation:hint 1.4s ease-in-out .5s 2}
+@keyframes hint{50%{transform:scaleX(1.5)}}
+/* 1 y 13: panel lateral de vidrio */
+.drw{position:absolute;top:0;right:0;bottom:0;z-index:9;width:min(82%,320px);padding:70px 24px 24px;display:flex;flex-direction:column;gap:2px;overflow:hidden auto;background:color-mix(in srgb,var(--s) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:-20px 0 50px #0003;border-radius:22px 0 0 22px;transform:translateX(105%);visibility:hidden;transition:transform .55s var(--io) .12s,visibility 0s .7s}
+.drw.on{transform:none;visibility:visible;transition-delay:0s}
+.drw>a,.drw>.grp{opacity:0;transform:translateX(40px);filter:blur(6px);transition:opacity .25s,transform .3s var(--std),filter .25s;transition-delay:calc((4 - var(--i))*25ms)}
+.drw.on>a,.drw.on>.grp{opacity:1;transform:none;filter:none;transition:opacity .45s var(--std),transform .65s var(--spr),filter .45s;transition-delay:calc(180ms + var(--i)*70ms)}
+.drw>a,.gh{display:flex;align-items:center;width:100%;font:700 26px/1.2 "Space Grotesk";padding:10px 0;text-decoration:none;color:inherit;border:0;border-radius:0;background:none;min-height:0}
+.drw>a:hover,.gh:hover{color:var(--pk)}
+.drw .x{top:12px;right:12px}
+.gh i{width:18px;height:18px;position:relative;margin-left:auto;flex:none}
+.gh i::before,.gh i::after{content:"";position:absolute;left:0;right:0;top:8px;height:2.5px;border-radius:2px;background:var(--pk);transition:transform .45s var(--spr)}
+.gh i::after{transform:rotate(90deg)}
+.grp.op .gh i::after{transform:rotate(0)}.grp.op .gh i::before{transform:rotate(180deg)}
+.gb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--io)}
+.gb>div{overflow:hidden}
+.grp.op .gb{grid-template-rows:1fr}
+.gb a{display:block;padding:8px 0 8px 14px;margin-left:2px;border-left:2px solid var(--sm);font:600 17px Inter;text-decoration:none;color:inherit;opacity:0;transform:translateX(-10px);transition:opacity .3s,transform .4s var(--spr),border-color .3s,color .3s}
+.grp.op .gb a{opacity:1;transform:none}
+.grp.op .gb a:nth-child(2){transition-delay:60ms}.grp.op .gb a:nth-child(3){transition-delay:120ms}
+.gb a:hover{border-color:var(--pk);color:var(--pk)}
+/* 28: isla con vidrio */
+.shade.glass{z-index:5;background:color-mix(in srgb,#06222e 12%,transparent);-webkit-backdrop-filter:blur(.6px) saturate(1.15);backdrop-filter:blur(.6px) saturate(1.15)}
+.isl{transition:padding .45s var(--spr),gap .45s,background .4s,box-shadow .4s}
+.isl.on{background:color-mix(in srgb,#06222e 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 18px 40px #0005,inset 0 0 0 1px #ffffff26}
+.isl .lk{transition:max-width .6s var(--spr);padding:4px 0}
+.isl a{border-radius:999px}
+.isl .lk a{opacity:0;transform:translateY(6px) scale(.9);filter:blur(4px);transition:opacity .35s,transform .45s var(--spr),filter .35s,background .3s,color .3s,box-shadow .3s}
+.isl.on .lk a{opacity:.68;transform:none;filter:none;transition-delay:calc(120ms + var(--i)*60ms),calc(120ms + var(--i)*60ms),calc(120ms + var(--i)*60ms),0s,0s,0s}
+.isl.on .lk a:hover{opacity:1}
+.isl.on .lk a[aria-current]{opacity:1;background:var(--pk);color:#fff;font-weight:700;transform:scale(1.12);box-shadow:0 0 0 2px #ffffff55,0 0 22px color-mix(in srgb,var(--pk) 80%,transparent)}
+/* 29: menú con cinta en movimiento */
+.mq{position:absolute;inset:0;z-index:9;background:#06222e;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:60px 0 20px;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .6s var(--io),visibility 0s .6s}
+.mq.on{clip-path:inset(0);visibility:visible;transition:clip-path .6s var(--io),visibility 0s}
+.mq a{position:relative;overflow:hidden;display:block;padding:14px 24px;border-top:1px solid #ffffff26;text-decoration:none;color:#fff;font:700 32px/1.1 "Space Grotesk";opacity:0;transform:translateY(20px);transition:opacity .4s,transform .6s var(--spr)}
+.mq a:last-of-type{border-bottom:1px solid #ffffff26}
+.mq.on a{opacity:1;transform:none;transition-delay:calc(220ms + var(--i)*70ms)}
+.mqs{position:absolute;inset:0;background:var(--c);display:flex;align-items:center;transform:translateY(101%);pointer-events:none}
+.mqt{white-space:nowrap;padding-left:24px;animation:mqk 7s linear infinite}
+@keyframes mqk{to{transform:translateX(-50%)}}
+/* Ronda 11: cambio de página con efecto, llegada a la sección y detalles */
+#pvw .pgv{animation:none}
+.pgv>.band2{animation:bandin .65s var(--spr) both}
+.pgv>p{animation:rise .5s var(--spr) both}.pgv>p:nth-of-type(1){animation-delay:90ms}.pgv>p:nth-of-type(2){animation-delay:160ms}.pgv>p:nth-of-type(3){animation-delay:230ms}
+@keyframes bandin{from{opacity:0;transform:translateY(14px) scale(.94);filter:blur(6px);clip-path:inset(0 100% 0 0 round 14px)}to{clip-path:inset(0 0 0 0 round 14px)}}
+.band2.arr{animation:arr .9s var(--spr)}
+@keyframes arr{0%{transform:scale(.95)}45%{transform:scale(1.03);box-shadow:0 0 0 6px color-mix(in srgb,var(--pk) 40%,transparent),0 14px 30px #0003}100%{transform:none;box-shadow:0 0 0 0 transparent}}
+.toc a{border-radius:10px}.toc a.on{background:color-mix(in srgb,var(--pk) 14%,transparent);box-shadow:inset 3px 0 0 var(--pk)}
+.dd a{transition:background .25s,color .25s,transform .35s var(--spr)}.dd a:hover,.dd a:focus-visible{color:var(--pk);background:color-mix(in srgb,var(--pk) 10%,transparent);transform:translateX(4px)}
+nav[aria-label="Migas de pan"] li{animation:rise .45s var(--spr) both}
+nav[aria-label="Migas de pan"] li:nth-child(2){animation-delay:60ms}nav[aria-label="Migas de pan"] li:nth-child(3){animation-delay:120ms}nav[aria-label="Migas de pan"] li:nth-child(4){animation-delay:180ms}
+nav[aria-label="Migas de pan"] [aria-current=page]{background:color-mix(in srgb,var(--pk) 14%,transparent);padding:2px 10px;border-radius:999px}
+nav[aria-label="Migas de pan"] a{transition:color .25s}nav[aria-label="Migas de pan"] a:hover{color:var(--pk)}
+.fab.up{isolation:isolate;transform:scale(.3) rotate(-120deg);transition:transform .55s var(--spr),opacity .3s}.fab.up.on{transform:none}
+.fab.up::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--pk) calc(var(--p,0)*1turn),color-mix(in srgb,var(--pk) 20%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.fab.up:hover{transform:translateY(-3px) scale(1.06)}
+.kbb{margin-left:auto;align-self:center;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--sm);border-radius:999px;padding:6px 8px 6px 12px;min-height:0;background:none;color:inherit;font:600 13px Inter;cursor:pointer;transition:border-color .3s,box-shadow .4s var(--spr),transform .4s var(--spr)}
+.kbb:hover{border-color:var(--pk);box-shadow:0 0 0 4px color-mix(in srgb,var(--pk) 18%,transparent);transform:translateY(-1px)}
+.kbb kbd{font:600 11px Inter;padding:2px 6px;border-radius:6px;background:var(--sm)}
+.swap .mt{animation:pop .55s var(--spr) both}.swap section{animation:rise .55s var(--spr) both}.swap section:nth-of-type(2){animation-delay:70ms}.swap section:nth-of-type(n+3){animation-delay:140ms}
+.shade.fsh{z-index:6;background:color-mix(in srgb,#06222e 25%,transparent)}
+.rail a{position:relative;margin:2px 8px;padding:12px;border-radius:12px;transition:background .3s,color .3s}
+.rail a:hover{background:color-mix(in srgb,var(--pk) 8%,transparent)}
+.rail a[aria-current]{background:color-mix(in srgb,var(--pk) 16%,transparent)}
+.rail a[aria-current]::before{content:"";position:absolute;left:-8px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--pk);animation:grw .5s var(--spr)}
+.rail a[aria-current] svg{animation:bnc .5s var(--spr)}
+@keyframes grw{from{transform:scaleY(0)}}
+#st{transform:translateY(10px) scale(.9);filter:blur(4px);transition:opacity .3s,transform .5s var(--spr),filter .3s!important}#st.on{transform:none;filter:none}
+#bt{transform-origin:0 50%}
+.dock button{position:relative}.dock button[aria-current]::after{content:"";position:absolute;bottom:-7px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--pk);animation:pop .45s var(--spr)}
+.row{transition:background .3s,transform .4s var(--spr),opacity .3s}.row.sel{background:color-mix(in srgb,var(--pk) 10%,transparent);transform:scale(1.02)}
+.srch{transition:box-shadow .4s,padding .45s var(--spr)}.srch.stk{box-shadow:0 10px 24px #0002;padding:8px 10px}.srch.stk input{border-color:var(--pk)}
+.ov.stg{counter-reset:m}.ov.stg a::before{counter-increment:m;content:"0" counter(m);font:600 13px Inter;color:var(--pk);margin-right:12px;vertical-align:super}
+.ov.stg.on a:hover{color:var(--pk)!important;transform:translateX(10px);transition-delay:0s}
+
+/* ronda 12 */
+.dev #fr{overflow-x:hidden}
+.nv a.burst{animation:bst .6s var(--spr);border-radius:999px}
+@keyframes bst{0%{background:color-mix(in srgb,var(--pk) 30%,transparent)}35%{transform:scale(.88)}70%{transform:scale(1.12);color:var(--pk)}100%{transform:none;background:transparent}}
+.cmt{position:absolute;right:18px;width:4px;z-index:6;border-radius:4px;background:linear-gradient(to bottom,transparent,var(--c));pointer-events:none;transition:opacity .45s}
+.cmt:not(.dn){background:linear-gradient(to top,transparent,var(--c))}
+.cmt i{position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent),0 0 20px var(--c)}
+.cmt:not(.dn) i{bottom:auto;top:-7px}
+.cmt b{position:absolute;right:16px;top:-4px;white-space:nowrap;font-size:12px;font-weight:700;color:#fff;background:var(--c);padding:3px 9px;border-radius:999px;box-shadow:0 4px 12px #0003}
+.cmt.out{opacity:0}
+section.land>p{animation:rise .6s var(--spr) both}
+section.land>p:nth-of-type(1){animation-delay:.08s}section.land>p:nth-of-type(2){animation-delay:.18s}section.land>p:nth-of-type(3){animation-delay:.28s}
+.ddb .car{display:inline-block;transition:transform .45s var(--spr)}
+.ddb[aria-expanded=true]{color:var(--pk)}.ddb[aria-expanded=true] .car{transform:rotate(180deg)}
+.shade.lite{background:#0002;top:56px}
+.d7{transform-origin:top left;animation:ddin .45s var(--spr) both}
+.d7 a{position:relative;z-index:1;animation:rise .4s var(--spr) both;animation-delay:calc(60ms + var(--i)*55ms)}
+.d7 .hl{position:absolute;left:6px;right:6px;top:6px;height:0;border-radius:10px;background:color-mix(in srgb,var(--pk) 16%,transparent);opacity:0;transition:top .35s cubic-bezier(.3,1.25,.5,1),height .35s cubic-bezier(.3,1.25,.5,1),opacity .2s}
+.d7 a:hover,.d7 a:focus-visible{background:transparent}
+@keyframes ddin{from{opacity:0;transform:translateY(-10px) scale(.9);clip-path:inset(0 0 100% 0 round 14px)}to{opacity:1;transform:none;clip-path:inset(-30px -30px -30px -30px)}}
+@keyframes ddout{to{opacity:0;transform:translateY(-6px) scale(.94);filter:blur(4px)}}
+.gone{pointer-events:none!important;animation:ddout .28s var(--io) forwards!important}
+.gone.pk{animation-delay:.22s!important}
+.gone a,.gone .hl{animation:none!important;opacity:1}
+.gone .hl{opacity:0!important}
+.gone a.pick{background:var(--pk)!important;color:#fff!important;transform:scale(1.04)!important}
+.pill.el{transition:none}
+.wipe{position:absolute;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none}
+.wipe b{color:#fff;font-size:34px;font-weight:800;letter-spacing:-.5px;text-shadow:0 6px 24px #0004;animation:wtx .8s var(--spr) both}
+@keyframes wtx{from{opacity:0;transform:translateY(26px) scale(.7)}45%{opacity:1}to{transform:none}}
+.chips button.on{animation:pop .5s var(--spr)}
+.fab.f2{display:grid;place-items:center;transition:transform .5s var(--spr),background .35s,box-shadow .35s;box-shadow:0 8px 22px color-mix(in srgb,var(--pk) 45%,transparent)}
+.fab.f2 svg{transition:transform .55s var(--spr)}
+.fab.f2[aria-expanded=true]{transform:scale(.92);background:#2b1b24;box-shadow:0 8px 22px #0004}
+.fab.f2[aria-expanded=true] svg{transform:rotate(135deg)}
+.fab.f2::after{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid var(--pk);opacity:0;pointer-events:none}
+.fab.f2[aria-expanded=true]::after{animation:fring .7s ease-out}
+@keyframes fring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2)}}
+.fa.f2{transform-origin:calc(100% - 22px) 50%;opacity:0;transform:translateY(var(--d)) scale(.2);filter:blur(3px);transition:transform .55s var(--spr),opacity .25s,filter .3s;transition-delay:calc((2 - var(--i))*40ms)}
+.fa.f2.on{opacity:1;transform:none;filter:none;transition-delay:calc(var(--i)*70ms)}
+.fa.f2 span{opacity:0;transform:translateX(14px);transition:opacity .3s,transform .4s var(--spr);transition-delay:0s}
+.fa.f2.on span{opacity:1;transform:none;transition-delay:calc(180ms + var(--i)*70ms)}
+.fa.f2 i{color:#fff;background:var(--c);transition:transform .35s var(--spr)}
+.fa.f2 i svg{width:20px;height:20px}
+.fa.f2:hover i,.fa.f2:focus-visible i{transform:scale(1.15) rotate(-8deg)}
+.cm{transform-origin:top left;animation:cmin .38s var(--spr) both}
+@keyframes cmin{from{opacity:0;transform:scale(.5);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.cm a{display:flex!important;align-items:center;gap:10px;animation:rise .35s var(--spr) both;animation-delay:calc(70ms + var(--i)*50ms)}
+.cm a svg{width:16px;height:16px;flex:none}
+.row.anu{animation:shk .45s}
+.row.anu>span:first-child{position:relative;text-decoration-color:transparent!important}
+.row.anu>span:first-child::after{content:'';position:absolute;left:-2px;right:-2px;top:52%;height:2px;background:#c0392b;transform-origin:left;animation:strk .45s .3s var(--io) both}
+@keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes strk{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.row.dup{animation:dupin .65s var(--spr)}
+@keyframes dupin{from{opacity:0;transform:translateY(-70%) scale(.95);background:color-mix(in srgb,var(--pk) 35%,transparent)}}
+.row.edt{animation:edt .8s ease-out}
+@keyframes edt{0%{box-shadow:inset 0 0 0 0 var(--pk)}30%{box-shadow:inset 4px 0 0 0 var(--pk),0 0 0 3px color-mix(in srgb,var(--pk) 40%,transparent);transform:scale(1.02)}100%{box-shadow:inset 4px 0 0 0 var(--pk)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Catálogo de menús</h1>
+<p>33 comportamientos de cabecera y menú. Pruébalos en el cuadro, copia la frase y pídeselos a la IA por su nombre.</p>
+</div></header>
+<main class="band" style="padding-top:0"><div class="wrap">
+<div class="stage">
+ <div>
+  <div class="devbar seg" role="group" aria-label="Tamaño de pantalla">
+   <button id="bM" aria-pressed="true">Móvil</button><button id="bD" aria-pressed="false">Escritorio</button>
+   <button id="bR">Reiniciar demo</button><button id="bS" aria-pressed="false" title="Ver los efectos 4 veces más lentos">Cámara lenta</button>
+  </div>
+  <div class="devwrap"><div class="dev mob" id="dev"><div id="fr"></div></div></div>
+  <p class="note">Sitio de ejemplo: «Florería Alba» es inventado. Desplázate dentro del cuadro para ver cada comportamiento. Las demos funcionan en Chrome, Edge, Safari y Firefox recientes.</p>
+ </div>
+ <aside class="info" aria-live="polite">
+  <h2 id="iN"></h2><p class="jp" id="iJ"></p>
+  <div class="phrase"><q id="iP"></q><button id="cp">Copiar</button></div>
+  <dl><dt>Cuándo usarlo</dt><dd id="iW"></dd><dt>Cómo hacerlo barato</dt><dd id="iH"></dd><dt>Cómo probarlo</dt><dd id="iT"></dd></dl>
+  <div id="iG"></div>
+  <div class="nav2"><button id="pv">Anterior</button><button id="nx">Siguiente</button></div>
+ </aside>
+</div>
+<h2 style="margin-top:36px;font-size:28px">Elige un comportamiento</h2>
+<div class="filt" role="group" aria-label="Filtro" id="ft"></div>
+<div class="rec" id="rc"><span id="rcT"></span><button id="rcB">Copiar frases de la receta</button></div>
+<div class="grid" id="gr" style="margin-top:14px"></div>
+</div></main>
+<div class="toast" id="to" role="status"></div>
+<script>
+{
+const I={
+menu:'<svg class="hbg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>',
+x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+sr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>',
+bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>',
+box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg>',
+user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+};
+const S=[['ramos','Ramos','Girasoles, rosas y lirios armados el mismo día.'],['arreglos','Arreglos','Cajas y canastas para cumpleaños y aniversarios.'],['plantas','Plantas','Plantas de interior con maceta y guía de riego.'],['envio','Envío','Entregamos en la ciudad en 2 a 4 horas.'],['contacto','Contacto','Escríbenos para pedidos de empresa o eventos.']];
+const COL={ramos:'#e0115f',arreglos:'#b85c00',plantas:'#2e7d32',envio:'#1565c0',contacto:'#37474f'};
+const EN=['Bouquets','Arrangements','Plants','Delivery','Contact'];
+const secs=(x='',l='es')=>S.map(([id,t,p],i)=>`<section id="${x}${id}"><h3 class="band2" style="background:${COL[id]}">${l==='en'?EN[i]:t}</h3><p>${l==='en'?'Sample text in English for this section.':p}</p><p>${l==='en'?'More sample text so the section has some length. Each section has its own color.':'Texto de ejemplo para dar largo a la sección. Cada sección tiene su color para que notes cuándo llegas a otra.'}</p></section>`).join('')+'<div aria-hidden="true" style="height:340px"></div>';
+const PC=['#e0115f','#b85c00','#2e7d32','#1565c0','#37474f','#8d3b72','#00796b'];
+const colr=t=>{const k=S.find(z=>z[1]===t);if(k)return colr.l=COL[k[0]];if(t==='Inicio')return colr.l='#8d3b72';let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%PC.length;let c=PC[h];if(c===colr.l)c=PC[(h+1)%PC.length];return colr.l=c};
+const pg=t=>`<div class="pgv"><h3 class="band2" style="background:${colr(t)}">${t}</h3><p>Estás en la página «${t}». El menú te trajo aquí: cambió el contenido y el menú marca dónde estás.</p><p>Texto de ejemplo de la página ${t}.</p><p>Más texto de ejemplo para que la página tenga cuerpo.</p></div>`;
+const lk=(c='')=>S.slice(0,4).map(([id,t])=>`<a href="#${id}" ${c}>${t}</a>`).join('');
+const H=(r,c='')=>`<header class="h ${c}"><span class="lg">Florería Alba</span>${r}</header>`;
+const nav=`<nav class="nv" aria-label="Principal">${lk()}</nav>`;
+const hb=`<button class="ib" aria-expanded="false" aria-controls="pn" aria-label="Abrir menú">${I.menu}</button>`;
+const mini=(top,body=secs())=>`<div class="mini">${top}${body}</div>`;
+const PV='<main id="pvw"></main>';
+const show=t=>{const v=C.fr.querySelector('#pvw');if(v){v.innerHTML=pg(t);C.fr.scrollTop=0}};
+const ftoast=m=>{C.dev.querySelectorAll('.ftt').forEach(e=>e.remove());const e=document.createElement('div');e.className='ftt';e.setAttribute('role','status');e.textContent=m;C.dev.append(e);setTimeout(()=>e.remove(),2000)};
+const bbar=(c='')=>`<nav class="bb ${c}" aria-label="Secciones">${[['home','Inicio'],['bag','Pedidos'],['box','Catálogo'],['user','Cuenta']].map(([i,t],k)=>`<button ${k?'':'aria-current="page"'}>${I[i]}${t}</button>`).join('')}</nav>`;
+let C;
+const on=(el,ev,f)=>el.addEventListener(ev,f,{signal:C.sig.signal,passive:ev!=='keydown'&&ev!=='contextmenu'&&ev!=='click'});
+const $=s=>C.dev.querySelector(s),$$=s=>[...C.dev.querySelectorAll(s)];
+const add=h=>{C.dev.insertAdjacentHTML('beforeend',h);return C.dev.lastElementChild};
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const land=t=>{if(RM())return;const b=t.querySelector('.band2');if(b)b.classList.remove('arr');t.classList.remove('land');setTimeout(()=>{if(b){void b.offsetWidth;b.classList.add('arr')}void t.offsetWidth;t.classList.add('land')},420)};
+const goto=id=>{const t=C.fr.querySelector('#'+id);if(!t)return;C.fr.scrollTo({top:t.offsetTop-64,behavior:RM()?'auto':'smooth'});land(t)};
+const ghost=(p,k)=>{if(!p.animate||p.style.display==='none'||RM())return;const g=p.cloneNode(true);g.classList.add('gone');g.removeAttribute('role');g.removeAttribute('id');if(k!=null&&k>-1){g.classList.add('pk');const a=g.querySelectorAll('a')[k];if(a)a.classList.add('pick')}C.dev.append(g);setTimeout(()=>g.remove(),k>-1?600:340)};
+const wipe=(col,txt,el,cb)=>{const o=add(`<div class="wipe" style="background:${col}"><b>${esc2(txt)}</b></div>`);if(!o.animate||RM()){o.remove();cb();return}const d=C.dev.getBoundingClientRect(),r=el.getBoundingClientRect(),x=r.left+r.width/2-d.left,y=r.top+r.height/2-d.top;o.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(${Math.hypot(d.width,d.height)}px at ${x}px ${y}px)`}],{duration:520,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).onfinish=()=>{cb();o.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 100% 0)'}],{duration:480,delay:260,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).onfinish=()=>o.remove()}};
+const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const trip=(id,lab)=>{const t=C.fr.querySelector('#'+id);if(!t)return;const y0=C.fr.scrollTop;goto(id);if(RM())return;C.dev.querySelectorAll('.cmt').forEach(e=>e.remove());const col=COL[id]||'#e0115f',mx=(C.fr.scrollHeight-C.fr.clientHeight)||1,tp=64,hh=C.dev.clientHeight-tp-24,P=v=>tp+Math.max(0,Math.min(1,v/mx))*hh,c=add(`<div class="cmt" style="--c:${col}"><i><b>${esc2(lab)}</b></i></div>`),a=P(y0);let k;const end=()=>{C.fr.removeEventListener('scroll',up);c.classList.add('out');setTimeout(()=>c.remove(),500)},up=()=>{const b=P(C.fr.scrollTop);c.style.top=Math.min(a,b)+'px';c.style.height=Math.abs(b-a)+'px';c.classList.toggle('dn',b>=a);clearTimeout(k);k=setTimeout(end,350)};up();C.fr.addEventListener('scroll',up)};
+const dir=f=>{let y0=0;on(C.fr,'scroll',()=>requestAnimationFrame(()=>{const y=C.fr.scrollTop,d=y-y0;if(Math.abs(d)<4&&y>0)return;f(d>0&&y>60,y);y0=y}))};
+const tog=(btn,el,cls='on')=>{const o=!el.classList.contains(cls);el.classList.toggle(cls,o);btn.setAttribute('aria-expanded',o);return o};
+const esc=f=>on(document,'keydown',e=>{if(e.key==='Escape')f()});
+const spy=(cb,root=C.fr)=>{const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&cb(e.target.id)),{root,rootMargin:'-45% 0px -50% 0px'});C.obs.push(io);$$('section[id]').forEach(s=>io.observe(s))};
+const D=[
+{s:'v',n:'Menú hamburguesa',j:'ハンバーガーメニュー',w:'En móvil, cuando los enlaces no caben en la cabecera.',p:'En móvil, pon un menú hamburguesa que abra un panel lateral de vidrio desde la derecha, sin mover la página, y que cierre con la misma animación al revés.',h:'Botón con aria-expanded y aria-controls; panel con translateX y transición; enfocar con preventScroll para que la página no salte. Unas 15 líneas de JS.',t:'Toca el botón de tres rayas: las rayas se vuelven X, la página se queda quieta y se oscurece, y desde la derecha entra un panel de vidrio con las opciones una tras otra. Toca «Plantas»: las opciones salen, el panel vuelve a la derecha y la página baja hasta Plantas. Tocar fuera, la X o Esc también lo cierran.',r:['landing','rest'],f(){C.fr.innerHTML=mini(H(hb));const sh=add('<div class="shade"></div>'),p=add(`<nav class="drw" id="pn" aria-label="Menú"><button class="ib x" aria-expanded="false" aria-label="Cerrar menú">${I.menu}</button>${S.map(([id,t],i)=>`<a href="#${id}" style="--i:${i}">${t}</a>`).join('')}</nav>`);const b=$('.ib'),cx=p.querySelector('.x');p.inert=true;const set=o=>{p.classList.toggle('on',o);sh.classList.toggle('on',o);p.inert=!o;b.setAttribute('aria-expanded',o);setTimeout(()=>cx.setAttribute('aria-expanded',o),o?60:0);if(o)setTimeout(()=>p.querySelector('a').focus({preventScroll:true}),450);else b.focus({preventScroll:true})};on(b,'click',()=>set(true));on(cx,'click',()=>set(false));on(sh,'click',()=>set(false));esc(()=>set(false));p.querySelectorAll('a').forEach(a=>on(a,'click',e=>{e.preventDefault();set(false);goto(a.hash.slice(1))}))}},
+{s:'v',n:'Mega menú',j:'メガメニュー',w:'Cuando hay muchas categorías o servicios: botica, repuestos, tiendas.',p:'Agrupa los servicios en un mega menú de varias columnas, con título por grupo, que se abra al pasar el mouse o al tocar.',h:'shadcn NavigationMenu (Radix) en React; sin React, popover con grid CSS.',t:'Toca «Servicios» o pasa el mouse: se abre un panel de tres columnas. Toca «Girasoles»: el panel se cierra y la pantalla pasa a la página Girasoles.',r:['bot'],f(){C.fr.innerHTML=mini(H(`<nav class="nv"><button aria-expanded="false" id="mm">Servicios ▾</button><a href="#" id="pr">Precios</a></nav>`),PV);show('Inicio');const g=[['Flores','Ramos,Rosas,Girasoles,Lirios'],['Eventos','Bodas,Empresas,Funerales'],['Extras','Chocolates,Globos,Tarjetas']];const p=add(`<div class="pane" style="top:56px;left:8px;right:8px;border-radius:14px;padding:16px;display:none;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:14px">${g.map(([t,l])=>`<div><b style="color:var(--pk)">${t}</b>${l.split(',').map(x=>`<a href="#" style="display:block;padding:6px 0;text-decoration:none">${x}</a>`).join('')}</div>`).join('')}</div>`);const b=$('#mm'),set=o=>{p.style.display=o?'grid':'none';b.setAttribute('aria-expanded',o)};let hv=0;on(b,'click',()=>{if(Date.now()-hv<600)return;set(p.style.display==='none')});on(b,'mouseenter',()=>{hv=Date.now();set(true)});on(p,'mouseleave',()=>set(false));esc(()=>set(false));p.querySelectorAll('a').forEach(a=>on(a,'click',e=>{e.preventDefault();set(false);show(a.textContent)}));on($('#pr'),'click',e=>{e.preventDefault();set(false);show('Precios')})}},
+{s:'v',n:'Cabecera que se oculta',j:'隠れるヘッダー',w:'Páginas para leer y catálogos largos: deja más pantalla al contenido.',p:'Que la cabecera se oculte al bajar, reaparezca al subir y también al acercar el mouse o tocar el borde de arriba, sin tener que subir.',h:'JS corto: compara el scroll anterior y alterna translateY(-100%); una franja invisible de 30 px arriba la vuelve a mostrar con pointerenter o un toque. Headroom.js ya no se mantiene.',t:'Baja dentro del cuadro: la cabecera se esconde y arriba queda una rayita rosada. Lleva el mouse al borde de arriba (en el celular, toca la rayita): la cabecera vuelve sin subir. Sube un poco: también vuelve.',r:['landing','blog'],f(){C.fr.innerHTML=mini(H(nav));const h=$('.h'),e=add('<div class="edge t" role="button" aria-label="Mostrar la cabecera"><i></i></div>');const hide=v=>{h.classList.toggle('hide',v);e.classList.toggle('on',v)};dir(d=>hide(d));const rev=()=>{if(!h.classList.contains('hide'))return;hide(false);h.classList.add('pop');setTimeout(()=>h.classList.remove('pop'),700)};on(e,'pointerenter',rev);on(e,'pointerdown',rev);on(e,'click',rev);on(C.dev,'pointermove',v=>{if(v.pointerType==='mouse'&&v.clientY-C.dev.getBoundingClientRect().top<30)rev()})}},
+{s:'v',n:'Navegación inferior',j:'ボトムナビ',w:'Apps y PWA móviles con 3 a 5 secciones principales.',p:'En móvil, pon la navegación principal en una barra inferior con 4 íconos y su etiqueta.',h:'position:fixed abajo (sticky aquí) con env(safe-area-inset-bottom) y aria-current.',t:'Toca «Catálogo» en la barra de abajo: la pantalla cambia a la página Catálogo (otro bloque de color y otro título) y su ícono queda en rosado.',r:['rest'],f(){C.fr.innerHTML=mini(H(''),PV)+bbar();show('Inicio');$$('.bb button').forEach(b=>on(b,'click',()=>{$$('.bb button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');show(b.textContent.trim())}))}},
+{s:'v',n:'Scroll spy',j:'スクロールスパイ',w:'Página larga con índice: muestra en qué parte vas.',p:'Añade un scroll spy al índice de la página larga.',h:'CSS nuevo scroll-target-group:auto con :target-current (Chromium) y respaldo con IntersectionObserver que pone aria-current.',t:'Baja despacio dentro del cuadro: en el índice de la izquierda se pinta de rosado la sección que estás leyendo. Fíjate en el bloque de color: rosado Ramos, naranja Arreglos, verde Plantas, azul Envío.',r:['blog'],f(){C.fr.innerHTML=`<div class="mini" style="display:grid;grid-template-columns:96px 1fr">${`<nav class="toc" style="position:sticky;top:0;align-self:start;padding:18px 0 0 14px;font-size:14px;display:grid;gap:10px" aria-label="Índice">${S.map(([id,t])=>`<a href="#${id}" style="text-decoration:none">${t}</a>`).join('')}</nav>`}<div>${secs()}</div></div>`;const a=$$('.toc a');spy(id=>a.forEach(x=>{const o=x.hash==='#'+id;x.classList.toggle('on',o);o?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')}));a.forEach(x=>on(x,'click',e=>{e.preventDefault();goto(x.hash.slice(1))}))}},
+{s:'v',n:'Desplazamiento suave',j:'スムーズスクロール',w:'Cuando el menú lleva a secciones de la misma página.',p:'Que el menú lleve a cada sección con desplazamiento suave, sin que la cabecera tape el título.',h:'html{scroll-behavior:smooth;scroll-padding-top:72px}. Lenis solo si quieres inercia.',t:'Toca «Plantas» en la cabecera: el enlace late, a la derecha aparece una estela verde con la etiqueta Plantas que marca el recorrido, la página se desliza suave y al llegar el bloque verde brilla y su texto sube en cascada.',r:['landing','blog'],f(){C.fr.innerHTML=mini(H(nav));$$('.nv a').forEach(a=>on(a,'click',e=>{e.preventDefault();a.classList.remove('burst');void a.offsetWidth;a.classList.add('burst');trip(a.hash.slice(1),a.textContent)}))}},
+{s:'v',n:'Menú desplegable',j:'ドロップダウン',w:'Submenús cortos: productos, cuenta, sucursales.',p:'Abre la lista de productos en un menú desplegable bajo su botón.',h:'popover + anchor positioning (polyfill de OddBird) o Floating UI.',t:'Toca «Productos ▾»: la flecha gira, el fondo se oscurece un poco y la lista se despliega desde arriba con sus opciones entrando una tras otra. Pasa el mouse: un resaltado rosado sigue a la opción. Elige «Plantas»: se pinta, la lista se desvanece y la pantalla pasa a Plantas. Esc o tocar fuera también la cierran.',r:['bot'],f(){C.fr.innerHTML=mini(H(`<nav class="nv"><button id="dd" class="ddb" aria-expanded="false">Productos <span class="car">▾</span></button><a href="#" id="pr">Precios</a></nav>`),PV);show('Inicio');const b=$('#dd'),sh=add('<div class="shade lite"></div>'),p=add(`<div class="pane dd d7" style="display:none;border-radius:14px;padding:6px;min-width:170px"><span class="hl"></span>${['Ramos','Arreglos','Plantas','Regalos'].map((x,i)=>`<a href="#" style="--i:${i}">${x}</a>`).join('')}</div>`),hl=p.firstElementChild;const set=(o,k=-1)=>{if(!o)ghost(p,k);sh.classList.toggle('on',o);if(o){hl.style.opacity=0;const r=b.getBoundingClientRect(),d=C.dev.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.left-d.left,d.width-178))+'px';p.style.top=r.bottom-d.top+6+'px'}p.style.display=o?'block':'none';b.setAttribute('aria-expanded',o)};on(b,'click',()=>set(p.style.display==='none'));on(sh,'click',()=>set(false));esc(()=>{if(p.style.display!=='none')set(false)});on(C.fr,'scroll',()=>{if(p.style.display!=='none')set(false)});p.querySelectorAll('a').forEach((a,i)=>{on(a,'pointerenter',()=>{hl.style.top=a.offsetTop+'px';hl.style.height=a.offsetHeight+'px';hl.style.opacity=1});on(a,'click',e=>{e.preventDefault();set(false,i);show(a.textContent)})});on(p,'pointerleave',()=>hl.style.opacity=0);on($('#pr'),'click',e=>{e.preventDefault();show('Precios')})}},
+{s:'v',n:'Búsqueda a pantalla completa',j:'全画面検索',w:'Catálogos grandes: botica, repuestos, carta de restaurante.',p:'El ícono de lupa abre una búsqueda a pantalla completa que muestra resultados mientras escribo.',h:'dialog + Fuse.js o FlexSearch; en sitios estáticos, Pagefind. Resultados con textContent.',t:'Toca la lupa: la búsqueda cubre la pantalla. Escribe «ro»: solo quedan los productos con «ro». Toca «Ramo de rosas»: se cierra y ves la página de ese producto.',r:['rest','bot','busq'],f(){C.fr.innerHTML=mini(H(`<button class="ib" id="sb" aria-label="Buscar">${I.sr}</button>`),PV);show('Inicio');const it=['Ramo de rosas','Ramo de girasoles','Rosas en caja','Orquídea blanca','Lirios rosados','Cactus pequeño','Tarjeta de regalo'];const o=add(`<div class="ov" style="display:none;background:var(--s);color:var(--si);padding:16px" role="dialog" aria-label="Buscar"><div style="display:flex;gap:8px"><input id="q" placeholder="Buscar en la tienda" autocomplete="off"><button class="ib" id="sx" aria-label="Cerrar" style="margin:0">${I.x}</button></div><ul class="res" id="rs"></ul></div>`);const q=$('#q'),rs=$('#rs'),x=()=>{o.style.display='none';$('#sb').focus({preventScroll:true})};const draw=()=>{const v=q.value.toLowerCase();rs.replaceChildren(...it.filter(t=>t.toLowerCase().includes(v)).map(t=>{const l=document.createElement('li');l.textContent=t;l.tabIndex=0;const go=()=>{x();show(t)};l.addEventListener('click',go);l.addEventListener('keydown',e=>{if(e.key==='Enter')go()});return l}))};on($('#sb'),'click',()=>{o.style.display='block';q.value='';draw();q.focus({preventScroll:true})});on($('#sx'),'click',x);on(q,'input',draw);esc(x)}},
+{s:'v',n:'Navegación flotante',j:'フローティングナビ',w:'Landing pages: al bajar, la barra se despega y flota.',p:'Al hacer scroll, que la navegación se convierta en una barra flotante redondeada con sombra.',h:'position:sticky + @container scroll-state(stuck:top) en Chromium; respaldo con una clase al pasar 40 px.',t:'Baja un poco: la cabecera se despega del borde, se redondea y queda flotando con sombra. Vuelve arriba: regresa a su lugar.',r:['landing'],f(){C.fr.innerHTML=mini(H(nav));const h=$('.h');on(C.fr,'scroll',()=>{const f=C.fr.scrollTop>40;Object.assign(h.style,f?{margin:'10px 6px',padding:'0 8px',gap:'4px',borderRadius:'16px',boxShadow:'0 10px 30px #0003',top:'10px',borderBottom:'0'}:{margin:'',padding:'',gap:'',borderRadius:'',boxShadow:'',top:'',borderBottom:''})})}},
+{s:'v',n:'Resaltar ubicación actual',j:'現在地のハイライト',w:'Siempre: el usuario debe saber dónde está.',p:'Resalta en el menú la página en la que estoy.',h:'aria-current="page" en el enlace activo y estilos sobre [aria-current].',t:'Toca «Plantas» en la cabecera: la pantalla cambia a la página Plantas (bloque verde) y «Plantas» queda en rosado en el menú. Toca «Envío»: cambia a la página azul y el rosado se mueve a «Envío».',r:['gest'],f(){C.fr.innerHTML=mini(H(nav),PV);const a=$$('.nv a');const sel=x=>{a.forEach(y=>y.removeAttribute('aria-current'));x.setAttribute('aria-current','page');show(x.textContent)};a.forEach(x=>on(x,'click',e=>{e.preventDefault();sel(x)}));sel(a[0])}},
+{s:'v',n:'Migas de pan',j:'パンくずリスト',w:'Páginas con dos o más niveles: categoría › producto.',p:'Pon migas de pan en las páginas internas, con su marcado para buscadores.',h:'nav aria-label con lista ordenada y JSON-LD BreadcrumbList para SEO.',t:'Estás en «Ramo de girasoles». Toca «Flores» en la fila Inicio › Flores › …: la pantalla pasa a la página Flores y las migas se acortan. Toca «Inicio» para volver al comienzo.',r:['bot'],f(){const l=['Inicio','Flores','Ramos','Ramo de girasoles'];const draw=n=>{C.fr.innerHTML=mini(H('')+`<nav aria-label="Migas de pan" style="padding:14px 18px 0;font-size:14px"><ol style="display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0">${l.slice(0,n).map((x,i)=>i<n-1?`<li><a href="#" data-n="${i+1}">${x}</a> ›</li>`:`<li aria-current="page" style="color:var(--pk);font-weight:600">${x}</li>`).join('')}</ol></nav>`,pg(l[n-1]));$$('[data-n]').forEach(a=>on(a,'click',e=>{e.preventDefault();draw(+a.dataset.n)}))};draw(4)}},
+{s:'v',n:'Volver arriba',j:'トップへ戻る',w:'Páginas largas, sobre todo en móvil.',p:'Pon un botón abajo a la derecha para volver arriba, que aparezca después de bajar.',h:'Botón + IntersectionObserver sobre el inicio de la página; aria-label.',t:'Baja hasta la mitad: aparece abajo a la derecha un botón rosado con una flecha. Tócalo: vuelves arriba.',r:['blog'],f(){C.fr.innerHTML=mini(H(nav));const b=add(`<button class="fab up" aria-label="Volver arriba" style="opacity:0;pointer-events:none;font-size:22px">↑</button>`);on(C.fr,'scroll',()=>{const o=C.fr.scrollTop>200;b.style.opacity=o?1:0;b.style.pointerEvents=o?'auto':'none';b.classList.toggle('on',o);b.style.setProperty('--p',Math.min(1,C.fr.scrollTop/Math.max(1,C.fr.scrollHeight-C.fr.clientHeight)).toFixed(3))});on(b,'click',()=>C.fr.scrollTo({top:0,behavior:'smooth'}))}},
+{s:'v',n:'Submenú que se abre y cierra',j:'サブメニューの開閉',w:'Menú móvil con subniveles.',p:'En el menú del móvil, que cada sección se abra y cierre con un + que gira a −, que solo una quede abierta y que el menú se cierre al elegir.',h:'Botón con aria-expanded y grid-template-rows de 0fr a 1fr para animar la altura; o details con el mismo name (acordeón nativo).',t:'Toca el botón de tres rayas: entra el menú. Toca el + de «Flores»: se abre su lista con las opciones entrando. Tócalo otra vez: se cierra. Abre «Eventos»: Flores se cierra solo. Toca «Bodas»: el menú se cierra y aparece la página Bodas.',r:['rest'],f(){C.fr.innerHTML=mini(H(hb),PV);show('Inicio');const G=[['Inicio',''],['Flores','Ramos,Rosas,Girasoles'],['Eventos','Bodas,Empresas'],['Ayuda','Envíos,Pagos']];const sh=add('<div class="shade"></div>'),p=add(`<nav class="drw" aria-label="Menú"><button class="ib x" aria-expanded="false" aria-label="Cerrar menú">${I.menu}</button>${G.map(([t,l],i)=>l?`<div class="grp" style="--i:${i}"><button class="gh" aria-expanded="false">${t}<i></i></button><div class="gb"><div>${l.split(',').map(x=>`<a href="#">${x}</a>`).join('')}</div></div></div>`:`<a href="#" style="--i:${i}">${t}</a>`).join('')}</nav>`);const b=$('.ib'),cx=p.querySelector('.x');p.inert=true;const set=o=>{p.classList.toggle('on',o);sh.classList.toggle('on',o);p.inert=!o;b.setAttribute('aria-expanded',o);setTimeout(()=>cx.setAttribute('aria-expanded',o),o?60:0);if(!o)b.focus({preventScroll:true})};const gs=[...p.querySelectorAll('.grp')];const og=g=>gs.forEach(x=>{const o=x===g&&!x.classList.contains('op');x.classList.toggle('op',o);x.querySelector('.gh').setAttribute('aria-expanded',o);x.querySelectorAll('.gb a').forEach(a=>a.tabIndex=o?0:-1)});og(null);gs.forEach(g=>on(g.querySelector('.gh'),'click',()=>og(g)));on(b,'click',()=>set(true));on(cx,'click',()=>set(false));on(sh,'click',()=>set(false));esc(()=>set(false));p.querySelectorAll('a').forEach(a=>on(a,'click',e=>{e.preventDefault();set(false);og(null);show(a.textContent)}))}},
+{s:'v',n:'Paleta de comandos',j:'コマンドパレット',w:'Apps de gestión: inventario, pedidos, compras.',p:'Agrega una paleta de comandos que se abra con Ctrl+K, con búsqueda y flechas para elegir.',h:'React: cmdk o kbar. Sin React: dialog + Fuse.js. Atajo Ctrl+K y Cmd+K.',t:'Toca «Buscar acción» o pulsa Ctrl+K: se oscurece la pantalla y sale un buscador. Escribe «stock», pulsa Enter o toca la opción: se cierra y aparece la página de esa acción.',r:['gest','bot','busq'],f(){C.fr.innerHTML=mini(H(`<button class="kbb" id="kb">Buscar acción <kbd>Ctrl K</kbd></button>`),PV);show('Inicio');const cm=['Nuevo pedido','Agregar producto','Ver stock bajo','Exportar a Excel','Ir a clientes','Cerrar caja'];const o=add(`<div class="shade"></div>`);const p=add(`<div class="pane" role="dialog" aria-label="Comandos" style="display:none;top:60px;left:12px;right:12px;border-radius:14px;padding:12px"><input id="ci" placeholder="Escribe una acción" autocomplete="off"><ul class="res" id="cr" role="listbox"></ul></div>`);const ci=$('#ci'),cr=$('#cr');let k=0,list=[];const pick=t=>{x();show(t)};const draw=()=>{const v=ci.value.toLowerCase();list=cm.filter(t=>t.toLowerCase().includes(v));k=Math.min(k,Math.max(0,list.length-1));cr.replaceChildren(...list.map((t,i)=>{const l=document.createElement('li');l.textContent=t;l.className=i===k?'on':'';l.setAttribute('role','option');l.addEventListener('click',()=>pick(t));return l}))};const op=()=>{o.classList.add('on');p.style.display='block';ci.value='';k=0;draw();ci.focus({preventScroll:true})},x=()=>{o.classList.remove('on');p.style.display='none'};on($('#kb'),'click',op);on(o,'click',x);on(document,'keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();op()}if(p.style.display!=='block')return;if(e.key==='Escape')x();if(e.key==='ArrowDown'){k=Math.min(k+1,list.length-1);draw();e.preventDefault()}if(e.key==='ArrowUp'){k=Math.max(k-1,0);draw();e.preventDefault()}if(e.key==='Enter'&&list[k])pick(list[k])});on(ci,'input',()=>{k=0;draw()})}},
+{s:'v',n:'Cambio de idioma',j:'言語切り替え',w:'Sitios para turistas o clientes de otros países.',p:'Agrega un selector de idioma ES / EN en la cabecera, con enlaces reales a cada versión.',h:'Enlaces a /en/ con hreflang y lang; nunca solo banderas.',t:'Toca «ES ▾» y elige English: el título y los nombres de todas las secciones pasan a inglés y el botón dice EN. Vuelve a Español con el mismo botón.',r:[],f(){const T={es:'Flores frescas cada mañana',en:'Fresh flowers every morning'};const draw=(l,sw)=>{C.fr.innerHTML=mini(H(`<nav class="nv"><button id="lb" aria-expanded="false">${l.toUpperCase()} ▾</button></nav>`),`<div lang="${l}"${sw?' class="swap"':''}><div class="mt">${T[l]}</div>${secs('',l)}</div>`);const b=$('#lb'),p=add(`<div class="pane dd" style="display:none;top:52px;right:10px;border-radius:12px;padding:6px"><a href="#" data-l="es" lang="es">Español</a><a href="#" data-l="en" lang="en">English</a></div>`);on(b,'click',()=>{const o=p.style.display==='none';p.style.display=o?'block':'none';b.setAttribute('aria-expanded',o)});p.querySelectorAll('a').forEach(a=>on(a,'click',e=>{e.preventDefault();p.remove();draw(a.dataset.l,1)}))};draw('es')}},
+{s:'v',n:'Menú a pantalla completa',j:'全画面メニュー',w:'Sitios de marca, restaurantes, floristerías.',p:'Para la marca, muestra el menú a pantalla completa con las opciones grandes entrando una tras otra.',h:'dialog a pantalla completa + transiciones escalonadas en CSS; GSAP o Motion si quieres más.',t:'Toca el botón de tres rayas: el menú cubre toda la pantalla y las opciones entran una tras otra. Toca «Plantas»: el menú se cierra y la página baja hasta el bloque verde de Plantas. La X o Esc también lo cierran.',r:['landing'],f(){C.fr.innerHTML=mini(H(hb));const o=add(`<div class="ov" role="dialog" aria-label="Menú" style="visibility:hidden"><button class="ib x" aria-label="Cerrar">${I.x}</button>${S.map(([id,t],i)=>`<a href="#${id}" style="--i:${i}">${t}</a>`).join('')}</div>`);const b=$('.ib'),x=()=>{o.classList.remove('on');setTimeout(()=>o.style.visibility='hidden',300);b.setAttribute('aria-expanded','false');b.focus({preventScroll:true})};on(b,'click',()=>{o.style.visibility='visible';requestAnimationFrame(()=>o.classList.add('on'));b.setAttribute('aria-expanded','true');o.querySelector('.x').focus({preventScroll:true})});on(o.querySelector('.x'),'click',x);o.querySelectorAll('a').forEach(a=>on(a,'click',e=>{e.preventDefault();x();goto(a.hash.slice(1))}));esc(x)}},
+{s:'e',n:'Cabecera que se encoge',w:'Portadas con logo grande.',p:'Que la cabecera se haga más baja y el logo más pequeño al bajar.',h:'animation-timeline: scroll() en CSS, o una clase al pasar 40 px.',t:'Baja un poco: la cabecera pasa de alta a baja y el logo se achica. Vuelve arriba: crece otra vez.',r:['landing'],f(){C.fr.innerHTML=mini(H(nav));const h=$('.h'),l=$('.lg');h.style.height='84px';l.style.fontSize='26px';h.classList.add('big');on(C.fr,'scroll',()=>{const s=C.fr.scrollTop>40;h.style.height=s?'52px':'84px';l.style.fontSize=s?'17px':'26px';h.classList.toggle('big',!s)})}},
+{s:'e',n:'Cabecera transparente que se vuelve sólida',w:'Portada con foto o video.',p:'Cabecera transparente sobre la foto de portada, que se vuelva sólida cuando paso la portada.',h:'IntersectionObserver sobre la portada.',t:'Al inicio la cabecera es transparente sobre la portada rosada. Baja hasta pasar la portada: se vuelve sólida.',r:['landing'],f(){C.fr.innerHTML=mini(H(nav),`<div class="hero" id="hero" style="margin-top:-56px;height:280px">Flores frescas cada mañana</div>`+secs());const h=$('.h');const set=t=>{h.style.background=t?'transparent':'';h.style.color=t?'#fff':'';h.style.borderBottomColor=t?'transparent':'';$('.lg').style.color=t?'#fff':''};set(true);const io=new IntersectionObserver(([e])=>set(e.intersectionRatio>.35),{root:C.fr,threshold:[0,.35,1]});C.obs.push(io);io.observe($('#hero'))}},
+{s:'e',n:'Barra de progreso de lectura',w:'Blogs, recetas, informes largos.',p:'Pon una barra fina arriba que muestre cuánto llevo leído.',h:'Sin JS: animation-timeline: scroll(root) sobre transform:scaleX.',t:'Baja dentro del cuadro: la línea rosada bajo la cabecera crece de izquierda a derecha según lo que llevas leído.',r:['blog'],f(){C.fr.innerHTML=mini(H(''),secs());const h=$('.h');h.insertAdjacentHTML('beforeend','<div style="position:absolute;left:0;right:0;bottom:-1px;height:5px;background:#f6d6e4"><div class="prog" id="pg" style="position:static;height:5px"></div></div>');const g=$('#pg');on(C.fr,'scroll',()=>{g.style.transform=`scaleX(${C.fr.scrollTop/(C.fr.scrollHeight-C.fr.clientHeight)})`})}},
+{s:'e',n:'Indicador deslizante',w:'Menús de pocas opciones que quieres que se sientan vivos.',p:'Que una píldora de color se estire como goma desde la opción actual hasta la nueva y se recoja sobre ella.',h:'Motion layoutId o View Transitions; React Bits Pill Nav y Gooey Nav.',t:'Toca «Plantas» en la cabecera: la píldora rosada se estira como una goma desde la opción actual hasta Plantas, se recoge sobre ella con un brillo y el texto se pone blanco; la pantalla pasa a la página Plantas.',r:['landing'],f(){C.fr.innerHTML=mini(H(`<nav class="nv" style="isolation:isolate"><span class="pill"></span>${lk()}</nav>`),PV);const a=$$('.nv a'),pl=$('.pill'),mv=x=>{const o=pl.offsetLeft,ow=pl.offsetWidth,n=x.offsetLeft,nw=x.offsetWidth;a.forEach(y=>{y.removeAttribute('aria-current');y.style.color=''});x.setAttribute('aria-current','page');pl.style.left=n+'px';pl.style.width=nw+'px';show(x.textContent);if(pl.animate&&ow&&o!==n&&!RM()){pl.classList.add('el');const L=Math.min(o,n),W=Math.max(o+ow,n+nw)-L,g='brightness(1)';pl.animate([{left:o+'px',width:ow+'px',top:'0px',height:'40px',filter:g},{left:L+'px',width:W+'px',top:'6px',height:'28px',filter:'brightness(1.15) saturate(1.3)',offset:.45},{left:n+'px',width:nw+'px',top:'-3px',height:'46px',filter:'brightness(1.3) saturate(1.5)',offset:.72},{left:n+'px',width:nw+'px',top:'0px',height:'40px',filter:g}],{duration:680,easing:'cubic-bezier(.55,0,.25,1)'});x.style.color='#fff';const dk=getComputedStyle(a.find(y=>y!==x)).color;x.animate([{color:dk},{color:dk,offset:.5},{color:'#fff',offset:.72},{color:'#fff'}],{duration:680})}else x.style.color='#fff'};a.forEach(x=>on(x,'click',e=>{e.preventDefault();mv(x)}));requestAnimationFrame(()=>mv(a[0]))}},
+{s:'e',n:'Pestañas de categoría pegadas',w:'Cartas de restaurante, catálogos de flores, repuestos por sistema.',p:'Pestañas de categorías pegadas arriba que sigan la sección visible y se centren solas.',h:'position:sticky + IntersectionObserver + scroll horizontal del contenedor de pestañas.',t:'Baja despacio: la pestaña de la sección visible se pinta, rebota y se centra sola. Toca una pestaña: un círculo del color de esa sección crece desde la pestaña y cubre la pantalla con su nombre, como pasar de página; al retirarse ya estás en esa sección y su texto entra en cascada.',r:['rest'],f(){C.fr.innerHTML=mini(H('')+`<div class="chips" role="tablist">${S.map(([id,t])=>`<button data-id="${id}" role="tab">${t}</button>`).join('')}</div>`);const ch=$('.chips'),b=$$('.chips button');const act=id=>b.forEach(x=>{const o=x.dataset.id===id;x.classList.toggle('on',o);x.setAttribute('aria-selected',o);if(o)ch.scrollTo({left:x.offsetLeft-(ch.clientWidth-x.offsetWidth)/2,behavior:'smooth'})});spy(act);b.forEach(x=>on(x,'click',()=>{const t=C.fr.querySelector('#'+x.dataset.id);wipe(COL[x.dataset.id],x.textContent,x,()=>{C.fr.scrollTo({top:t.offsetTop-110,behavior:'auto'});act(x.dataset.id);land(t)})}));act('ramos')}},
+{s:'e',n:'Hoja inferior',w:'Carrito, filtros o detalle en móvil.',p:'En móvil, el carrito sale como una hoja inferior que se puede arrastrar hacia abajo para cerrar.',h:'Vaul en React; sin React, dialog anclado abajo con arrastre por pointer events.',t:'Toca «Ver carrito»: se oscurece el fondo y sube una hoja desde abajo. Arrástrala por la rayita gris hacia abajo, toca fuera o pulsa Esc: baja y se cierra. «Pagar» la cierra con un aviso.',r:['rest'],f(){C.fr.innerHTML=mini(H(`<button class="nv" id="ct" style="margin-left:auto;background:var(--pk);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:600 14px Inter">Ver carrito (3)</button>`));const sh=add(`<div class="shade"></div>`),s=add(`<div class="pane sheet" role="dialog" aria-label="Carrito"><div class="grab"></div><h3>Tu carrito</h3>${['Ramo de rosas · S/ 85','Tarjeta · S/ 8','Envío · S/ 12'].map(x=>`<p style="margin:10px 0">${x}</p>`).join('')}<button id="pay" style="width:100%;background:var(--pk);color:#fff;border:0">Pagar S/ 105 (ejemplo)</button></div>`);const x=()=>{s.style.transform='';s.classList.remove('on');sh.classList.remove('on')};on($('#ct'),'click',()=>{s.classList.add('on');sh.classList.add('on')});on(sh,'click',x);esc(x);on($('#pay'),'click',()=>{x();ftoast('Pedido de ejemplo enviado')});let y0=null;const g=s.querySelector('.grab');on(g,'pointerdown',e=>{y0=e.clientY;g.setPointerCapture(e.pointerId);s.style.transition='none'});on(g,'pointermove',e=>{if(y0!==null)s.style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`});on(g,'pointerup',e=>{s.style.transition='';const d=e.clientY-y0;y0=null;d>80?x():s.style.transform=''})}},
+{s:'e',n:'Botón flotante con acciones',w:'La acción principal de una app: nuevo pedido, nuevo producto.',p:'Pon un botón flotante + que abra tres acciones rápidas con su nombre.',h:'popover + transiciones escalonadas en CSS.',t:'Toca el botón rosado +: el + gira hasta ser una ×, el botón se oscurece con una onda y tres acciones con su ícono de color salen disparadas desde el botón, una tras otra, y luego aparece su nombre. Toca «Nuevo pedido»: vuelven a entrar al botón y la pantalla pasa a Nuevo pedido.',r:['gest'],f(){C.fr.innerHTML=mini(H(''),PV);show('Inicio');const sh=add(`<div class="shade fsh"></div>`),b=add(`<button class="fab f2" aria-expanded="false" aria-label="Acciones"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>`);const IC=['<path d="M6 8h12l-1 12H7L6 8zM9 8V6a3 3 0 016 0v2"/>','<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>','<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M4 12h16"/>'],FC=['#e0115f','#7b3fe4','#0a84a8'];const fa=['Nuevo pedido','Nuevo cliente','Escanear código'].map((t,i)=>add(`<a href="#" class="fa f2" style="--i:${i};--d:${62+i*56}px;--c:${FC[i]};bottom:${84+i*56}px;text-decoration:none"><span>${t}</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[i]}</svg></i></a>`));const set=o=>{b.setAttribute('aria-expanded',o);sh.classList.toggle('on',o);fa.forEach(a=>a.classList.toggle('on',o))};on(sh,'click',()=>set(false));esc(()=>set(false));on(b,'click',()=>set(b.getAttribute('aria-expanded')!=='true'));fa.forEach(a=>on(a,'click',e=>{e.preventDefault();set(false);show(a.querySelector('span').textContent)}))}},
+{s:'e',n:'Barra lateral colapsable',w:'Paneles de inventario, compras y administración.',p:'Barra lateral que se colapse a solo íconos con un botón y recuerde cómo la dejé.',h:'shadcn Sidebar; sin React, aria-expanded + localStorage.',t:'Toca «Inventario» en la barra lateral: la pantalla pasa a Inventario y queda en rosado. Toca el botón de tres rayas: la barra se encoge a solo íconos y el contenido gana espacio.',r:['gest','bot'],f(){C.fr.innerHTML=`<nav class="rail" aria-label="Panel">${[['home','Inicio'],['box','Inventario'],['bag','Compras'],['chart','Reportes']].map(([i,t],k)=>`<a href="#" title="${t}" ${k?'':'aria-current="page"'}>${I[i]}<span>${t}</span></a>`).join('')}</nav><div class="mini" id="mc" style="margin-left:${C.dev.classList.contains('mob')?150:200}px;transition:margin .25s;min-width:0"><header class="h">${hb}<span class="lg">Panel</span></header>${PV}</div>`;show('Inicio');C.fr.style.overflowX='hidden';const r=$('.rail'),m=$('#mc'),b=$('.ib');b.style.marginLeft='0';b.setAttribute('aria-expanded','true');on(b,'click',()=>{const c=r.classList.toggle('c');m.style.marginLeft=c?'64px':(C.dev.classList.contains('mob')?'150px':'200px');b.setAttribute('aria-expanded',!c)});$$('.rail a').forEach(a=>on(a,'click',e=>{e.preventDefault();$$('.rail a').forEach(y=>y.removeAttribute('aria-current'));a.setAttribute('aria-current','page');show(a.textContent.trim())}))}},
+{s:'e',n:'Título grande que se colapsa',w:'Pantallas de app móvil (estilo iOS).',p:'Título grande al inicio de la pantalla que pase a la cabecera compacta al bajar.',h:'animation-timeline: scroll() sobre el título, o IntersectionObserver.',t:'Baja un poco: el título grande «Pedidos» se desvanece y aparece pequeño en la cabecera.',r:['gest'],f(){C.fr.innerHTML=mini(`<header class="h" style="justify-content:center"><b id="st" style="opacity:0">Pedidos</b></header><div class="mt" id="bt">Pedidos</div>`,secs());on(C.fr,'scroll',()=>{const y=C.fr.scrollTop;$('#st').style.opacity=y>40?1:0;$('#st').classList.toggle('on',y>40);$('.h').classList.toggle('pop',y>40);$('#bt').style.opacity=Math.max(0,1-y/50);$('#bt').style.transform='scale('+Math.max(.8,1-y/250)+')'})}},
+{s:'e',n:'Dock con aumento',w:'Portafolios y landing creativas.',p:'Barra tipo dock abajo que agrande el ícono que está bajo el cursor y sus vecinos.',h:'React Bits Dock o Magic UI Dock; sin React, pointermove + scale.',t:'En computadora, pasa el mouse por los íconos de abajo: el que está bajo el cursor y sus vecinos crecen. En el celular, desliza el dedo sobre la barra. Toca un ícono: la pantalla pasa a esa página.',r:['landing'],f(){C.fr.innerHTML=mini(H(''),PV);show('Inicio');const L=[['home','Inicio'],['bag','Pedidos'],['box','Catálogo'],['chart','Reportes'],['user','Cuenta']];const d=add(`<nav class="dock" aria-label="Accesos">${L.map(([i,t])=>`<button aria-label="${t}" title="${t}">${I[i]}</button>`).join('')}</nav>`),b=[...d.children];on(d,'pointermove',e=>b.forEach(x=>{const r=x.getBoundingClientRect(),k=Math.abs(e.clientX-(r.left+r.width/2));x.style.width=x.style.height=Math.round(44*(1+Math.max(0,.6-(k/120)*.6)))+'px'}));on(d,'pointerleave',()=>b.forEach(x=>x.style.width=x.style.height=''));b.forEach(x=>on(x,'click',()=>{b.forEach(y=>y.removeAttribute('aria-current'));x.setAttribute('aria-current','page');show(x.getAttribute('aria-label'))}));b[0].setAttribute('aria-current','page')}},
+{s:'e',n:'Menú contextual',w:'Filas de inventario o pedidos con acciones.',p:'Al hacer clic derecho o mantener pulsado un pedido, muestra un menú con Editar, Duplicar y Anular.',h:'Radix ContextMenu; sin React, contextmenu + pulsación larga de 500 ms + popover.',t:'En computadora, clic derecho sobre un pedido; en el celular, mantenlo pulsado medio segundo; o toca los tres puntos ⋯: el menú nace desde ese punto con sus íconos. «Anular» sacude el pedido y lo tacha con una línea roja que se dibuja; «Duplicar» deja caer una copia debajo; «Editar» le pone un pulso y un borde rosado.',r:['gest'],f(){C.fr.innerHTML=mini(H(''),'<div id="rows">'+['Pedido 101 · Rosas','Pedido 102 · Girasoles','Pedido 103 · Orquídea','Pedido 104 · Lirios'].map(x=>`<div class="row" tabindex="0"><span>${x}</span><span>⋯</span></div>`).join('')+'</div>');const MI=['<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>','<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>','<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>'];const m=add(`<div class="pane dd cm" role="menu" style="display:none;border-radius:12px;padding:6px;min-width:150px">${['Editar','Duplicar','Anular'].map((x,i)=>`<a href="#" role="menuitem" style="--i:${i}${x==='Anular'?';color:#c0392b':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MI[i]}</svg>${x}</a>`).join('')}</div>`);let cur=null,t;const hid=(k=-1)=>{ghost(m,k);m.style.display='none';$$('.row.sel').forEach(y=>y.classList.remove('sel'))};const show2=(x,y,r)=>{$$('.row.sel').forEach(y=>y.classList.remove('sel'));r.classList.add('sel');cur=r;const d=C.dev.getBoundingClientRect();m.style.left=Math.min(x-d.left,d.width-160)+'px';m.style.top=Math.min(y-d.top,d.height-130)+'px';m.style.display='block';m.classList.remove('cm');void m.offsetWidth;m.classList.add('cm');m.querySelector('a').focus({preventScroll:true})};const bind=r=>{on(r,'contextmenu',e=>{e.preventDefault();show2(e.clientX,e.clientY,r)});on(r,'pointerdown',e=>{t=setTimeout(()=>show2(e.clientX,e.clientY,r),500)});['pointerup','pointercancel','pointerleave'].forEach(v=>on(r,v,()=>clearTimeout(t)));on(r.lastElementChild,'click',e=>{clearTimeout(t);const b=e.target.getBoundingClientRect();show2(b.right-150,b.bottom,r)});on(r,'keydown',e=>{if(e.key==='Enter'){const b=r.getBoundingClientRect();show2(b.left+20,b.bottom,r)}})};$$('.row').forEach(bind);m.querySelectorAll('a').forEach((a,i)=>on(a,'click',e=>{e.preventDefault();hid(i);if(!cur)return;const k=a.textContent,n=cur.firstElementChild;if(k==='Anular'){n.style.textDecoration='line-through';cur.classList.remove('anu');void cur.offsetWidth;cur.classList.add('anu');cur.style.opacity=.55;ftoast('Anulado: '+n.textContent)}if(k==='Duplicar'){const c=cur.cloneNode(true);c.firstElementChild.textContent=n.textContent+' (copia)';c.style.opacity='';c.firstElementChild.style.textDecoration='';c.classList.remove('sel','anu','edt');c.style.background='';cur.after(c);c.classList.add('dup');bind(c);ftoast('Duplicado')}if(k==='Editar'){cur.classList.remove('edt');void cur.offsetWidth;cur.classList.add('edt');cur.style.background='color-mix(in srgb,var(--pk) 18%,transparent)';ftoast('Editando: '+n.textContent)}}));on(document,'click',e=>{if(!m.contains(e.target)&&!e.target.closest('.row'))hid()});esc(hid)}},
+{s:'e',n:'Isla flotante',w:'Landing moderna: navegación en píldora que cambia de tamaño.',p:'Pon la navegación en una píldora flotante al centro que se expanda al tocarla con efecto vidrio, el fondo apenas tintado para que se siga leyendo el contenido, y la opción elegida encendida con brillo.',h:'Motion layout o React Bits Card Nav; sin React, max-width con transición, backdrop-filter en la píldora (no en el fondo) y aria-current para la opción elegida.',t:'Toca «Menú» en la píldora oscura: se estira con vidrio, el fondo apenas se oscurece y el contenido se sigue leyendo, y los enlaces entran uno tras otro. Toca «Plantas»: se enciende en rosado, la página baja hasta Plantas y la isla se cierra. Ábrela otra vez: Plantas sigue resaltada.',r:['landing'],f(){C.fr.innerHTML=mini('',`<div class="hero" style="height:240px">Flores frescas cada mañana</div>`+secs());const sh=add('<div class="shade glass"></div>'),i=add(`<nav class="isl" aria-label="Principal"><b>Alba</b><span class="lk">${S.slice(0,4).map(([id,t],k)=>`<a href="#${id}" style="--i:${k}">${t}</a>`).join('')}</span><button aria-expanded="false">Menú</button></nav>`);const b=i.querySelector('button'),A=[...i.querySelectorAll('a')];const set=o=>{i.classList.toggle('on',o);sh.classList.toggle('on',o);b.setAttribute('aria-expanded',o);b.textContent=o?'Cerrar':'Menú'};const mark=id=>A.forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));on(b,'click',()=>set(!i.classList.contains('on')));on(sh,'click',()=>set(false));esc(()=>set(false));A.forEach(a=>on(a,'click',e=>{e.preventDefault();mark(a.hash.slice(1));goto(a.hash.slice(1));setTimeout(()=>set(false),700)}));spy(mark)}},
+{s:'e',n:'Menú con cinta en movimiento',w:'Landing de marca, floristerías, portafolios: un menú que se recuerda.',p:'Haz un menú a pantalla completa donde, al pasar el mouse o tocar una opción, entre una cinta de color desde el lado por donde llegó el cursor, con el nombre corriendo en bucle.',h:'Detecta el borde de entrada (arriba o abajo) con la posición del puntero; la cinta entra con translateY y el texto corre con un @keyframes translateX infinito. Idea de Codrops MarqueeMenu (MIT) y React Bits Flowing Menu.',t:'Toca el botón de tres rayas: el menú baja como una cortina. Pasa el mouse por «Plantas» entrando por arriba y luego por abajo: la cinta verde entra por ese mismo lado con la palabra corriendo. En el celular, toca «Plantas»: ves la cinta, el menú se cierra y la página baja hasta Plantas.',r:['landing','rest'],f(){C.fr.innerHTML=mini(H(hb));const o=add(`<nav class="mq" aria-label="Menú"><button class="ib x" aria-label="Cerrar">${I.x}</button>${S.map(([id,t],k)=>`<a href="#${id}" style="--i:${k};--c:${COL[id]}">${t}<span class="mqs" aria-hidden="true"><span class="mqt">${(t+' ✿ ').repeat(8)}</span></span></a>`).join('')}</nav>`);const b=$('.ib');o.inert=true;const set=v=>{o.classList.toggle('on',v);o.inert=!v;b.setAttribute('aria-expanded',v);if(v)setTimeout(()=>o.querySelector('a').focus({preventScroll:true}),500);else b.focus({preventScroll:true})};const mv=(a,e,inn)=>{const r=a.getBoundingClientRect(),top=e.clientY<r.top+r.height/2,s=a.querySelector('.mqs');if(inn){s.style.transition='none';s.style.transform=`translateY(${top?-101:101}%)`;s.offsetWidth;s.style.transition='transform .5s cubic-bezier(.2,0,0,1)';s.style.transform='none'}else{s.style.transform=`translateY(${top?-101:101}%)`}};o.querySelectorAll('a').forEach(a=>{on(a,'pointerenter',e=>mv(a,e,1));on(a,'pointerleave',e=>mv(a,e,0));on(a,'click',e=>{e.preventDefault();const s=a.querySelector('.mqs');if(s.style.transform!=='none'){s.style.transition='transform .5s cubic-bezier(.2,0,0,1)';s.style.transform='none'}setTimeout(()=>{set(false);goto(a.hash.slice(1))},550)})});on(b,'click',()=>set(true));on(o.querySelector('.x'),'click',()=>set(false));esc(()=>set(false))}},
+{s:'e',n:'Barra inferior que se oculta',w:'Apps con listas largas: más espacio al bajar.',p:'Que la barra inferior se esconda al bajar, vuelva al subir y también al tocar o acercar el mouse al borde de abajo.',h:'El mismo JS de la cabecera que se oculta, con translateY(100%), más una franja de 30 px abajo que la vuelve a mostrar.',t:'Baja dentro del cuadro: la barra de abajo se esconde y queda una rayita rosada. Toca la rayita o acerca el mouse al borde de abajo: la barra vuelve sin subir. Toca «Pedidos»: el ícono salta y queda marcado.',r:['rest'],f(){C.fr.innerHTML=mini(H(''))+bbar();const b=$('.bb'),e=add('<div class="edge b" role="button" aria-label="Mostrar la barra"><i></i></div>');const hide=v=>{b.classList.toggle('hideb',v);e.classList.toggle('on',v)};dir(d=>hide(d));const rev=()=>{if(!b.classList.contains('hideb'))return;hide(false);b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),700)};on(e,'pointerenter',rev);on(e,'pointerdown',rev);on(e,'click',rev);on(C.dev,'pointermove',v=>{if(v.pointerType==='mouse'&&C.dev.getBoundingClientRect().bottom-v.clientY<30)rev()});$$('.bb button').forEach(x=>on(x,'click',()=>{$$('.bb button').forEach(y=>y.removeAttribute('aria-current'));x.setAttribute('aria-current','page')}))}},
+{s:'e',n:'Buscador pegado',w:'Apps de pedidos y botica: buscar siempre a mano.',p:'Que el buscador quede pegado arriba al bajar.',h:'position:sticky;top:0 en el contenedor del buscador.',t:'Baja dentro del cuadro: el título se va, pero el buscador queda pegado arriba.',r:['rest','bot','busq'],f(){C.fr.innerHTML=mini(`<div class="mt">Florería Alba</div><div class="srch"><input placeholder="Buscar flores, ramos, regalos" aria-label="Buscar"></div>`);const sr=$('.srch');on(C.fr,'scroll',()=>sr.classList.toggle('stk',C.fr.scrollTop>sr.offsetTop-2))}},
+{s:'e',n:'Menú con revelado circular',w:'Marcas, floristerías, portafolios.',p:'Que el menú completo se abra como un círculo que crece desde el botón.',h:'clip-path: circle() con transición; respeta prefers-reduced-motion.',t:'Toca el botón de tres rayas: el menú se abre como un círculo que crece desde el botón. Toca «Plantas»: el menú se cierra y la página baja hasta el bloque verde de Plantas. La X o Esc también lo cierran.',r:['landing'],f(){C.fr.innerHTML=mini(H(hb));const c=add(`<div class="circ" role="dialog" aria-label="Menú"><button class="ib x" aria-label="Cerrar">${I.x}</button>${S.map(([id,t])=>`<a href="#${id}">${t}</a>`).join('')}</div>`);const b=$('.ib');const r=b.getBoundingClientRect(),d=C.dev.getBoundingClientRect();c.style.setProperty('--cx',r.left-d.left+22+'px');c.style.setProperty('--cy',r.top-d.top+22+'px');c.inert=true;const x=()=>{c.classList.remove('on');c.inert=true;b.setAttribute('aria-expanded','false');b.focus({preventScroll:true})};on(b,'click',()=>{c.inert=false;c.classList.add('on');b.setAttribute('aria-expanded','true');c.querySelector('.x').focus({preventScroll:true})});on(c.querySelector('.x'),'click',x);c.querySelectorAll('a').forEach(a=>on(a,'click',e=>{e.preventDefault();x();goto(a.hash.slice(1))}));esc(x)}},
+{s:'e',n:'Menú escalonado',w:'Menú completo o móvil con más vida.',p:'Que las opciones del menú entren una por una con un pequeño retraso entre cada una.',h:'CSS: transition-delay: calc(var(--i) * 40ms). React Bits Staggered Menu.',t:'Toca el botón de tres rayas: las opciones entran una por una. Toca «Plantas»: el menú se va y la página baja hasta el bloque verde de Plantas.',r:['landing'],f(){C.fr.innerHTML=mini(H(hb));const o=add(`<nav class="ov stg" style="top:56px;background:var(--s);color:var(--si);padding-top:16px;visibility:hidden" aria-label="Menú">${S.map(([id,t],i)=>`<a href="#${id}" style="--i:${i};color:var(--si)">${t}</a>`).join('')}</nav>`);const b=$('.ib');const set=op=>{if(op){o.style.visibility='visible';requestAnimationFrame(()=>o.classList.add('on'))}else{o.classList.remove('on');setTimeout(()=>o.style.visibility='hidden',500)}b.setAttribute('aria-expanded',op);b.innerHTML=op?I.x:I.menu};on(b,'click',()=>set(!o.classList.contains('on')));o.querySelectorAll('a').forEach(a=>on(a,'click',e=>{e.preventDefault();set(false);goto(a.hash.slice(1))}));esc(()=>set(false))}}
+];
+const R={busq:'Búsqueda',landing:'Landing llamativa',rest:'Restaurante, desayunos, floristería',bot:'Botica, repuestos',gest:'Gestión: inventario, pedidos',blog:'Blog o informe'};
+const F=[['all','Todos'],['busq','Búsqueda'],['v','Los 16 del video'],['e','17 que faltaban'],...Object.entries(R).filter(([k])=>k!=='busq')];
+const dev=document.getElementById('dev'),fr=document.getElementById('fr'),gr=document.getElementById('gr'),ft=document.getElementById('ft');
+let cur=0,filt='all';
+const toast=m=>{const t=document.getElementById('to');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){toast('No se pudo copiar; selecciona el texto')}};
+function run(i){
+ if(C){C.sig.abort();C.obs.forEach(o=>o.disconnect())}
+ [...dev.children].forEach(c=>c!==fr&&c.remove());fr.scrollTop=0;fr.innerHTML='';fr.style.overflowX='';
+ C={fr,dev,sig:new AbortController(),obs:[]};
+ const d=D[i];cur=i;
+ try{d.f()}catch(e){fr.textContent='Esta demo no cargó en tu navegador.'}
+ document.getElementById('iN').textContent=(i+1)+'. '+d.n;
+ document.getElementById('iJ').textContent=d.j?'En el video: '+d.j:'Agregado en esta investigación';
+ document.getElementById('iP').textContent=d.p;
+ document.getElementById('iW').textContent=d.w;
+ document.getElementById('iH').textContent=d.h;
+ document.getElementById('iT').textContent=d.t;
+ document.getElementById('iG').innerHTML=d.r.map(r=>`<span class="tag">${R[r]}</span>`).join('');
+ [...gr.children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+ try{localStorage.setItem('menus-cur',i)}catch(e){}
+}
+dev.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a,[role=tab],[role=menuitem],.row,.res li');if(!t||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=dev.getBoundingClientRect(),k=document.createElement('span');k.className='rip';k.style.left=e.clientX-r.left+'px';k.style.top=e.clientY-r.top+'px';dev.append(k);setTimeout(()=>k.remove(),520)});
+dev.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;e.preventDefault();const id=a.getAttribute('href').slice(1);if(id&&C.fr.querySelector('[id="'+id.replace(/["\\]/g,'')+'"]'))goto(id);else ftoast('Enlace de ejemplo: aquí iría a «'+a.textContent.trim()+'»')});
+gr.innerHTML=D.map((d,i)=>`<button class="it" data-i="${i}"><b>${i+1}</b><span>${d.n}</span></button>`).join('');
+ft.innerHTML=F.map(([k,t])=>`<button data-f="${k}" aria-pressed="${k==='all'}">${t}</button>`).join('');
+gr.addEventListener('click',e=>{const b=e.target.closest('.it');if(b){run(+b.dataset.i);(innerWidth<860?dev:document.querySelector('.stage')).scrollIntoView({behavior:'smooth',block:innerWidth<860?'center':'start'})}});
+ft.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;[...ft.children].forEach(x=>x.setAttribute('aria-pressed',x===b));[...gr.children].forEach((x,i)=>x.hidden=!(filt==='all'||D[i].s===filt||D[i].r.includes(filt)));const rc=document.getElementById('rc');rc.classList.toggle('on',!!R[filt]);if(R[filt])document.getElementById('rcT').textContent='Receta: '+R[filt]});
+document.getElementById('rcB').addEventListener('click',()=>copy(D.filter(d=>d.r.includes(filt)).map(d=>'- '+d.n+': '+d.p).join('\n')));
+document.getElementById('cp').addEventListener('click',()=>copy(D[cur].p));
+document.getElementById('pv').addEventListener('click',()=>run((cur+D.length-1)%D.length));
+document.getElementById('nx').addEventListener('click',()=>run((cur+1)%D.length));
+document.getElementById('bR').addEventListener('click',()=>run(cur));{let sl=false,rq;const tick=()=>{document.getAnimations().forEach(a=>{if(a.playbackRate!==.25)a.playbackRate=.25});rq=requestAnimationFrame(tick)};document.getElementById('bS').addEventListener('click',e=>{if(!document.getAnimations)return;sl=!sl;e.currentTarget.setAttribute('aria-pressed',sl);cancelAnimationFrame(rq);if(sl)tick();else document.getAnimations().forEach(a=>a.playbackRate=1)})};
+const bM=document.getElementById('bM'),bD=document.getElementById('bD');
+const sz=m=>{dev.classList.toggle('mob',m);bM.setAttribute('aria-pressed',m);bD.setAttribute('aria-pressed',!m);setTimeout(()=>run(cur),320)};
+bM.addEventListener('click',()=>sz(true));bD.addEventListener('click',()=>sz(false));
+let st=0;try{st=+localStorage.getItem('menus-cur')||0}catch(e){}
+run(st<D.length?st:0);
+}
+</script>
+</body>
+</html>
