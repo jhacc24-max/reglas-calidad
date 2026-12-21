@@ -21,6 +21,7 @@ markmap:
 - ⏳ Instalar en laptop Windows
 - ⏳ Instalar herramientas faltantes
 - 🔄 Agregar a iniciar-proyecto
+- 🔄 Vigía de tokens en este repo (PR borrador, 19-dic)
 ## Pruebas
 - ✅ 16 tipos de archivo en Linux (16-dic)
 - ⏳ Probar en Windows real

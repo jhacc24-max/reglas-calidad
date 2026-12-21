@@ -50,6 +50,7 @@ node_modules, dist, build, .git, vendor, Pods, .gradle, assets/public de Capacit
 - `mapa.md`: mapa mental del proyecto.
 - `reglas-generales/`: tus reglas de siempre (CLAUDE.md global, reglas por tipo de archivo) y bases de diseño (patrones de pantalla, movimiento, color, menús, informes), con su instalador `instalar-reglas.mjs`. Ver su README.
 - `probar-windows.ps1`: prueba en Windows con archivos de ejemplo.
+- `vigia-tokens/`: vigía de tokens (avisa y propone cómo gastar menos tokens). Se instala junto con este hook en un solo comando: ver `vigia-tokens/README.md`.
 
 ## Probado (16-dic-2026, Linux en la nube)
 TS, JS, HTML, CSS, JSON, Python, SQL, XML Android, VBA, Bash, YAML de GitHub Actions, Markdown, TOML, .bat y claves. Archivo limpio: sin salida. Sin herramientas: no falla. Instalar dos veces: no duplica. Quitar: deja settings como estaba.
