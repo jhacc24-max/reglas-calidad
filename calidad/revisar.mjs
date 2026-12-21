@@ -4,7 +4,8 @@
 // - Si está limpio no imprime nada (0 tokens). Si falta una herramienta, la salta.
 // - Arregla solo estilo/formato. En seguridad (claves) solo avisa y no toca nada.
 // - Anota cada error en un historial; si uno se repite, pide a Claude proponer una regla.
-// Modos: (sin args) PostToolUse | --global | --inicio | --doctor | --sincronizar | --archivo <ruta>
+// - Anota en bloqueos.jsonl por qué frenó a Claude (archivo, reglas, motivo; nunca la clave). Ver con --bloqueos.
+// Modos: (sin args) PostToolUse | --global | --inicio | --doctor | --bloqueos | --sincronizar | --archivo <ruta>
 // Sin dependencias: Node 18+. Funciona en Windows, Linux y macOS.
 
 import fs from 'node:fs';
@@ -359,6 +360,39 @@ function aprender(problemas, proyecto, cfg) {
   return avisos.slice(0, 2);
 }
 
+// Registro de bloqueos: una línea por cada vez que el hook frenó a Claude, con el motivo.
+// Nunca guarda contenido del archivo: las líneas de seguridad solo dicen dónde está la clave, no cuál es.
+function registrarBloqueo(res, ps, proyecto) {
+  const dir = dirDatos();
+  const f = path.join(dir, 'bloqueos.jsonl');
+  const fila = {
+    fecha: new Date().toISOString(), proyecto, archivo: res.rel, seguridad: res.seg.length > 0,
+    reglas: [...new Set([...ps.map((p) => p.regla), ...(res.seg.length ? ['seguridad:secreto'] : [])])].slice(0, 10),
+    motivo: [...res.seg, ...ps.map((p) => p.txt)].slice(0, 3).map((t) => t.replace(/https?:\/\/\S+/g, '').slice(0, 160)),
+  };
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.appendFileSync(f, JSON.stringify(fila) + '\n');
+    const filas = fs.readFileSync(f, 'utf8').split('\n').filter(Boolean);
+    if (filas.length > 600) fs.writeFileSync(f, filas.slice(-500).join('\n') + '\n');
+  } catch {}
+}
+
+function modoBloqueos() {
+  const f = path.join(dirDatos(), 'bloqueos.jsonl');
+  let filas = [];
+  try { filas = fs.readFileSync(f, 'utf8').split('\n').filter(Boolean); } catch {}
+  if (!filas.length) { console.log(`Sin bloqueos registrados (${f}).`); return; }
+  const out = [`Últimos bloqueos del hook de calidad (${f}):`];
+  for (const l of filas.slice(-20).reverse()) {
+    let x; try { x = JSON.parse(l); } catch { continue; }
+    const cuando = new Date(x.fecha).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
+    out.push(`- ${cuando} · ${x.proyecto} · ${x.archivo}${x.seguridad ? ' · SEGURIDAD' : ''}`);
+    for (const m of x.motivo || []) out.push(`    ${m}`);
+  }
+  console.log(out.join('\n'));
+}
+
 // ---------- Modos ----------
 function hashDir(d) {
   const h = crypto.createHash('sha1');
@@ -411,6 +445,7 @@ function modoDoctor(raiz) {
   let n = 0; try { n = fs.readdirSync(path.join(d, 'reglas')).filter((f) => /\.ya?ml$/.test(f)).length; } catch {}
   out.push(`\nReglas aprendidas: ${d ? `${n} en ${d}` : 'no hay carpeta reglas-central'}`);
   out.push(`Historial de errores: ${path.join(dirDatos(), 'historial.jsonl')}`);
+  out.push(`Por qué se bloqueó algo: ${path.join(dirDatos(), 'bloqueos.jsonl')} (ver con --bloqueos)`);
   out.push('Revisiones internas sin instalar nada: JSON, XML Android, VBA/Excel, .bat y claves básicas.');
   console.log(out.join('\n'));
 }
@@ -489,6 +524,7 @@ function salida(res, proyecto, cfg) {
     out.push(...res.seg.slice(0, 5));
   }
   out.push(...aprender([...ps, ...res.seg.map((s) => ({ regla: 'seguridad:secreto', txt: s }))], proyecto, cfg));
+  registrarBloqueo(res, ps, proyecto);
   process.stderr.write(out.join('\n') + '\n');
   return 2;
 }
@@ -497,7 +533,7 @@ function salida(res, proyecto, cfg) {
 function principal() {
   let entrada = {};
   const iArch = args.indexOf('--archivo');
-  if (iArch < 0 && !modo('--doctor') && !modo('--sincronizar')) {
+  if (iArch < 0 && !modo('--doctor') && !modo('--sincronizar') && !modo('--bloqueos')) {
     try { const t = fs.readFileSync(0, 'utf8'); if (t.trim()) entrada = JSON.parse(t); } catch {}
   }
   const cwd = entrada.cwd || process.cwd();
@@ -511,6 +547,7 @@ function principal() {
     if (existe(propia) && path.resolve(propia) !== path.resolve(ESTE_ARCHIVO)) return 0;
   }
   if (modo('--doctor')) { modoDoctor(raiz); return 0; }
+  if (modo('--bloqueos')) { modoBloqueos(); return 0; }
   if (modo('--sincronizar')) { modoSincronizar(raiz); return 0; }
   if (modo('--inicio')) { modoInicio(raiz); return 0; }
   if (!abs) return 0;

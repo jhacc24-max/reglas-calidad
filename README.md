@@ -48,6 +48,7 @@ node_modules, dist, build, .git, vendor, Pods, .gradle, assets/public de Capacit
 - `HERRAMIENTAS.md`: herramienta por lenguaje y cómo instalarla.
 - `iniciar-proyecto-cambio.md`: cambio para que los proyectos nuevos lo traigan solo.
 - `mapa.md`: mapa mental del proyecto.
+- `reglas-generales/`: tus reglas de siempre (CLAUDE.md global, reglas por tipo de archivo) y bases de diseño (patrones de pantalla, movimiento, color, menús, informes), con su instalador `instalar-reglas.mjs`. Ver su README.
 - `probar-windows.ps1`: prueba en Windows con archivos de ejemplo.
 
 ## Probado (16-dic-2026, Linux en la nube)

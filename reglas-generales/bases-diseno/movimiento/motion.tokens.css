@@ -1,0 +1,39 @@
+/* motion.tokens.css · capa 1: primitivas */
+:root{
+  --v-toque:100ms; --v-rapida:180ms; --v-base:300ms; --v-amplia:460ms; --v-escena:700ms;
+  --a-agua:cubic-bezier(.45,0,.2,1.15);
+  --a-petalo:cubic-bezier(.16,1,.3,1);
+  --a-resorte:cubic-bezier(.34,1.56,.64,1);        /* piezas hasta 48 px */
+  --a-resorte-medio:cubic-bezier(.3,1.25,.6,1);    /* tarjetas */
+  --a-resorte-pesado:cubic-bezier(.25,1.1,.5,1);   /* hojas y pantallas */
+  --a-papel:cubic-bezier(.65,0,.35,1);
+  --a-luz:cubic-bezier(.2,0,0,1);
+  --a-salida:cubic-bezier(.3,0,1,1);
+  --amp:1.25; --paso-lista:40ms; --paso-cascada:70ms;
+}
+:root[data-nivel="estandar"]{
+  --v-toque:85ms; --v-rapida:150ms; --v-base:255ms; --v-amplia:390ms; --v-escena:595ms;
+  --a-resorte:cubic-bezier(.3,1.25,.6,1); --amp:1;
+}
+@media (prefers-reduced-motion:reduce){
+  :root{ --v-toque:1ms; --v-rapida:1ms; --v-base:1ms; --v-amplia:1ms; --v-escena:1ms; --amp:0; }
+}
+
+/* capa 2: semánticas */
+:root{
+  --entrar:var(--v-amplia) var(--a-petalo);
+  --salir:calc(var(--v-amplia) * .65) var(--a-salida);
+  --mover:var(--v-base) var(--a-agua);
+  --responder:var(--v-toque) var(--a-luz);
+  --celebrar:var(--v-escena) var(--a-resorte);
+}
+
+/* capa 3: una receta de ejemplo */
+.hoja{ transform:translateY(calc(24px * var(--amp))); opacity:0; }
+.hoja[data-state="open"]{ transform:none; opacity:1; transition:transform var(--entrar),opacity var(--entrar); }
+.hoja[data-state="closed"]{ transition:transform var(--salir),opacity var(--salir); }
+
+/* carpetas sugeridas
+   motion/tokens.css     capas 1 y 2
+   motion/recetas/       un archivo por grupo: mov-a.css, mov-g.js …
+   07-MOTION-DESIGN.md   qué receta usa cada pantalla */

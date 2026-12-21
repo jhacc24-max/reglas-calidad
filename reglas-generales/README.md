@@ -1,0 +1,55 @@
+# Reglas generales de F para Claude Code
+
+Tus reglas de siempre, escritas una sola vez, para que no tengas que repetirlas en cada proyecto.
+Basado en la documentación oficial "How Claude remembers your project" (code.claude.com/docs/en/memory, leída el 19-dic-2026).
+
+## Capas (de lo que siempre carga a lo que carga solo cuando hace falta)
+| Capa | Dónde | Cuándo carga | Costo |
+|---|---|---|---|
+| Reglas generales | `CLAUDE.md` → `~/.claude/CLAUDE.md` (laptop) y `.claude/rules/generales/00-generales.md` (cada repo, para la nube) | Siempre, al abrir sesión | ~1.100 tokens por sesión |
+| Reglas por tipo de archivo | `rules/*.md` con `paths:` | Solo al leer o editar esos archivos (pantallas, SQL, Android, scripts de Windows, lectores) | ~200 tokens cada una, solo si se usan |
+| Bases de diseño | `bases-diseno/` → `~/.claude/bases-diseno/` y `.claude/bases-diseno/` de cada repo | La regla de diseño manda leer su índice al tocar pantallas; luego solo el archivo que hace falta | 0 hasta que se diseña |
+| Subagentes | `agents/` → `~/.claude/agents/` y `.claude/agents/` de cada repo: **revisor-seguridad** (sonnet, solo lee, recuerda lo de cada repo) y **probador** (haiku, corre pruebas y devuelve solo las fallas) | Solo cuando Claude los llama o se los pides ("usa el probador") | trabajan aparte; a la conversación llega solo el resumen |
+| Procedimientos largos | Skills (iniciar-proyecto, seguridad-apps, kit-documentos-base, lector-datos, reportes-excel…) | Solo cuando la tarea los necesita | 0 hasta que se usan |
+| Lo que se cumple sí o sí | Hooks y `permissions.deny` (hook de calidad, bloquear .env, vigía; plantilla base del repo reglas-calidad) | Fuera del modelo | 0 tokens si todo está bien |
+| Sesiones en Claude Duet | Tu memoria de claude.ai | Siempre | ya incluida |
+
+CLAUDE.md es una guía, no un candado: lo obligatorio (no leer .env, no borrar ramas) va en hooks y `deny`.
+
+## Instalar
+Laptop "eye" (PowerShell), cuando el repo reglas-calidad tenga esta carpeta:
+```powershell
+node "$HOME\.claude\calidad\repo\reglas-generales\instalar-reglas.mjs" global
+```
+- Agrega un bloque propio al final de `~/.claude/CLAUDE.md` (lo tuyo se respeta) y copia las reglas a `~/.claude/rules/generales/`.
+- Agrega `**/.claude/rules/generales/**` a `claudeMdExcludes` para no cargar dos veces las copias de los repos en la laptop.
+- Guarda respaldo `*.respaldo-reglas` antes de tocar un archivo. Repetirlo actualiza sin duplicar.
+
+Cada repo (para que la nube lo lea), y commit de `.claude/`:
+```powershell
+node "$HOME\.claude\calidad\repo\reglas-generales\instalar-reglas.mjs" repo <carpeta-del-repo>
+```
+Quitar: `... instalar-reglas.mjs quitar global` o `quitar repo <carpeta>`. Ver sin escribir: `--seco`.
+
+## Subagentes y pruebas sin preguntar
+- **revisor-seguridad**: revisa con ojos frescos claves, RLS, fotos privadas, pagos, webhooks, bots y dependencias, y entrega una lista por gravedad con archivo y línea. No tiene Write ni Edit; su Bash es para `git diff` y auditorías, y cualquier otro comando te pide permiso como siempre. Guarda en su memoria del repo lo que se repite.
+- **probador**: corre `scripts/check.sh`/`check.ps1` o las pruebas del proyecto y responde "Todo pasó" o "Fallaron N de M" con archivo:línea. Así la salida larga de las pruebas no se come tus tokens.
+- **Pruebas sin preguntar**: el instalador agrega a `permissions.allow` los comandos de `permisos-pruebas.json` (npm/pnpm/yarn test, vitest, jest, tsc --noEmit, pytest, gradlew test, check.sh/ps1, en Bash y PowerShell). Solo comprueban: no instalan, no publican, no borran. Al quitar, se sacan solo esos.
+- Si ya tienes un agente con el mismo nombre que no puso este instalador, no lo toca y te avisa.
+
+## Bases de diseño
+Tus artefactos que no estaban en el kit, pasados a archivos livianos: patrones de pantalla (índice + datos por código), lenguaje de movimiento (tokens CSS + resumen), sistema de color (generador `node bases-diseno/color/generar-colores.mjs "#2563EB" complementaria`), 33 comportamientos de menú e informes técnicos. Índice: `bases-diseno/README.md`. Las vistas HTML van a la laptop; a los repos solo si agregas `--con-vistas`.
+Para actualizarlas cuando cambies un artefacto: `python3 -I bases-diseno/herramientas/extraer.py <carpeta-con-los-html> bases-diseno`.
+
+## Revisar que cargó
+En una sesión nueva: `/context all` → "Memory files". Para buscar reglas viejas o que se contradicen: `/doctor prompt-audit`.
+
+## Registro de bloqueos del hook de calidad
+Cada vez que el hook frena a Claude, anota fecha, proyecto, archivo, reglas y el motivo en `bloqueos.jsonl` (junto al historial; en la nube en `/mnt/project-files/.calidad/`). Nunca guarda la clave: solo dónde está. Guarda los últimos 500.
+Ver los últimos 20: `node "$HOME\.claude\calidad\revisar.mjs" --bloqueos` (`--doctor` muestra dónde está el archivo).
+
+## Probado (21-dic-2026)
+Subagentes con frontmatter válido; instalar dos veces sin duplicar permisos (30 reglas); respeta un `probador.md` propio y tus otros permisos y ajustes; quitar global y repo deja todo como estaba. Hook: una clave falsa de Stripe quedó registrada como "posible clave secreta de Stripe" sin la clave; un JSON roto también; un archivo limpio no deja registro.
+
+## Probado (19-dic-2026, Linux, carpeta temporal)
+Instalar dos veces sin duplicar, copiar bases a laptop (con vistas) y a repo (sin vistas, 748 KB), generador de color por nombre y por código, respetar CLAUDE.md y settings.json existentes, copia por repo, quitar global y repo, modo seco, frontmatter `paths` válido. Falta: Windows real y una sesión real de Claude Code.

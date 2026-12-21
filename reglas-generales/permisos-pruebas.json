@@ -1,0 +1,16 @@
+{
+  "_nota": "Comandos de pruebas, lint y tipos que Claude Code corre sin preguntar. Solo comprueban; no instalan ni publican.",
+  "allow": [
+    "Bash(npm test *)", "Bash(npm run test *)", "Bash(npm run lint *)", "Bash(npm run typecheck *)",
+    "Bash(pnpm test *)", "Bash(pnpm run test *)", "Bash(pnpm run lint *)",
+    "Bash(yarn test *)", "Bash(yarn lint *)",
+    "Bash(npx vitest run *)", "Bash(npx jest *)", "Bash(npx tsc --noEmit *)",
+    "Bash(node --test *)",
+    "Bash(pytest *)", "Bash(python -m pytest *)", "Bash(python3 -m pytest *)",
+    "Bash(./gradlew test *)", "Bash(bash scripts/check.sh *)", "Bash(./scripts/check.sh *)",
+    "PowerShell(npm test *)", "PowerShell(npm run test *)", "PowerShell(npm run lint *)",
+    "PowerShell(pnpm test *)", "PowerShell(npx vitest run *)", "PowerShell(npx tsc --noEmit *)",
+    "PowerShell(pytest *)", "PowerShell(python -m pytest *)",
+    "PowerShell(.\\gradlew.bat test *)", "PowerShell(.\\scripts\\check.ps1 *)"
+  ]
+}
