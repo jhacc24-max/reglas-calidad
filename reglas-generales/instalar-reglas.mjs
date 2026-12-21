@@ -7,8 +7,10 @@
 //   Agrega --seco para ver qué haría sin escribir nada.
 //   Bases de diseño (bases-diseno/): la laptop recibe todo en ~/.claude/bases-diseno/; cada repo recibe .claude/bases-diseno/
 //   sin las vistas HTML (para no pesar), salvo que agregues --con-vistas.
-// Respeta lo que ya tengas: en ~/.claude/CLAUDE.md solo toca el bloque entre sus marcas,
-// y en settings.json solo agrega/quita su patrón en claudeMdExcludes.
+//   Subagentes (agents/): revisor-seguridad y probador, en ~/.claude/agents/ o <repo>/.claude/agents/.
+//   Pruebas sin preguntar: agrega a permissions.allow de settings.json los comandos de permisos-pruebas.json.
+// Respeta lo que ya tengas: en ~/.claude/CLAUDE.md solo toca el bloque entre sus marcas; en settings.json solo
+// agrega/quita su patrón en claudeMdExcludes y sus reglas de pruebas; en agents/ solo toca los archivos con su marca.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -66,34 +68,64 @@ function bloqueClaudeMd(quitar) {
   if (quitar && !txt.trim()) { if (!seco && fs.existsSync(f)) fs.unlinkSync(f); return; }
   escribir(f, txt);
 }
-function excluir(quitar) {
-  const f = path.join(home, 'settings.json');
+const MARCA = 'reglas-generales: archivo instalado';
+const PRUEBAS = JSON.parse(leer(path.join(AQUI, 'permisos-pruebas.json'))).allow;
+function ajustarSettings(f, quitar, conExcluir) {
   let s = {};
   if (fs.existsSync(f)) {
     try { s = JSON.parse(leer(f)); } catch { console.error(`No pude leer ${f} (JSON inválido). No lo toco.`); return; }
   }
-  const lista = new Set(s.claudeMdExcludes || []);
-  quitar ? lista.delete(EXCLUIR) : lista.add(EXCLUIR);
-  if (lista.size) s.claudeMdExcludes = [...lista]; else delete s.claudeMdExcludes;
+  if (conExcluir) {
+    const lista = new Set(s.claudeMdExcludes || []);
+    quitar ? lista.delete(EXCLUIR) : lista.add(EXCLUIR);
+    if (lista.size) s.claudeMdExcludes = [...lista]; else delete s.claudeMdExcludes;
+  }
+  const permisos = s.permissions || {};
+  const permitir = new Set(permisos.allow || []);
+  for (const r of PRUEBAS) quitar ? permitir.delete(r) : permitir.add(r);
+  if (permitir.size) permisos.allow = [...permitir]; else delete permisos.allow;
+  if (Object.keys(permisos).length) s.permissions = permisos; else delete s.permissions;
   if (quitar && !Object.keys(s).length) { if (!seco && fs.existsSync(f)) fs.unlinkSync(f); return; }
   escribir(f, JSON.stringify(s, null, 2) + '\n');
+}
+function agentes(destino, quitar) {
+  for (const a of fs.readdirSync(path.join(AQUI, 'agents')).filter((x) => x.endsWith('.md'))) {
+    const f = path.join(destino, a);
+    const existe = fs.existsSync(f);
+    if (existe && !leer(f).includes(MARCA)) { console.log(`No toco ${f}: no lo instaló este instalador.`); continue; }
+    if (!quitar) { escribir(f, leer(path.join(AQUI, 'agents', a))); continue; }
+    if (!existe) continue;
+    if (seco) { console.log(`(seco) borraría ${f}`); continue; }
+    fs.unlinkSync(f);
+    if (fs.existsSync(f + '.respaldo-reglas')) fs.unlinkSync(f + '.respaldo-reglas');
+  }
 }
 
 const [accion, a2, a3] = pos;
 if (accion === 'global') {
-  bloqueClaudeMd(false); copiarReglas(path.join(home, 'rules', 'generales'), false); excluir(false);
-  copiarBases(path.join(home, 'bases-diseno'), true);
-  console.log(`Listo: reglas generales y bases de diseño en ${home} (CLAUDE.md, rules/generales/, bases-diseno/).`);
+  bloqueClaudeMd(false); copiarReglas(path.join(home, 'rules', 'generales'), false);
+  ajustarSettings(path.join(home, 'settings.json'), false, true);
+  copiarBases(path.join(home, 'bases-diseno'), true); agentes(path.join(home, 'agents'), false);
+  console.log(`Listo: reglas, bases de diseño, subagentes y pruebas sin preguntar en ${home}.`);
 } else if (accion === 'repo' && a2) {
   copiarReglas(path.join(path.resolve(a2), '.claude', 'rules', 'generales'), true);
   copiarBases(path.join(path.resolve(a2), '.claude', 'bases-diseno'), conVistas);
-  console.log(`Listo: reglas y bases de diseño en ${path.resolve(a2)}/.claude/. Haz commit para que la nube las lea.`);
+  agentes(path.join(path.resolve(a2), '.claude', 'agents'), false);
+  ajustarSettings(path.join(path.resolve(a2), '.claude', 'settings.json'), false, false);
+  console.log(`Listo: reglas, bases de diseño, subagentes y pruebas sin preguntar en ${path.resolve(a2)}/.claude/. Haz commit para que la nube las lea.`);
 } else if (accion === 'quitar' && a2 === 'global') {
-  bloqueClaudeMd(true); borrarCarpeta(path.join(home, 'rules', 'generales')); borrarCarpeta(path.join(home, 'bases-diseno')); excluir(true);
+  bloqueClaudeMd(true); borrarCarpeta(path.join(home, 'rules', 'generales')); borrarCarpeta(path.join(home, 'bases-diseno'));
+  agentes(path.join(home, 'agents'), true); ajustarSettings(path.join(home, 'settings.json'), true, true);
   console.log('Quitadas las reglas generales de la laptop.');
 } else if (accion === 'quitar' && a2 === 'repo' && a3) {
   borrarCarpeta(path.join(path.resolve(a3), '.claude', 'rules', 'generales'));
   borrarCarpeta(path.join(path.resolve(a3), '.claude', 'bases-diseno'));
+  agentes(path.join(path.resolve(a3), '.claude', 'agents'), true);
+  ajustarSettings(path.join(path.resolve(a3), '.claude', 'settings.json'), true, false);
+  for (const d of ['agents', 'rules', '']) { // carpetas que quedaron vacías
+    const c = path.join(path.resolve(a3), '.claude', d);
+    if (!seco && fs.existsSync(c) && !fs.readdirSync(c).length) fs.rmdirSync(c);
+  }
   console.log('Quitadas las reglas generales del repo.');
 } else {
   console.log('Uso: node instalar-reglas.mjs global | repo <carpeta> [--con-vistas] | quitar global | quitar repo <carpeta> [--seco]');
