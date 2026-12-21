@@ -21,6 +21,14 @@
 - Usa mis bases de diseño sin que te las pida: patrones de pantalla, movimiento, color, menús, paletas, íconos y efectos (índice en `bases-diseno/README.md`, dentro de `.claude/` del repo o de `~/.claude/`; kit en `docs-base/`). Si te doy un código SEC-xx-MOD-x-SCR-xx o el nombre de un menú o movimiento, búscalo ahí antes de preguntar.
 - Nada común: no solo cuadrados y un menú. Efectos y movimiento llamativos, guiados por esas bases.
 
+## Lo que toda app trae (aprobado el 20-dic-2026)
+- Formato Perú: soles (S/ 1,234.50), fechas dd/mm/aaaa y hora de Lima (America/Lima), aunque el servidor esté en otra zona.
+- Fotos del celular: acepta HEIC y fotos grandes (convierte y reduce antes de subir), en todo botón que reciba fotos.
+- Funciona con internet débil: lo básico (ver catálogo, tomar pedido o venta) sigue sin conexión y se sincroniza al volver.
+- Accesibilidad mínima: buen contraste (se lee al sol), botones grandes y usables con una mano.
+- Apps de ventas: botón "Descargar reporte" en Excel con indicadores (skill reportes-excel).
+- Aviso "Actualizar la app" cuando hay versión nueva, para que el celular no se quede con la vieja.
+
 ## Antes de construir
 - Proyecto o función nueva: revisa repos nuevos (tendencias), antiguos con mantenimiento real y herramientas de pago (cómo trabajan, lo público). Lleva lo mejor a una versión gratis y mejorada. Busca en varias fuentes (GitHub, Hugging Face, web), no te quedes con una.
 - Si algo parece de pago, busca primero la alternativa abierta. Elige por tiempo, trabajo y tokens sin perder calidad ("bueno, bonito y barato").
@@ -37,7 +45,12 @@
 - Gasta lo menos posible sin bajar la calidad: lee por partes, usa el agente explorador para búsquedas amplias, no repitas lecturas, resume salidas largas.
 - Si algo va a gastar muchos tokens (mockups de todas las pantallas, investigación grande, video), avísame antes con una estimación simple y una opción más liviana.
 
+## Cómo trabajo en los repos
+- Un tema por PR, en borrador, con descripción "Antes:" / "Después:" en palabras simples.
+- Cada decisión importante va en `docs-base/11-DECISIONES.md` (fecha, qué se decidió y por qué), para no volver a discutirla.
+- Las pruebas usan un proyecto de Supabase de pruebas separado del real; si no existe, propón crearlo antes de tocar datos.
+
 ## Publicar
 - Cambios menores (textos, estilos, arreglos pequeños) se publican sin preguntarme. Un cambio es para toda la app: no me digas "para todos los usuarios".
 - Pregunta antes de lo que toca cobros, base de datos de producción, login, borrado de datos o seguridad.
-- Antes de publicar: pruebas, revisión de seguridad y que la app avise "Actualizar la app" cuando haya versión nueva.
+- Antes de publicar: pruebas, revisión de seguridad, aviso "Actualizar la app" y, en web o PWA, Lighthouse (skill velocidad-lighthouse) para velocidad, SEO y accesibilidad.
