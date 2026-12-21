@@ -1,8 +1,10 @@
-# Prueba del hook de calidad en Windows. Crea archivos de ejemplo en una carpeta temporal y revisa cada uno.
+﻿# Prueba del hook de calidad en Windows. Crea archivos de ejemplo en una carpeta temporal y revisa cada uno.
 # Uso (PowerShell): powershell -ExecutionPolicy Bypass -File "$HOME\.claude\calidad\repo\probar-windows.ps1"
 $d = Join-Path $env:TEMP 'prueba-calidad'
 New-Item -ItemType Directory -Force $d | Out-Null
 Set-Location $d
+# La prueba guarda su historial aparte, para no contar como errores repetidos tuyos.
+$env:CALIDAD_DATOS = Join-Path $d '.datos'
 if (-not (Test-Path .git)) { git init -q }
 Set-Content a.ts 'const x = 1'
 Set-Content a.kt 'fun main() { val x=1 }'
@@ -18,3 +20,4 @@ foreach ($f in 'a.ts','a.kt','A.java','s.ps1','Dockerfile','p.cs','m.bas') {
   "rc=$LASTEXITCODE (0 = limpio o herramienta faltante, 2 = encontró algo)"
 }
 "Herramientas:"; node $h --doctor
+if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { "Para revisar PowerShell falta: Install-Module PSScriptAnalyzer -Scope CurrentUser" }
