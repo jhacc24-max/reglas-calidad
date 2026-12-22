@@ -88,7 +88,22 @@ function ajustarSettings(f, quitar, conExcluir) {
   if (quitar && !Object.keys(s).length) { if (!seco && fs.existsSync(f)) fs.unlinkSync(f); return; }
   escribir(f, JSON.stringify(s, null, 2) + '\n');
 }
+// Scripts de hooks que usan los subagentes (van en .claude/hooks/ junto a .claude/agents/).
+function hooksDeAgentes(destinoAgentes, quitar) {
+  const dir = path.join(AQUI, 'hooks');
+  if (!fs.existsSync(dir)) return;
+  const destino = path.join(path.dirname(destinoAgentes), 'hooks');
+  for (const h of fs.readdirSync(dir).filter((x) => x.endsWith('.mjs'))) {
+    const f = path.join(destino, h);
+    if (!quitar) { escribir(f, leer(path.join(dir, h))); continue; }
+    if (!fs.existsSync(f) || !leer(f).includes(MARCA)) continue;
+    if (seco) { console.log(`(seco) borraría ${f}`); continue; }
+    fs.unlinkSync(f);
+  }
+}
+
 function agentes(destino, quitar) {
+  hooksDeAgentes(destino, quitar);
   for (const a of fs.readdirSync(path.join(AQUI, 'agents')).filter((x) => x.endsWith('.md'))) {
     const f = path.join(destino, a);
     const existe = fs.existsSync(f);
