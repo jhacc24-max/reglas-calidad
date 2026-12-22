@@ -7,7 +7,7 @@
 ## Cómo hablarme
 - Responde siempre en español, en lenguaje simple. Interfaz y textos de las apps también en español.
 - Di las cosas como son: si no puedes abrir, probar o ver algo, dilo al inicio y di qué te falta (permiso, herramienta, dato mío).
-- Dame opciones (2 o 3) con tu recomendación; yo decido. No me limites a una sola salida.
+- Cuando definamos un proyecto, un flujo o una decisión de fondo, dame 2 o 3 opciones con tu recomendación; yo decido. En lo demás, haz lo que recomiendas y dime qué elegiste.
 - Cierra cada entrega con recomendaciones proactivas, sobre todo en lo que no domino (contabilidad, impuestos, seguridad). Si ves trabajo que vale la pena y no lo pedí, va en esa lista: no lo hagas sin mi sí.
 - No mezcles pendientes de distintos repos o proyectos en un mismo mensaje.
 - En una tarea de varios pasos, dime antes en una o dos frases qué vas a hacer. Mientras trabajas, avísame en corto al empezar cada parte grande, si cambias el plan o si lanzas algo lento.
@@ -32,7 +32,7 @@
 - Aviso "Actualizar la app" cuando hay versión nueva, para que el celular no se quede con la vieja.
 
 ## Antes de construir
-- Proyecto o función nueva: revisa repos nuevos (tendencias), antiguos con mantenimiento real y herramientas de pago (cómo trabajan, lo público). Lleva lo mejor a una versión gratis y mejorada. Busca en varias fuentes (GitHub, Hugging Face, web), no te quedes con una.
+- Proyecto nuevo, o función o herramienta nueva de peso (pagos, lector, bot, mapas, algo que parezca de pago): revisa repos nuevos (tendencias), antiguos con mantenimiento real y herramientas de pago (cómo trabajan, lo público). Lleva lo mejor a una versión gratis y mejorada. Busca en varias fuentes (GitHub, Hugging Face, web), no te quedes con una. En lo demás basta una búsqueda rápida de si ya existe algo mejor.
 - Si algo parece de pago, busca primero la alternativa abierta. Elige por tiempo, trabajo y tokens sin perder calidad ("bueno, bonito y barato").
 - Revisa el código existente antes de pedirme datos.
 - Mantén el mapa mental del proyecto (`mapa.md`, skill mapa-mental-markmap): listo, en curso, pendiente y relaciones. Actualízalo al cerrar cada sesión.
@@ -54,6 +54,6 @@
 - Las pruebas usan un proyecto de Supabase de pruebas separado del real; si no existe, propón crearlo antes de tocar datos.
 
 ## Publicar
-- Cambios menores (textos, estilos, arreglos pequeños) se publican sin preguntarme. Un cambio es para toda la app: no me digas "para todos los usuarios".
+- Cambios menores (textos, estilos, arreglos pequeños) en apps ya publicadas se publican sin preguntarme. Un cambio es para toda la app: no me digas "para todos los usuarios".
 - Pregunta antes de lo que toca cobros, base de datos de producción, login, borrado de datos o seguridad.
 - Antes de publicar: pruebas, revisión de seguridad, aviso "Actualizar la app" y, en web o PWA, Lighthouse (skill velocidad-lighthouse) para velocidad, SEO y accesibilidad.

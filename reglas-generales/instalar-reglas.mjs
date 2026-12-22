@@ -92,7 +92,10 @@ function agentes(destino, quitar) {
   for (const a of fs.readdirSync(path.join(AQUI, 'agents')).filter((x) => x.endsWith('.md'))) {
     const f = path.join(destino, a);
     const existe = fs.existsSync(f);
-    if (existe && !leer(f).includes(MARCA)) { console.log(`No toco ${f}: no lo instaló este instalador.`); continue; }
+    // La copia corta que dejaba la skill iniciar-proyecto se reemplaza (con respaldo) por la versión completa.
+    const copiaCorta = existe && a === 'revisor-seguridad.md' && leer(f).includes('Eres un revisor de seguridad. Solo lees; no modificas archivos.');
+    if (existe && !copiaCorta && !leer(f).includes(MARCA)) { console.log(`No toco ${f}: no lo instaló este instalador.`); continue; }
+    if (copiaCorta && quitar) continue;
     if (!quitar) { escribir(f, leer(path.join(AQUI, 'agents', a))); continue; }
     if (!existe) continue;
     if (seco) { console.log(`(seco) borraría ${f}`); continue; }

@@ -9,7 +9,7 @@ Basado en la documentación oficial "How Claude remembers your project" (code.cl
 | Reglas generales | `CLAUDE.md` → `~/.claude/CLAUDE.md` (laptop) y `.claude/rules/generales/00-generales.md` (cada repo, para la nube) | Siempre, al abrir sesión | ~1.500 tokens por sesión |
 | Reglas por tipo de archivo | `rules/*.md` con `paths:` | Solo al leer o editar esos archivos (pantallas, SQL, Android, scripts de Windows, lectores) | ~200 tokens cada una, solo si se usan |
 | Bases de diseño | `bases-diseno/` → `~/.claude/bases-diseno/` y `.claude/bases-diseno/` de cada repo | La regla de diseño manda leer su índice al tocar pantallas; luego solo el archivo que hace falta | 0 hasta que se diseña |
-| Subagentes | `agents/` → `~/.claude/agents/` y `.claude/agents/` de cada repo: **revisor-seguridad** (sonnet con esfuerzo alto, solo lee, recuerda lo de cada repo) y **probador** (haiku, corre pruebas y devuelve solo las fallas) | Solo cuando Claude los llama o se los pides ("usa el probador") | trabajan aparte; a la conversación llega solo el resumen |
+| Subagentes | `agents/` → `~/.claude/agents/` y `.claude/agents/` de cada repo: **revisor-seguridad** (sonnet con esfuerzo alto, solo lee; lo que se repite queda en `mapa.md` y `.seguridad/`) y **probador** (haiku, corre pruebas y devuelve solo las fallas) | Solo cuando Claude los llama o se los pides ("usa el probador") | trabajan aparte; a la conversación llega solo el resumen |
 | Procedimientos largos | Skills (iniciar-proyecto, seguridad-apps, kit-documentos-base, lector-datos, reportes-excel…) | Solo cuando la tarea los necesita | 0 hasta que se usan |
 | Lo que se cumple sí o sí | Hooks y `permissions.deny` (hook de calidad, bloquear .env, vigía; plantilla base del repo reglas-calidad) | Fuera del modelo | 0 tokens si todo está bien |
 | Sesiones en Claude Duet | Tu memoria de claude.ai | Siempre | ya incluida |
@@ -32,7 +32,7 @@ node "$HOME\.claude\calidad\repo\reglas-generales\instalar-reglas.mjs" repo <car
 Quitar: `... instalar-reglas.mjs quitar global` o `quitar repo <carpeta>`. Ver sin escribir: `--seco`.
 
 ## Subagentes y pruebas sin preguntar
-- **revisor-seguridad**: revisa con ojos frescos claves, RLS, fotos privadas, pagos, webhooks, bots y dependencias, y entrega una lista por gravedad con archivo y línea. No tiene Write ni Edit; su Bash es para `git diff` y auditorías, y cualquier otro comando te pide permiso como siempre. Guarda en su memoria del repo lo que se repite.
+- **revisor-seguridad**: revisa con ojos frescos claves, RLS, fotos privadas, pagos, webhooks, bots y dependencias, y entrega una lista por gravedad con archivo y línea. No tiene Write ni Edit; su Bash es para `git diff` y auditorías, y cualquier otro comando te pide permiso como siempre. Lee `.seguridad/` y la rama Seguridad del mapa para no repetir hallazgos, y cierra con "Para anotar" lo que se repite. Reemplaza, con respaldo, la copia corta que dejaba iniciar-proyecto.
 - **probador**: corre `scripts/check.sh`/`check.ps1` o las pruebas del proyecto y responde "Todo pasó" o "Fallaron N de M" con archivo:línea. Así la salida larga de las pruebas no se come tus tokens.
 - **Pruebas sin preguntar**: el instalador agrega a `permissions.allow` los comandos de `permisos-pruebas.json` (npm/pnpm/yarn test, vitest, jest, tsc --noEmit, pytest, gradlew test, check.sh/ps1, en Bash y PowerShell). Solo comprueban: no instalan, no publican, no borran. Al quitar, se sacan solo esos.
 - Si ya tienes un agente con el mismo nombre que no puso este instalador, no lo toca y te avisa.
