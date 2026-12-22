@@ -88,11 +88,29 @@ function ajustarSettings(f, quitar, conExcluir) {
   if (quitar && !Object.keys(s).length) { if (!seco && fs.existsSync(f)) fs.unlinkSync(f); return; }
   escribir(f, JSON.stringify(s, null, 2) + '\n');
 }
+// Scripts de hooks que usan los subagentes (van en .claude/hooks/ junto a .claude/agents/).
+function hooksDeAgentes(destinoAgentes, quitar) {
+  const dir = path.join(AQUI, 'hooks');
+  if (!fs.existsSync(dir)) return;
+  const destino = path.join(path.dirname(destinoAgentes), 'hooks');
+  for (const h of fs.readdirSync(dir).filter((x) => x.endsWith('.mjs'))) {
+    const f = path.join(destino, h);
+    if (!quitar) { escribir(f, leer(path.join(dir, h))); continue; }
+    if (!fs.existsSync(f) || !leer(f).includes(MARCA)) continue;
+    if (seco) { console.log(`(seco) borraría ${f}`); continue; }
+    fs.unlinkSync(f);
+  }
+}
+
 function agentes(destino, quitar) {
+  hooksDeAgentes(destino, quitar);
   for (const a of fs.readdirSync(path.join(AQUI, 'agents')).filter((x) => x.endsWith('.md'))) {
     const f = path.join(destino, a);
     const existe = fs.existsSync(f);
-    if (existe && !leer(f).includes(MARCA)) { console.log(`No toco ${f}: no lo instaló este instalador.`); continue; }
+    // La copia corta que dejaba la skill iniciar-proyecto se reemplaza (con respaldo) por la versión completa.
+    const copiaCorta = existe && a === 'revisor-seguridad.md' && leer(f).includes('Eres un revisor de seguridad. Solo lees; no modificas archivos.');
+    if (existe && !copiaCorta && !leer(f).includes(MARCA)) { console.log(`No toco ${f}: no lo instaló este instalador.`); continue; }
+    if (copiaCorta && quitar) continue;
     if (!quitar) { escribir(f, leer(path.join(AQUI, 'agents', a))); continue; }
     if (!existe) continue;
     if (seco) { console.log(`(seco) borraría ${f}`); continue; }
