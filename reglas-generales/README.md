@@ -6,10 +6,10 @@ Basado en la documentación oficial "How Claude remembers your project" (code.cl
 ## Capas (de lo que siempre carga a lo que carga solo cuando hace falta)
 | Capa | Dónde | Cuándo carga | Costo |
 |---|---|---|---|
-| Reglas generales | `CLAUDE.md` → `~/.claude/CLAUDE.md` (laptop) y `.claude/rules/generales/00-generales.md` (cada repo, para la nube) | Siempre, al abrir sesión | ~1.300 tokens por sesión |
+| Reglas generales | `CLAUDE.md` → `~/.claude/CLAUDE.md` (laptop) y `.claude/rules/generales/00-generales.md` (cada repo, para la nube) | Siempre, al abrir sesión | ~1.500 tokens por sesión |
 | Reglas por tipo de archivo | `rules/*.md` con `paths:` | Solo al leer o editar esos archivos (pantallas, SQL, Android, scripts de Windows, lectores) | ~200 tokens cada una, solo si se usan |
 | Bases de diseño | `bases-diseno/` → `~/.claude/bases-diseno/` y `.claude/bases-diseno/` de cada repo | La regla de diseño manda leer su índice al tocar pantallas; luego solo el archivo que hace falta | 0 hasta que se diseña |
-| Subagentes | `agents/` → `~/.claude/agents/` y `.claude/agents/` de cada repo: **revisor-seguridad** (sonnet, solo lee, recuerda lo de cada repo) y **probador** (haiku, corre pruebas y devuelve solo las fallas) | Solo cuando Claude los llama o se los pides ("usa el probador") | trabajan aparte; a la conversación llega solo el resumen |
+| Subagentes | `agents/` → `~/.claude/agents/` y `.claude/agents/` de cada repo: **revisor-seguridad** (sonnet con esfuerzo alto, solo lee, recuerda lo de cada repo) y **probador** (haiku, corre pruebas y devuelve solo las fallas) | Solo cuando Claude los llama o se los pides ("usa el probador") | trabajan aparte; a la conversación llega solo el resumen |
 | Procedimientos largos | Skills (iniciar-proyecto, seguridad-apps, kit-documentos-base, lector-datos, reportes-excel…) | Solo cuando la tarea los necesita | 0 hasta que se usan |
 | Lo que se cumple sí o sí | Hooks y `permissions.deny` (hook de calidad, bloquear .env, vigía; plantilla base del repo reglas-calidad) | Fuera del modelo | 0 tokens si todo está bien |
 | Sesiones en Claude Duet | Tu memoria de claude.ai | Siempre | ya incluida |

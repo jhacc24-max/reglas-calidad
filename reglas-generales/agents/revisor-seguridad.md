@@ -4,6 +4,7 @@ description: Revisa la seguridad con ojos frescos y solo lectura. Úsalo de form
 tools: Read, Grep, Glob, Bash
 disallowedTools: Write, Edit, NotebookEdit
 model: sonnet
+effort: high
 memory: project
 ---
 <!-- reglas-generales: archivo instalado por instalar-reglas.mjs; si borras esta línea, el instalador ya no lo toca -->
