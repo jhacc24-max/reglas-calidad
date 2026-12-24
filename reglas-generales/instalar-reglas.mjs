@@ -9,6 +9,8 @@
 //   sin las vistas HTML (para no pesar), salvo que agregues --con-vistas.
 //   Subagentes (agents/): revisor-seguridad y probador, en ~/.claude/agents/ o <repo>/.claude/agents/.
 //   Pruebas sin preguntar: agrega a permissions.allow de settings.json los comandos de permisos-pruebas.json.
+//   Modern Web Guidance (web-moderna.json): activa el plugin de Google en settings.json, deja correr sus consultas
+//   sin preguntar, pone la regla rules/web-moderna.md y apaga su telemetría con .mwgrc (laptop: ~/.mwgrc).
 // Respeta lo que ya tengas: en ~/.claude/CLAUDE.md solo toca el bloque entre sus marcas; en settings.json solo
 // agrega/quita su patrón en claudeMdExcludes y sus reglas de pruebas; en agents/ solo toca los archivos con su marca.
 import fs from 'node:fs';
@@ -70,6 +72,7 @@ function bloqueClaudeMd(quitar) {
 }
 const MARCA = 'reglas-generales: archivo instalado';
 const PRUEBAS = JSON.parse(leer(path.join(AQUI, 'permisos-pruebas.json'))).allow;
+const WEB = JSON.parse(leer(path.join(AQUI, 'web-moderna.json')));
 function ajustarSettings(f, quitar, conExcluir) {
   let s = {};
   if (fs.existsSync(f)) {
@@ -82,12 +85,36 @@ function ajustarSettings(f, quitar, conExcluir) {
   }
   const permisos = s.permissions || {};
   const permitir = new Set(permisos.allow || []);
-  for (const r of PRUEBAS) quitar ? permitir.delete(r) : permitir.add(r);
+  for (const r of [...PRUEBAS, ...WEB.allow]) quitar ? permitir.delete(r) : permitir.add(r);
   if (permitir.size) permisos.allow = [...permitir]; else delete permisos.allow;
   if (Object.keys(permisos).length) s.permissions = permisos; else delete s.permissions;
+  // Modern Web Guidance: conoce el marketplace de Google y activa el plugin. Si lo apagaste a mano (false), no lo prende.
+  const mercados = s.extraKnownMarketplaces || {};
+  const plugins = s.enabledPlugins || {};
+  if (quitar) { delete mercados[WEB.marketplace.nombre]; delete plugins[WEB.plugin]; }
+  else {
+    mercados[WEB.marketplace.nombre] ??= { source: WEB.marketplace.source };
+    if (plugins[WEB.plugin] !== false) plugins[WEB.plugin] = true;
+  }
+  if (Object.keys(mercados).length) s.extraKnownMarketplaces = mercados; else delete s.extraKnownMarketplaces;
+  if (Object.keys(plugins).length) s.enabledPlugins = plugins; else delete s.enabledPlugins;
   if (quitar && !Object.keys(s).length) { if (!seco && fs.existsSync(f)) fs.unlinkSync(f); return; }
   escribir(f, JSON.stringify(s, null, 2) + '\n');
 }
+// Apaga la telemetría de Modern Web Guidance en <carpeta>/.mwgrc. Solo agrega la clave si falta; respeta lo demás.
+// Al quitar no se toca: dejar la telemetría apagada no hace daño.
+function mwgrc(carpeta) {
+  const f = path.join(carpeta, '.mwgrc');
+  let c = {};
+  if (fs.existsSync(f)) {
+    try { c = JSON.parse(leer(f) || '{}'); } catch { console.error(`No pude leer ${f} (JSON inválido). No lo toco.`); return; }
+  }
+  if ('telemetry' in c) return;
+  c.telemetry = false;
+  if (seco) return console.log(`(seco) escribiría ${f}`);
+  fs.writeFileSync(f, JSON.stringify(c, null, 2) + '\n');
+}
+
 // Scripts de hooks que usan los subagentes (van en .claude/hooks/ junto a .claude/agents/).
 function hooksDeAgentes(destinoAgentes, quitar) {
   const dir = path.join(AQUI, 'hooks');
@@ -124,13 +151,15 @@ if (accion === 'global') {
   bloqueClaudeMd(false); copiarReglas(path.join(home, 'rules', 'generales'), false);
   ajustarSettings(path.join(home, 'settings.json'), false, true);
   copiarBases(path.join(home, 'bases-diseno'), true); agentes(path.join(home, 'agents'), false);
-  console.log(`Listo: reglas, bases de diseño, subagentes y pruebas sin preguntar en ${home}.`);
+  mwgrc(os.homedir());
+  console.log(`Listo: reglas, bases de diseño, subagentes, pruebas sin preguntar y Modern Web Guidance en ${home}.`);
 } else if (accion === 'repo' && a2) {
   copiarReglas(path.join(path.resolve(a2), '.claude', 'rules', 'generales'), true);
   copiarBases(path.join(path.resolve(a2), '.claude', 'bases-diseno'), conVistas);
   agentes(path.join(path.resolve(a2), '.claude', 'agents'), false);
   ajustarSettings(path.join(path.resolve(a2), '.claude', 'settings.json'), false, false);
-  console.log(`Listo: reglas, bases de diseño, subagentes y pruebas sin preguntar en ${path.resolve(a2)}/.claude/. Haz commit para que la nube las lea.`);
+  mwgrc(path.resolve(a2));
+  console.log(`Listo: reglas, bases de diseño, subagentes, pruebas sin preguntar y Modern Web Guidance en ${path.resolve(a2)}/.claude/ (y .mwgrc). Haz commit para que la nube las lea.`);
 } else if (accion === 'quitar' && a2 === 'global') {
   bloqueClaudeMd(true); borrarCarpeta(path.join(home, 'rules', 'generales')); borrarCarpeta(path.join(home, 'bases-diseno'));
   agentes(path.join(home, 'agents'), true); ajustarSettings(path.join(home, 'settings.json'), true, true);

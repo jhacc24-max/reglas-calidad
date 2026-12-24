@@ -1,0 +1,11 @@
+{
+  "_nota": "Modern Web Guidance (Google Chrome, Apache 2.0): guías actuales de HTML, CSS y JS. El instalador activa el plugin en settings.json, deja correr sus consultas sin preguntar y apaga su telemetría con .mwgrc.",
+  "marketplace": { "nombre": "googlechrome", "source": { "source": "github", "repo": "GoogleChrome/modern-web-guidance" } },
+  "plugin": "modern-web-guidance@googlechrome",
+  "allow": [
+    "Bash(npx -y modern-web-guidance@latest search *)", "Bash(npx -y modern-web-guidance@latest retrieve *)",
+    "Bash(npx -y modern-web-guidance@latest list *)", "Bash(npx -y modern-web-guidance@latest legacy-scan *)",
+    "PowerShell(npx -y modern-web-guidance@latest search *)", "PowerShell(npx -y modern-web-guidance@latest retrieve *)",
+    "PowerShell(npx -y modern-web-guidance@latest list *)", "PowerShell(npx -y modern-web-guidance@latest legacy-scan *)"
+  ]
+}
