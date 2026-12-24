@@ -22,6 +22,7 @@ markmap:
 - ✅ Android
 - ✅ Windows: scripts, macros, PWA
 - ✅ Lectores y bots
+- 🔄 Web moderna: Modern Web Guidance (PR borrador, 24-dic)
 ## Bases de diseño (artefactos)
 - ✅ Patrones de pantalla: índice y datos (20-dic)
 - ✅ Movimiento: tokens y recetas (20-dic)
@@ -35,6 +36,7 @@ markmap:
 - ⏳ Instalar en laptop "eye"
 - ⏳ Copiar a cada repo para la nube
 - ⏳ Probar en Windows real
+- ⏳ Comprobar en la nube que el plugin web moderna carga solo
 ## Guía de pedidos (Claude Doc)
 - ✅ App nueva: modo completo
 - ✅ App hecha: cambios para salir en vivo
@@ -56,6 +58,8 @@ markmap:
 - Aplicar base a app vieja: liviano -> Plantilla base (hoy 7:10 pm) : usa
 - App nueva: modo completo -> Instalador global y por repo (probado Linux) : usa
 - Revisar y unir el PR de reglas-calidad -> Instalar en laptop "eye" : bloquea
+
+- Web moderna: Modern Web Guidance (PR borrador, 24-dic) -> Diseño: pantallas y estilos : complementa
 
 ## Resúmenes
 - App nueva: modo completo + App hecha: cambios para salir en vivo + Aplicar base a app vieja: liviano + Página web o landing : 4 tipos de pedido

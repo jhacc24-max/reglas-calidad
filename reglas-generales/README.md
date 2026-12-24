@@ -37,6 +37,15 @@ Quitar: `... instalar-reglas.mjs quitar global` o `quitar repo <carpeta>`. Ver s
 - **Pruebas sin preguntar**: el instalador agrega a `permissions.allow` los comandos de `permisos-pruebas.json` (npm/pnpm/yarn test, vitest, jest, tsc --noEmit, pytest, gradlew test, check.sh/ps1, en Bash y PowerShell). Solo comprueban: no instalan, no publican, no borran. Al quitar, se sacan solo esos.
 - Si ya tienes un agente con el mismo nombre que no puso este instalador, no lo toca y te avisa.
 
+## Modern Web Guidance (Google Chrome, Apache 2.0)
+Guías actuales de HTML, CSS y JS del navegador, para que Claude no use formas viejas. El instalador, en laptop y en cada repo:
+- Activa el plugin en `settings.json` (`extraKnownMarketplaces` → `googlechrome` y `enabledPlugins` → `modern-web-guidance@googlechrome`). Si lo apagaste a mano (`false`), no lo vuelve a prender.
+- Deja correr sin preguntar sus consultas (`search`, `retrieve`, `list`, `legacy-scan`), que solo leen.
+- Pone la regla `rules/web-moderna.md`: carga solo al tocar pantallas o JS del navegador. Si en la nube el plugin no cargó, la regla manda usar el mismo `npx` a mano.
+- Apaga su telemetría: agrega `"telemetry": false` a `.mwgrc` (raíz del repo, o `~/.mwgrc` en la laptop) si no tiene esa clave. Al quitar, `.mwgrc` se deja: la telemetría apagada no molesta.
+- Necesita Node 22 o más. Viene con la skill `chrome-extensions`; la regla dice usarla solo si hacemos una extensión.
+- Lista en `web-moderna.json`.
+
 ## Bases de diseño
 Tus artefactos que no estaban en el kit, pasados a archivos livianos: patrones de pantalla (índice + datos por código), lenguaje de movimiento (tokens CSS + resumen), sistema de color (generador `node bases-diseno/color/generar-colores.mjs "#2563EB" complementaria`), 33 comportamientos de menú e informes técnicos. Índice: `bases-diseno/README.md`. Las vistas HTML van a la laptop; a los repos solo si agregas `--con-vistas`.
 Para actualizarlas cuando cambies un artefacto: `python3 -I bases-diseno/herramientas/extraer.py <carpeta-con-los-html> bases-diseno`.
@@ -47,6 +56,9 @@ En una sesión nueva: `/context all` → "Memory files". Para buscar reglas viej
 ## Registro de bloqueos del hook de calidad
 Cada vez que el hook frena a Claude, anota fecha, proyecto, archivo, reglas y el motivo en `bloqueos.jsonl` (junto al historial; en la nube en `/mnt/project-files/.calidad/`). Nunca guarda la clave: solo dónde está. Guarda los últimos 500.
 Ver los últimos 20: `node "$HOME\.claude\calidad\revisar.mjs" --bloqueos` (`--doctor` muestra dónde está el archivo).
+
+## Probado (24-dic-2026, Linux, carpeta temporal)
+Modern Web Guidance: instalar dos veces sin duplicar (38 permisos), respeta otro plugin, otro marketplace, hooks y permisos propios; respeta el plugin apagado a mano y un `.mwgrc` con su propia telemetría; quitar repo deja `settings.json` idéntico al de antes; global y quitar global también. `npx -y modern-web-guidance@latest search "light dismiss dialog" --telemetry=false` responde (Node 22). Falta: comprobar en una sesión real de Claude Code en la nube que el plugin se instala solo desde `settings.json` (si no, la regla usa el `npx`).
 
 ## Probado (21-dic-2026)
 Subagentes con frontmatter válido; instalar dos veces sin duplicar permisos (30 reglas); respeta un `probador.md` propio y tus otros permisos y ajustes; quitar global y repo deja todo como estaba. Hook: una clave falsa de Stripe quedó registrada como "posible clave secreta de Stripe" sin la clave; un JSON roto también; un archivo limpio no deja registro.
