@@ -16,6 +16,12 @@ Basado en la documentación oficial "How Claude remembers your project" (code.cl
 
 CLAUDE.md es una guía, no un candado: lo obligatorio (no leer .env, no borrar ramas) va en hooks y `deny`.
 
+## Cómo se cargan solas (sin correr nada)
+- **Nube (navegador, celular, Claude Duet):** la skill de cuenta `reglas-generales` (fuente: `skill/SKILL.md`). Antes del primer cambio en cualquier repo, nuevo o antiguo, trae estas reglas de la rama principal y lee solo las del tipo de archivo. No deja archivos en el repo de la app ni corre scripts: solo lee texto.
+- **Laptop:** el hook de inicio baja este repo una vez al día y, si `reglas-generales/` cambió, vuelve a correr `instalar-reglas.mjs global` solo. No las instala por primera vez: eso se hace una vez, abajo.
+- Por qué no un hook en cada repo: en la nube, los hooks de `.claude/settings.json` no corren en los hilos de un proyecto ni en sesiones con varios repos, y no se agregan los marketplaces que declara el repo (code.claude.com/docs/en/claude-projects y /cloud-environments, leídas el 29-dic-2026).
+- Lo que se una a la rama principal llega a todas las sesiones: revisa cada PR de este repo antes de unirlo.
+
 ## Instalar
 Laptop "eye" (PowerShell), cuando el repo reglas-calidad tenga esta carpeta:
 ```powershell
@@ -25,7 +31,7 @@ node "$HOME\.claude\calidad\repo\reglas-generales\instalar-reglas.mjs" global
 - Agrega `**/.claude/rules/generales/**` a `claudeMdExcludes` para no cargar dos veces las copias de los repos en la laptop.
 - Guarda respaldo `*.respaldo-reglas` antes de tocar un archivo. Repetirlo actualiza sin duplicar.
 
-Cada repo (para que la nube lo lea), y commit de `.claude/`:
+Un repo aparte (opcional; ya no hace falta para la nube si está la skill), y commit de `.claude/`:
 ```powershell
 node "$HOME\.claude\calidad\repo\reglas-generales\instalar-reglas.mjs" repo <carpeta-del-repo>
 ```
@@ -39,7 +45,7 @@ Quitar: `... instalar-reglas.mjs quitar global` o `quitar repo <carpeta>`. Ver s
 
 ## Modern Web Guidance (Google Chrome, Apache 2.0)
 Guías actuales de HTML, CSS y JS del navegador, para que Claude no use formas viejas. El instalador, en laptop y en cada repo:
-- Activa el plugin en `settings.json` (`extraKnownMarketplaces` → `googlechrome` y `enabledPlugins` → `modern-web-guidance@googlechrome`). Si lo apagaste a mano (`false`), no lo vuelve a prender.
+- Activa el plugin en `settings.json` (`extraKnownMarketplaces` → `googlechrome` y `enabledPlugins` → `modern-web-guidance@googlechrome`). Si lo apagaste a mano (`false`), no lo vuelve a prender. En la nube el plugin no se instala desde el repo: ahí vale el `npx` de la regla `web-moderna.md`.
 - Deja correr sin preguntar sus consultas (`search`, `retrieve`, `list`, `legacy-scan`), que solo leen.
 - Pone la regla `rules/web-moderna.md`: carga solo al tocar pantallas o JS del navegador. Si en la nube el plugin no cargó, la regla manda usar el mismo `npx` a mano.
 - Apaga su telemetría: agrega `"telemetry": false` a `.mwgrc` (raíz del repo, o `~/.mwgrc` en la laptop) si no tiene esa clave. Al quitar, `.mwgrc` se deja: la telemetría apagada no molesta.

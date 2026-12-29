@@ -25,7 +25,7 @@ Si un repo trae su propia copia, la global no corre en ese repo (no revisa dos v
 
 ## Comandos del script
 - `--doctor`: qué herramientas hay y cómo instalar las que faltan.
-- `--inicio`: lo corre Claude Code al abrir sesión; muestra las lecciones (máx. 30 líneas) y actualiza el repo central una vez al día.
+- `--inicio`: lo corre Claude Code al abrir sesión; muestra las lecciones (máx. 30 líneas) y actualiza el repo central una vez al día (y, si cambiaron, las reglas generales de la laptop).
 - `--sincronizar`: copia las reglas centrales y el script al repo actual.
 - `--archivo <ruta>`: revisar un archivo a mano.
 

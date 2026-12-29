@@ -406,6 +406,21 @@ function centralGlobal() {
   return null;
 }
 
+// Si las reglas generales ya están en la laptop y el repo central cambió, las reinstala sola. Nunca las instala por primera vez.
+function reaplicarReglasGenerales(clon) {
+  const casa = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, '.claude');
+  const instalador = path.join(clon, 'reglas-generales', 'instalar-reglas.mjs');
+  let puestas = false; try { puestas = fs.readFileSync(path.join(casa, 'CLAUDE.md'), 'utf8').includes('<!-- inicio reglas-generales'); } catch {}
+  if (!puestas || !existe(instalador)) return;
+  const rev = spawnSync('git', ['-C', clon, 'rev-parse', 'HEAD:reglas-generales'], { encoding: 'utf8', timeout: 4000, windowsHide: true });
+  const version = rev.status === 0 ? rev.stdout.trim() : '';
+  const marca = path.join(DIR_GLOBAL, '.reglas-generales-version');
+  let previa = ''; try { previa = fs.readFileSync(marca, 'utf8'); } catch {}
+  if (!version || version === previa) return;
+  const r = spawnSync(process.execPath, [instalador, 'global'], { stdio: 'ignore', timeout: 6000, windowsHide: true });
+  if (r.status === 0) try { fs.writeFileSync(marca, version); } catch {}
+}
+
 function modoInicio(raiz) {
   const g = centralGlobal() || path.join(REPO_GLOBAL, 'reglas-central');
   // Actualiza el clon de reglas-calidad una vez al día (laptop). Silencioso si falla.
@@ -417,6 +432,7 @@ function modoInicio(raiz) {
       const git = spawnSync('git', ['-C', clon, 'pull', '--ff-only', '-q'], { timeout: 8000, windowsHide: true });
       if (!git.error && git.status === 0) try { fs.writeFileSync(marca, hoy()); } catch {}
     }
+    reaplicarReglasGenerales(clon);
   }
   const d = dirReglas(raiz);
   const out = [];
